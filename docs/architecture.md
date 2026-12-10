@@ -29,7 +29,7 @@ apps/web/               Angular app
 packages/rules/         business rules: pure TypeScript, no screen, database or clock
 supabase/migrations/    SQL, one file per change, applied in order, never edited after merge
 supabase/functions/     Edge Functions (TypeScript)
-supabase/tests/         database tests (pgTAP)
+supabase/tests/         database tests (run on the keystone test project)
 specs/  docs/           requirements and this document
 .github/workflows/      checks on every pull request
 ```
@@ -129,19 +129,21 @@ Specs: SEC-011, traceability
 | Layer | Tool | What |
 |---|---|---|
 | Rules | Vitest | every worked example and acceptance test in the specs; test names start with the requirement id |
-| Database | pgTAP via the Supabase CLI | for every table and function: each role, another team, another company, a deactivated login, anonymous; generated from the permission tables |
+| Database | Vitest against the `keystone` test project (D-026) | for every table and function: each role, another team, another company, a deactivated login, anonymous; generated from the permission tables |
 | Screens | Playwright | each screen loads, shows tiles, empty state and one save |
 
-- GitHub Actions runs type checks, rules tests, database tests (local Supabase in Docker) and the build on every pull request. A failure blocks the merge.
+- **Database tests run directly on the `keystone` test project (D-026).** Each run creates its own throwaway test companies, teams and logins, runs every case, then deletes them. They never run against production. The secret key they need is kept in `.env.local` (ignored by git) and in GitHub's repository secrets.
+- No Docker is needed on this computer.
+- GitHub Actions runs type checks, rules tests, database tests and the build on every pull request. A failure blocks the merge.
 
 ## ARC-012 Environments and release
 Decisions: D-004
 
 | Environment | Supabase project | App hosting |
 |---|---|---|
-| Local | Supabase CLI in Docker | `ng serve` |
-| Test | `keystone-test` (Mumbai, free) | Cloudflare Pages, from branch `main` |
-| Production | `keystone-prod` (Mumbai, Pro plan before the pilot) | Cloudflare Pages, from release tags |
+| Local | the `keystone` test project (no local database) | `ng serve` |
+| Test | `keystone` (free plan) | Cloudflare Pages, from branch `main` |
+| Production | a second project, created before the pilot (Pro plan) | Cloudflare Pages, from release tags |
 
 - A pull request gets a preview site on the test database.
 - Database migrations are applied by GitHub Actions, test first, production on release, using a Supabase access token stored in GitHub secrets.
