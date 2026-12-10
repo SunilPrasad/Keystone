@@ -90,7 +90,7 @@ Specs: PLT-012–015, SEC-012
 Specs: PLT-008–011, SEC-009, SEC-010 · Decisions: D-010, D-024
 
 - Supabase Auth with Google and email/password; a username signs in as an internal address `<username>@users.keystone.internal`.
-- **Custom access token hook:** before each token is issued, it adds `tenant_id` only after finding an active membership. A person in several companies has a "current company" row; switching updates it and refreshes the session.
+- **Custom access token hook:** before each token is issued, it adds `tenant_id` only after finding an active membership. A person belongs to one company only (D-028), so the hook uses that company; a database rule stops anyone being active in two companies.
 - **Two-step for admins:** Supabase's authenticator-app (TOTP) support. The admin check function requires the token's assurance level `aal2`, so an admin who skipped the second step has no admin rights even through the API.
 - Tokens last at most 60 minutes.
 
@@ -142,8 +142,8 @@ Decisions: D-004
 | Environment | Supabase project | App hosting |
 |---|---|---|
 | Local | the `keystone` test project (no local database) | `ng serve` |
-| Test | `keystone` (free plan) | Cloudflare Pages, from branch `main` |
-| Production | a second project, created before the pilot (Pro plan) | Cloudflare Pages, from release tags |
+| Test | `keystone` (free plan, Tokyo region, D-027) | Cloudflare Pages, from branch `main` |
+| Production | a second project in Mumbai, created before the pilot (Pro plan) | Cloudflare Pages, from release tags |
 
 - A pull request gets a preview site on the test database.
 - Database migrations are applied by GitHub Actions, test first, production on release, using a Supabase access token stored in GitHub secrets.
