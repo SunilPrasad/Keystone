@@ -1,0 +1,20 @@
+{
+  "name": "keystone",
+  "private": true,
+  "packageManager": "npm@10.9.8",
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "workspaces": [
+    "apps/web",
+    "packages/rules"
+  ],
+  "scripts": {
+    "start": "npm run start -w apps/web",
+    "build": "npm run build -w apps/web",
+    "test": "npm run test:rules && npm run test:web",
+    "test:rules": "npm run test -w packages/rules",
+    "test:web": "npm run test -w apps/web -- --watch=false",
+    "typecheck": "npm run typecheck -w packages/rules && tsc -p apps/web/tsconfig.app.json --noEmit"
+  }
+}

@@ -8,10 +8,24 @@ The first module is **Rentals**: targets, the renter funnel, vacant stock, deals
 
 | Path | What it holds |
 |---|---|
-| `specs/` | The requirements. This is the source of truth; start with `specs/README.md` |
-| `docs/source/` | The documents the specs were written from (read-only reference) |
-| `CLAUDE.md` | The working rules for anyone, human or AI, who changes this repo |
+| `specs/` | The requirements: the source of truth. Start with `specs/README.md` |
+| `docs/architecture.md` | How it is built (ARC-001 to ARC-014) |
+| `apps/web/` | The Angular app (screens only) |
+| `packages/rules/` | Business rules as pure TypeScript functions |
+| `supabase/` | Database changes, server functions, database tests |
+| `docs/source/` | The documents the specs were written from (read-only) |
+| `CLAUDE.md` | Working rules for anyone, human or AI, who changes this repo |
 
-## Status
+## Getting started
 
-The requirements are being written. No code yet.
+Needs Node 22.22.3 or later.
+
+```
+npm install          # once, from the repo root
+npm start            # the app at http://localhost:4200
+npm test             # rules tests and app tests
+npm run typecheck
+npm run build
+```
+
+For database tests, copy `.env.example` to `.env.local` and fill in the secret key. Never commit it.
