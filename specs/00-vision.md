@@ -1,9 +1,9 @@
 # 00 Vision
 
-Status of this file: draft
+Status of this file: agreed (owner, 10-Dec-2026)
 
 ## VIS-001 What Keystone is
-Status: draft
+Status: agreed
 
 Keystone helps a property company's sales teams answer four questions each month:
 
@@ -15,14 +15,14 @@ Keystone helps a property company's sales teams answer four questions each month
 It stores counts, money totals and dates. It is not a CRM: no client lists, contacts or notes about people (P10).
 
 ## VIS-002 Who it is for
-Status: draft
+Status: agreed
 
 - **Customers:** property companies in India with one or more sales teams. LHS is the first.
 - **Users inside a customer:** the owner, admins (operations, accounts), managers, coordinators and sales executives.
-- **The Keystone operator:** a platform admin who sets up companies and plans. Never sees a company's business data unless that company grants it.
+- **No operator access.** There is no Keystone role that can see a company's data, in the app or by any support path. New companies are set up by the development team with setup scripts; no screen works across companies (D-011).
 
 ## VIS-003 The company → team → person → role model
-Status: draft
+Status: agreed
 
 | Level | Meaning | Example |
 |---|---|---|
@@ -36,23 +36,18 @@ Status: draft
 A role answers "what may this person see and do?". A pay seat answers "how is this person paid?". The two are always kept separate.
 
 ## VIS-004 First release
-Status: draft
+Status: agreed
 
 - **Platform:** companies, sign-in (Google, and username + password), memberships and roles, company settings, audit log, soft delete with a Deleted list.
 - **Module:** Rentals, with the same scope as LHS's current Rentals tracker (see `docs/source/Rentals_Requirements_10Dec26_v2.md`), minus the bugs listed there.
-- **Not in the first release:** billing and self sign-up (LHS is set up by hand), the other team types, integrations (Zoho stays manual).
+- **For LHS only**, but a second company must be easy to add: `tenant_id` is on every table from the first feature, every setting has a company-level value with LHS's as the default, and no code path is LHS-only (D-012).
+- **Not in the first release:** billing and self sign-up (companies are set up by script), the other team types, integrations (Zoho stays manual).
 
 ## VIS-005 Principles
-Status: draft
+Status: agreed
 
 - **Same for every company, set per company.** No company-specific value in code; LHS's values are the defaults.
 - **The database is the guard.** Every permission is enforced by RLS, and tested.
 - **Rules are pure TypeScript.** One rules package, unit-tested with the worked examples from the specs.
 - **Consistent everywhere.** The same kind of data is shown, entered and named the same way on every screen and team.
 
-## Open questions
-
-| ID | Question |
-|---|---|
-| Q-VIS-01 | Should the Keystone operator ever see a company's data (for support), and if so only with that company's permission each time? |
-| Q-VIS-02 | Is the first release Rentals for LHS only, or should a second company be able to start on Rentals at the same time? |

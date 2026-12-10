@@ -13,9 +13,16 @@ The newest are at the bottom. A decision is changed only by a new entry that say
 | D-007 | 10-Dec-2026 | A person may hold several roles. Their rights are the sum of their roles | Real people combine jobs, for example a coordinator who also closes |
 | D-008 | 10-Dec-2026 | Incentive amounts are worked out in the browser of an admin or owner and saved to the register. RLS lets only admin and owner write the register. Each row stores the inputs it was worked out from | Simpler for now. Storing the inputs lets a later move to server-side calculation change only who runs it |
 | D-009 | 10-Dec-2026 | The requirements live in `specs/` in this repo, with one GitHub issue per requirement and a Project board for progress | One source of truth that AI agents read directly |
-
-## Proposed, waiting for the owner
-
-| Topic | Proposal |
-|---|---|
-| Role in the sign-in token | The token carries the company (tenant) only. Roles live in a `memberships` table (person, team, role) that RLS reads, so a role change or deactivation takes effect at once |
+| D-010 | 10-Dec-2026 | The sign-in token carries the company (tenant) only. Roles live in a `memberships` table (person, team, role) that RLS reads on every request | A role change or deactivation takes effect at once (approved with VIS-003) |
+| D-011 | 10-Dec-2026 | No operator access: no Keystone role can see any company's data. Companies are set up by script | Customers' salaries and deals stay private to them (Q-VIS-01) |
+| D-012 | 10-Dec-2026 | The first release is for LHS only, built so a second company is easy to add: `tenant_id` on every table from the first feature, settings per company, no LHS-only code | Reach the pilot fast without a rewrite later (Q-VIS-02) |
+| D-013 | 10-Dec-2026 | Paid months are locked: once a payroll month is locked, the database refuses edits to that month's deals, counts, history and roster. The owner may unlock for a correction (logged). Setting a leaving date or closing a seat after the locked month stays allowed | The original requirements say "a Paid month locks the month's deals, history and working" and "paid months never change" (Tracker_Requirements v4 §4, lesson L15). Q-07 |
+| D-014 | 10-Dec-2026 | When two people save settings at once, the second save is refused ("changed by someone else, reload") | Technical decision. Q-10 |
+| D-015 | 10-Dec-2026 | Logins are created, reset and deactivated only by an owner or admin of the same company and the same team | Technical decision; fixes old bug B-22. Q-13 |
+| D-016 | 10-Dec-2026 | A coordinator's "Rented" is the deals credited to that coordinator whose type is not an agent type. Agent deals show separately as AGR rented | Old design doc and code (sc-individual-performance-design §2). Q-01 |
+| D-017 | 10-Dec-2026 | A coordinator's monthly target x is prorated by days on the roster (joiner on the 15th of 31 days: x × 17/31); written in the plan | Deliberate in the old code (incentive/bridge.js). Q-05 |
+| D-018 | 10-Dec-2026 | Help stays removed for coordinator and manager logins; the Incentives tab explains their pay. The stale help text is removed | Deliberate change of 05-Dec-2026 (old commit 3569ba0). Q-12 |
+| D-019 | 10-Dec-2026 | With the switches at their defaults the Manager sees salary totals (Pod Pay, Team Salary) and never a person's figure. Acceptance test AC-2.2 is rewritten to "no individual salary figure" | Follows the owner decision of 10-Dec-2026 (R-4.1.12). Q-15 |
+| D-020 | 10-Dec-2026 | Rentals never shows the hold message "DEPTH GATE FAILED — no incentive"; only "gate open" or "below 5 — warning only, incentive paid" | Rentals is warning-only. Q-16 |
+| D-021 | 10-Dec-2026 | Postings runway = closing balance ÷ planned postings per month when a plan exists, otherwise ÷ the last 3 months' average use. Flagged low under 1 month | Old code (sc_engine.js). Q-17 |
+| D-022 | 10-Dec-2026 | A closer flagged "can close" who is not in Pod Pay gets no revenue incentive from their closings; the deals count toward the pod. A coordinator still earns points | Deliberate in the old schema ("pay stays on their own engine"). Q-18 |
