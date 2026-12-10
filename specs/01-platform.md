@@ -1,6 +1,6 @@
 # 01 Platform
 
-Status of this file: draft
+Status of this file: agreed (owner, 10-Dec-2026)
 
 The platform is everything every module shares: companies, teams, people, sign-in, roles, settings, audit, delete and restore, month locks, live updates and formats. Modules (Rentals first) build on it and never re-implement it.
 
@@ -11,7 +11,7 @@ Words used: **company** = tenant; **team** = a sales team inside a company, of o
 ## Companies and teams
 
 ### PLT-001 Companies
-Status: draft · Decisions: D-002, D-003, D-011, D-012
+Status: agreed · Decisions: D-002, D-003, D-011, D-012
 
 - A company has a name, a short code (lower-case letters and digits, unique across Keystone) and its own settings (see the config catalog).
 - Every business row in every table carries the company's id. No row is shared between companies.
@@ -24,7 +24,7 @@ Status: draft · Decisions: D-002, D-003, D-011, D-012
 - There is no screen, role or database function that lists more than one company's data.
 
 ### PLT-002 Teams and team types
-Status: draft · Decisions: D-012
+Status: agreed · Decisions: D-012
 
 - A company has one or more teams. Each team has a name and one team type (Rentals in the first release; ISD, P2 and Service later).
 - The team type decides the team's screens, rules and settings. Team-level settings sit under the company's settings.
@@ -39,7 +39,7 @@ Status: draft · Decisions: D-012
 ## People, members and roles
 
 ### PLT-003 Members and roles
-Status: draft · Decisions: D-007, D-010
+Status: agreed · Decisions: D-007, D-010
 
 - A member row links a person to one company and one team with one role. A person may hold several roles in the same team (one row each) and may be a member of several teams or companies.
 - Roles and rank: **admin 4, manager 3, coordinator 2, executive 1.** There is no separate owner role: the admin does everything, including what an owner did in the old app (D-023). The names shown on screen are company settings (LHS: Admin, Sales Manager, Sales Coordinator, Sales Executive).
@@ -51,7 +51,7 @@ Status: draft · Decisions: D-007, D-010
 - Given a person who is admin of team A and executive of team B, when they read team B, then they get only what an executive gets.
 
 ### PLT-004 Access list and first sign-in
-Status: draft
+Status: agreed
 
 - Only people on a team's access list can use it. An admin adds a person by email (for Google sign-in) or by creating a username login (PLT-008).
 - At first sign-in the login is linked to the person's member rows automatically.
@@ -62,7 +62,7 @@ Status: draft
 - Given an email added to team Rentals as executive, when it signs in for the first time, then it lands in Rentals with executive rights.
 
 ### PLT-005 Can enter data
-Status: draft
+Status: agreed
 
 - An admin can always enter data.
 - A manager or coordinator can enter team data only when "can enter data" is ticked on their member row.
@@ -74,7 +74,7 @@ Status: draft
 - Given an executive, when they try to tick "can enter data" for themselves or anyone else, then it is refused.
 
 ### PLT-006 Visible months
-Status: draft
+Status: agreed
 
 - Admins see every month.
 - Everyone else sees from their "sees from" month. It is filled automatically from the month they joined the team; an admin may change it.
@@ -84,7 +84,7 @@ Status: draft
 - Given an executive with sees from Nov-2026, when they open any screen, then no month before Nov-2026 is offered, and the database returns no row dated before 1-Nov-2026.
 
 ### PLT-007 View as (preview)
-Status: draft
+Status: agreed
 
 - An admin can view the app as any lower role, or as a particular member, to check what they see.
 - A preview is read-only unless the admin ticks "can enter data" in the preview; saves are then made as that admin.
@@ -99,7 +99,7 @@ Status: draft
 ## Sign-in and logins
 
 ### PLT-008 Sign-in methods
-Status: draft
+Status: agreed
 
 - **Continue with Google.**
 - **Username and password**, for staff without a Google account:
@@ -113,7 +113,7 @@ Status: draft
 - Given a login after a reset, when it signs in, then only "Set your password" is shown until a new password is saved.
 
 ### PLT-009 Session, company and team
-Status: draft · Decisions: D-010
+Status: agreed · Decisions: D-010
 
 - After sign-in the session carries the company only. Roles are read from the member rows on every request, so a change takes effect at once.
 - A person in several companies picks the company; a person in several teams picks the team. Switching company refreshes the session, and the database confirms the membership each time.
@@ -124,7 +124,7 @@ Status: draft · Decisions: D-010
 - Given a request that names another company in its body or URL, then it returns nothing.
 
 ### PLT-010 Deactivation
-Status: draft
+Status: agreed
 
 - Deactivating a login blocks every read and write at once, in every team and company.
 - Reactivating restores it as it was.
@@ -134,7 +134,7 @@ Status: draft
 - Given a deactivated login with a token still valid, when it reads any table, then nothing is returned.
 
 ### PLT-011 Users screen
-Status: draft · Decisions: D-015
+Status: agreed · Decisions: D-015
 
 - The admins of a team see its logins and can create, reset, deactivate and reactivate them. Only for their own company and team.
 - Creating a username login shows a temporary password once. It is never stored in readable form or written to any log.
@@ -154,7 +154,7 @@ Status: draft · Decisions: D-015
 ## Settings, audit and records
 
 ### PLT-012 Settings by month
-Status: draft · Decisions: D-014
+Status: agreed · Decisions: D-014
 
 - Every setting a company can change is stored as versions: "from month M, value V". The value in force for a month is the latest version from that month or earlier, over the defaults.
 - Past months are always worked out under the settings that were in force then.
@@ -166,7 +166,7 @@ Status: draft · Decisions: D-014
 - Given two admins editing the Jan-2027 version, when both save, then the second is refused with the message and nothing is lost.
 
 ### PLT-013 Audit log
-Status: draft
+Status: agreed
 
 - Every insert, update and delete on business data writes an audit row: when, who (name and email), what (area and record label), and each changed field's old and new value.
 - The database writes it; nobody can edit or delete it.
@@ -177,7 +177,7 @@ Status: draft
 - Given a manager, when they read the audit log through the API, then nothing is returned.
 
 ### PLT-014 Delete and restore
-Status: draft · Old bug: B-03
+Status: agreed · Old bug: B-03
 
 - Every business record type uses the same delete: a confirmation that names the record (Cancel is the default), then a soft delete.
 - Deleted records disappear from every screen and total, and appear in one **Deleted list** (admins), where they can be restored within 30 days.
@@ -189,7 +189,7 @@ Status: draft · Old bug: B-03
 - Given a record deleted 31 days ago, then it can no longer be restored from the screen.
 
 ### PLT-015 Month lock
-Status: draft · Decisions: D-013 · Old bug: B-07
+Status: agreed · Decisions: D-013 · Old bug: B-07
 
 - An admin locks a team's month once its pay is final. A locked month refuses any change to that month's deals, counts, history and roster, in the database.
 - An admin may unlock a month to make a correction; unlock and relock are audited with a reason.
@@ -204,7 +204,7 @@ Status: draft · Decisions: D-013 · Old bug: B-07
 ## Behaviour on every screen
 
 ### PLT-016 Live updates
-Status: draft · NFR-07, NFR-12
+Status: agreed · NFR-07, NFR-12
 
 - A change made by one person appears for everyone else on the same team within about a second, without reloading.
 - Only what changed is fetched again; a growing log is never downloaded whole on each change.
@@ -213,7 +213,7 @@ Status: draft · NFR-07, NFR-12
 - Given two people on Deals, when one saves a deal, then the other sees it within 2 seconds.
 
 ### PLT-017 One clock
-Status: draft · Old bug: B-23
+Status: agreed · Old bug: B-23
 
 - "Today" is the company's time zone (LHS: Asia/Kolkata), the same on the server and the screen.
 - Business rules receive "today" as an input; they never read a clock themselves.
@@ -222,7 +222,7 @@ Status: draft · Old bug: B-23
 - Given 23:30 IST on 30-Nov, when the browser is set to UTC, then the app still treats the day as 30-Nov.
 
 ### PLT-018 Money and number formats
-Status: draft · NFR-06
+Status: agreed · NFR-06
 
 - Amount boxes accept the company's formats. For LHS: 25,000 · 25k · 1L · 1.2Cr.
 - Amounts are shown in the company's format (LHS: ₹5,25,000, or short ₹5.25L / ₹25k), by one shared set of formatters.
@@ -232,7 +232,7 @@ Status: draft · NFR-06
 - Given "1.2Cr" typed in an amount box, then ₹1,20,00,000 is saved.
 
 ### PLT-019 Financial year
-Status: draft · Old bugs: B-05, B-24
+Status: agreed · Old bugs: B-05, B-24
 
 - The financial year start is a company setting (LHS: April). Month lists, year-to-date figures and the header follow it. Nothing in code names a particular year.
 
@@ -240,23 +240,23 @@ Status: draft · Old bugs: B-05, B-24
 - Given today is 2-Apr-2027, then the app opens on Apr-2027 in FY 2027-28, and FY 2026-27 is still reachable.
 
 ### PLT-020 Empty states and errors
-Status: draft
+Status: agreed
 
 - A screen or table with no data shows a one-line note saying what is missing and, where useful, what to do; never a blank area.
 - A refused save shows the reason next to the button, in plain words. "Saved" names what was saved.
 
 ### PLT-021 Phones
-Status: draft · NFR-09
+Status: agreed · NFR-09
 
 - Every screen is usable on a phone: tiles wrap and wide tables scroll sideways.
 
 ### PLT-022 Labels, not names
-Status: draft · Old bugs: B-10, B-11, B-12, B-13
+Status: agreed · Old bugs: B-10, B-11, B-12, B-13
 
 - Screen text uses role names, never a person's name, and never internal decision numbers or design notes.
 
 ### PLT-023 Backups
-Status: draft · NFR-13
+Status: agreed · NFR-13
 
 - Daily backups exist outside the hosting plan, and a restore is tested at least once a quarter.
 

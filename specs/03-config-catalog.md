@@ -1,13 +1,13 @@
 # 03 Config catalog
 
-Status of this file: draft
+Status of this file: agreed (owner, 10-Dec-2026)
 
 Every value that was hard-coded for LHS in the old app, and every value an admin could change there, becomes a setting. LHS's values are the defaults every new company starts with (D-012). How settings are stored and versioned is in PLT-012.
 
 ---
 
 ### CFG-001 How settings work
-Status: draft · Decisions: D-012, D-014, D-023
+Status: agreed · Decisions: D-012, D-014, D-023
 
 - **Three levels:** company (applies to all its teams), team, and pay plan (per pay seat of a team). Each value lives at exactly one level, in exactly one place; nothing is stored twice.
 - **Versioned by month:** every value except the company-level ones below is stored as "from month M, value V" and past months use the value in force then (PLT-012).
@@ -21,7 +21,7 @@ Status: draft · Decisions: D-012, D-014, D-023
 - Given an admin changes the default template, then existing companies keep their own values.
 
 ### CFG-002 Company settings
-Status: draft · PLT-017, PLT-018, PLT-019
+Status: agreed · PLT-017, PLT-018, PLT-019
 
 Set once per company (not versioned by month).
 
@@ -37,7 +37,7 @@ Set once per company (not versioned by month).
 - Given the financial year start is April, then FY 2026-27 runs Apr-2026 to Mar-2027 and the header says so.
 
 ### CFG-003 Team calendar and history
-Status: draft · Old bugs: B-06, B-23
+Status: agreed · Old bugs: B-06, B-23
 
 | Setting | LHS Rentals default | Allowed |
 |---|---|---|
@@ -48,7 +48,7 @@ Status: draft · Old bugs: B-06, B-23
 - Given weekly off Tuesday, then December 2026 has 26 working days.
 
 ### CFG-004 Rentals targets and team pay
-Status: draft · see 11 Rentals targets
+Status: agreed · see 11 Rentals targets
 
 | Setting | LHS default | Allowed |
 |---|---|---|
@@ -64,7 +64,7 @@ Status: draft · see 11 Rentals targets
 - Given the envelope is changed to 35% from Jan-2027, then December 2026 still compares against 40%.
 
 ### CFG-005 Rentals pay plans
-Status: draft · see 16 Rentals incentives
+Status: agreed · see 16 Rentals incentives
 
 One plan per pay seat, versioned by month. The first release has three seats; the Sales Manager seat waits on question #31.
 
@@ -95,7 +95,7 @@ One plan per pay seat, versioned by month. The first release has three seats; th
 - Given an admin tries to set a Rentals plan's depth gate to hold, then it is refused.
 
 ### CFG-006 Rentals funnel benchmarks
-Status: draft · see 12 Rentals funnel
+Status: agreed · see 12 Rentals funnel
 
 | Step | Default | Allowed |
 |---|---|---|
@@ -111,7 +111,7 @@ Status: draft · see 12 Rentals funnel
 - Given Visited → Offered typed as 90% with depth 5, then S&T → Offer is stored as 18%.
 
 ### CFG-007 Rentals deal types
-Status: draft · see 13 Rentals deals
+Status: agreed · see 13 Rentals deals
 
 | Type | Default LHS share | Gross |
 |---|---|---|
@@ -127,7 +127,7 @@ Status: draft · see 13 Rentals deals
 - Given Service is chosen on a deal, then share 0% and gross ₹0 are set.
 
 ### CFG-008 Rentals inventory
-Status: draft · see 14 Rentals inventory
+Status: agreed · see 14 Rentals inventory
 
 | Setting | Default | Allowed |
 |---|---|---|
@@ -144,7 +144,7 @@ Status: draft · see 14 Rentals inventory
 - Given the Black gap is changed to 24 h, then a Black vacancy last called 30 h ago shows contact overdue.
 
 ### CFG-009 Sales Executive Home
-Status: draft · Old bug: B-18
+Status: agreed · Old bug: B-18
 
 | Setting | Default | Allowed |
 |---|---|---|
@@ -152,14 +152,14 @@ Status: draft · Old bug: B-18
 | Hot prospects minimum | 10 | 0 or more |
 
 ### CFG-010 Roster quick-add
-Status: draft
+Status: agreed
 
 | Setting | Default |
 |---|---|
 | Fixed pay offered when adding an ASM / SE / Coordinator | ₹0 / ₹25,000 / ₹27,000 (always editable on the form) |
 
 ### CFG-011 Not carried over
-Status: draft
+Status: agreed
 
 - **The old coordinator ladder** (unlock 17 offers, per-count rates on offers, visited and rented) and its targets (visited 56, offers 22, rented 12): not carried. The coordinator count plan has applied to every LHS month since Apr-2026, so the ladder is never used.
 - **The "lock edits" switch:** removed; paid months are always locked (D-013).

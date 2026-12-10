@@ -6,9 +6,9 @@
 |---|---|---|
 | `00-vision.md` | What Keystone is, who uses it, the company → team → person → role model | agreed |
 | `decisions.md` | Every owner decision, with date and reason | live |
-| `01-platform.md` | Companies (tenants), sign-in, memberships, roles, settings, audit, soft delete | draft |
-| `02-security.md` | RLS rules, isolation tests, secrets | draft |
-| `03-config-catalog.md` | Every value a company can set, its default and who may change it | draft |
+| `01-platform.md` | Companies (tenants), sign-in, memberships, roles, settings, audit, soft delete | agreed |
+| `02-security.md` | RLS rules, isolation tests, secrets | agreed |
+| `03-config-catalog.md` | Every value a company can set, its default and who may change it | agreed |
 | `10-rentals-overview.md` | Rentals glossary, roles, tabs | planned |
 | `11-rentals-targets.md` | Pod Pay, target line, zones, pace | planned |
 | `12-rentals-funnel.md` | Business tab, back-solve, depth, benchmarks, postings ledger | planned |

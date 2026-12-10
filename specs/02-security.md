@@ -1,6 +1,6 @@
 # 02 Security
 
-Status of this file: draft
+Status of this file: agreed (owner, 10-Dec-2026)
 
 Keystone has no backend of its own (D-006): the screens talk to the Supabase database directly. Anyone can take their own sign-in token and call the database without the app, so **every rule in this file is enforced by the database or by a server function, never only by the screen**. Module specs list who may do what; this file says how every such rule is built and proven.
 
@@ -9,7 +9,7 @@ Keystone has no backend of its own (D-006): the screens talk to the Supabase dat
 ## The guard
 
 ### SEC-001 The database is the only guard
-Status: draft · Decisions: D-006 · NFR-01
+Status: agreed · Decisions: D-006 · NFR-01
 
 - Every table has row-level security switched on. A new table gives no rights to anyone until its rules are written.
 - The browser holds only the public (publishable) key. Hiding a button is a convenience, never a control.
@@ -20,7 +20,7 @@ Status: draft · Decisions: D-006 · NFR-01
 - Given an executive, when they call the database directly to do something their screen hides, then it is refused.
 
 ### SEC-002 Company first
-Status: draft · Decisions: D-003, D-010
+Status: agreed · Decisions: D-003, D-010
 
 - Every business row carries `tenant_id`. Every rule first checks that the row's company is the company of the signed-in session, then anything else.
 - The company comes only from the session. It is never read from the request body, the URL, or profile data the person can edit.
@@ -33,7 +33,7 @@ Status: draft · Decisions: D-003, D-010
 - Given any row, when anyone tries to change its `tenant_id`, then it is refused.
 
 ### SEC-003 Team and role checks
-Status: draft · Decisions: D-007, D-010, D-023 · Old bug: B-27
+Status: agreed · Decisions: D-007, D-010, D-023 · Old bug: B-27
 
 - Rights come from the member rows (PLT-003): company, team, role, active, can enter data, sees from. They are read on every request, so changes apply at once.
 - Each check is one shared database function (for example "is admin of this team", "can enter data in this team", "first visible month"). Rules call these functions; no rule repeats the logic.
@@ -45,7 +45,7 @@ Status: draft · Decisions: D-007, D-010, D-023 · Old bug: B-27
 - Given a member row set inactive, when that person's next request arrives, then it is refused.
 
 ### SEC-004 One rule per action, and only allowed fields
-Status: draft
+Status: agreed
 
 - Read, add, change and delete each have their own rule.
 - No one has a delete right on business tables: deletion goes through the shared delete and restore functions (PLT-014).
@@ -60,7 +60,7 @@ Status: draft
 ## Sensitive data
 
 ### SEC-005 Pay and budget figures
-Status: draft · Old bugs: B-02, B-27, B-28 · NFR-02
+Status: agreed · Old bugs: B-02, B-27, B-28 · NFR-02
 
 - **Fixed pay, the finance budget, the payroll snapshot and each person's incentive** are sensitive.
 - They cannot be read straight from their tables. They are shown only through views or functions that check the reader's right first. Module specs say who has the right (for Rentals: admins; the Manager under the salary switches; the ASM for each SE's levels).
@@ -72,7 +72,7 @@ Status: draft · Old bugs: B-02, B-27, B-28 · NFR-02
 - Given a login of another team, when it calls any pay function for this team, then it gets nothing (not an error that reveals data, and not a null that lets it through).
 
 ### SEC-006 Money writes
-Status: draft · Decisions: D-008, D-023
+Status: agreed · Decisions: D-008, D-023
 
 - Only admins write incentive amounts to the register. Each row stores the inputs it was worked out from.
 - A row becomes Paid only through the Mark Paid function, which checks the rules (one person, required fields, amount). Any other change to Paid is refused by the database.
@@ -87,7 +87,7 @@ Status: draft · Decisions: D-008, D-023
 ## Functions and secrets
 
 ### SEC-007 Database functions
-Status: draft
+Status: agreed
 
 - A function that runs with raised rights checks the caller's company, team and role as its first step, with the same check functions as the rules (SEC-003).
 - No function accepts a company id as input.
@@ -98,7 +98,7 @@ Status: draft
 - Given every function with raised rights, then an automatic check confirms it calls a rights check first and has a fixed search path.
 
 ### SEC-008 Server functions and the secret key
-Status: draft · Decisions: D-015, D-023 · Old bug: B-22
+Status: agreed · Decisions: D-015, D-023 · Old bug: B-22
 
 - The secret (service) key lives only in server functions, never in the browser or the repo.
 - A server function verifies the caller's token, then checks their rights **in the same company and team** before acting. For logins (PLT-011): only an admin of that team.
@@ -114,7 +114,7 @@ Status: draft · Decisions: D-015, D-023 · Old bug: B-22
 ## Sign-in
 
 ### SEC-009 Tokens and sign-in
-Status: draft · Decisions: D-010
+Status: agreed · Decisions: D-010
 
 - Access tokens are short-lived (at most 60 minutes) and renewed with a refresh token.
 - At sign-in the database adds the company to the token only after confirming an active membership.
@@ -126,7 +126,7 @@ Status: draft · Decisions: D-010
 - Given a login whose membership was removed, when its token renews, then it carries no company and every read returns nothing.
 
 ### SEC-010 Two-step sign-in for admins
-Status: draft · Decisions: D-024
+Status: agreed · Decisions: D-024
 
 - Required in the first release (D-024). Admins must use a second step at sign-in (an authenticator app code), because they can see all pay and change everything.
 - Google sign-in counts as two-step when the Google account itself has it on.
@@ -139,7 +139,7 @@ Status: draft · Decisions: D-024
 ## Proof and operations
 
 ### SEC-011 Isolation tests
-Status: draft
+Status: agreed
 
 - An automatic test suite signs in as **every role of a team, a member of another team of the same company, a member of another company, a deactivated login and an anonymous visitor**, and tries to read, add, change and delete on every table and call every function.
 - The expected result for each case comes from the module specs' permission tables. Every "not allowed" case must fail.
@@ -149,7 +149,7 @@ Status: draft
 - Given a new table added with a rule mistake that lets another company read it, then the test suite fails before the change can be merged.
 
 ### SEC-012 Security events
-Status: draft
+Status: agreed
 
 - These are always logged, with who and when: role and admin changes, login create/reset/deactivate/reactivate, month lock and unlock, Mark Paid and Undo Paid, settings changes, restores.
 - Security logs can be added to but never changed or deleted.
@@ -158,7 +158,7 @@ Status: draft
 - Given an admin removes another admin's role, then the login log shows who, whom and when.
 
 ### SEC-013 Infrastructure
-Status: draft · NFR-13
+Status: agreed · NFR-13
 
 - HTTPS only. The database is reached only through Supabase's API; its direct port is never opened to the internet.
 - Region: Mumbai. Backups are encrypted (PLT-023).
@@ -167,7 +167,7 @@ Status: draft · NFR-13
 - Dependencies are updated at least monthly, and known-vulnerable versions block a release.
 
 ### SEC-014 Personal data
-Status: draft · P10
+Status: agreed · P10
 
 - Keystone stores the least personal data it needs: staff names, emails and pay; no client lists or contacts (P10). Whether deals keep renter and landlord names is open (question #23).
 - When a company leaves, its data can be exported and then deleted completely by script.
