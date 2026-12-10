@@ -18,7 +18,7 @@ It stores counts, money totals and dates. It is not a CRM: no client lists, cont
 Status: agreed
 
 - **Customers:** property companies in India with one or more sales teams. LHS is the first.
-- **Users inside a customer:** the owner, admins (operations, accounts), managers, coordinators and sales executives.
+- **Users inside a customer:** admins (the business owner, operations, accounts), managers, coordinators and sales executives.
 - **No operator access.** There is no Keystone role that can see a company's data, in the app or by any support path. New companies are set up by the development team with setup scripts; no screen works across companies (D-011).
 
 ## VIS-003 The company → team → person → role model
@@ -30,7 +30,7 @@ Status: agreed
 | **Team** | A sales team inside a company, of one team type | LHS Rentals |
 | **Team type** | The module that sets a team's screens and rules | Rentals (first); ISD, P2, Service later |
 | **Person** | A login, a member of one or more companies | |
-| **Role** | What a person may see and do in one team. A person may hold several (D-007) | owner, admin, manager, coordinator, executive |
+| **Role** | What a person may see and do in one team. A person may hold several (D-007) | admin, manager, coordinator, executive (one admin role; no separate owner, D-023) |
 | **Pay seat** | How a person is paid in a team, for a period. Separate from roles | ASM, SE, SC |
 
 A role answers "what may this person see and do?". A pay seat answers "how is this person paid?". The two are always kept separate.
