@@ -9,7 +9,7 @@
 | `01-platform.md` | Companies (tenants), sign-in, memberships, roles, settings, audit, soft delete | agreed |
 | `02-security.md` | RLS rules, isolation tests, secrets | agreed |
 | `03-config-catalog.md` | Every value a company can set, its default and who may change it | agreed |
-| `10-rentals-overview.md` | Rentals glossary, roles, tabs | planned |
+| `10-rentals-overview.md` | Rentals glossary, roles, pay seats and roster, tabs | agreed |
 | `11-rentals-targets.md` | Pod Pay, target line, zones, pace | planned |
 | `12-rentals-funnel.md` | Business tab, back-solve, depth, benchmarks, postings ledger | planned |
 | `13-rentals-deals.md` | Deals, status, move-in | planned |
