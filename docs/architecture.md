@@ -90,7 +90,7 @@ Specs: PLT-012–015, SEC-012
 Specs: PLT-008–011, SEC-009, SEC-010 · Decisions: D-010, D-024
 
 - Supabase Auth with Google and email/password; a username signs in as an internal address `<username>@users.keystone.internal`.
-- **Custom access token hook:** before each token is issued, it adds `tenant_id` only after finding an active membership. A person belongs to one company only (D-028), so the hook uses that company; a database rule stops anyone being active in two companies.
+- **Custom access token hook:** before each token is issued, it adds `tenant_id` only after finding an active membership. A person in several companies has a "current company" row naming the one they are working in; switching updates it and refreshes the session, and nobody can name a company they are not an active member of (D-037).
 - **Two-step for admins:** Supabase's authenticator-app (TOTP) support. The admin check function requires the token's assurance level `aal2`, so an admin who skipped the second step has no admin rights even through the API.
 - Tokens last at most 60 minutes.
 

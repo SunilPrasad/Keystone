@@ -39,9 +39,9 @@ Status: agreed · Decisions: D-012
 ## People, members and roles
 
 ### PLT-003 Members and roles
-Status: agreed · Decisions: D-007, D-010, D-028
+Status: agreed · Decisions: D-007, D-010, D-037
 
-- A member row links a person to one company and one team with one role. A person may hold several roles in the same team (one row each) and may be a member of several teams of the same company. **A person belongs to exactly one company** (D-028): someone active in one company cannot be added to another until they are made inactive there.
+- A member row links a person to one company and one team with one role. A person may hold several roles in the same team (one row each) and may be a member of several teams of the same company. Within a company an email is one person; the same email may also be a member of other companies (D-037).
 - Roles and rank: **admin 4, manager 3, coordinator 2, executive 1.** There is no separate owner role: the admin does everything, including what an owner did in the old app (D-023). The names shown on screen are company settings (LHS: Admin, Sales Manager, Sales Coordinator, Sales Executive).
 - A person's rights in a team are the sum of the rights of all their roles there.
 - Each member row has: active (yes/no), can enter data (yes/no), sees from (month), added by, added at.
@@ -113,10 +113,10 @@ Status: agreed
 - Given a login after a reset, when it signs in, then only "Set your password" is shown until a new password is saved.
 
 ### PLT-009 Session, company and team
-Status: agreed · Decisions: D-010, D-028
+Status: agreed · Decisions: D-010, D-037
 
 - After sign-in the session carries the company only. Roles are read from the member rows on every request, so a change takes effect at once.
-- A person belongs to one company (D-028), so the session carries that company. A person in several teams picks the team; the database confirms the membership on every request.
+- A person in one company gets that company. A person in several companies picks the company (a switcher on the dashboard comes later, D-037); switching refreshes the session. A person in several teams picks the team. The database confirms the membership on every request.
 - The company is never taken from the request, the URL or anything the person can edit.
 
 **Acceptance**

@@ -29,7 +29,7 @@ Status: agreed
 | **Company** (tenant) | A paying customer. All its data is invisible to every other company | LHS |
 | **Team** | A sales team inside a company, of one team type | LHS Rentals |
 | **Team type** | The module that sets a team's screens and rules | Rentals (first); ISD, P2, Service later |
-| **Person** | A login. Belongs to exactly one company, and may be in several of its teams (D-028) | |
+| **Person** | A login, one per email. Usually in one company; the same email may belong to several companies and picks which one to open (D-037) | |
 | **Role** | What a person may see and do in one team. A person may hold several (D-007) | admin, manager, coordinator, executive (one admin role; no separate owner, D-023) |
 | **Pay seat** | How a person is paid in a team, for a period. Separate from roles | ASM, SE, SC |
 
