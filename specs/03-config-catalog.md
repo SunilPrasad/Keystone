@@ -66,7 +66,7 @@ Status: agreed · see 11 Rentals targets
 ### CFG-005 Rentals pay plans
 Status: agreed · see 16 Rentals incentives
 
-One plan per pay seat, versioned by month. The first release has three seats; the Sales Manager seat waits on question #31.
+One plan per pay seat, versioned by month. The first release has three seats: Manager (ASM or Sales Manager, D-029), SE and Coordinator.
 
 **Revenue plans (ASM, SE)**
 
@@ -78,6 +78,13 @@ One plan per pay seat, versioned by month. The first release has three seats; th
 | Months averaged | 1 | 1 | 1–12 |
 | New-seller ramp (threshold multiple by month) | none | none | list, e.g. 3×, 5× |
 | Depth gate | 5, warning only | 5, warning only | 0–20; Rentals has no hold (owner, 10-Dec-2026) |
+
+**Managers' pod incentive (D-036)**
+
+| Setting | Default | Allowed |
+|---|---|---|
+| Incentive rule, per manager | Pod slab: the revenue plan above, on the pod's brokerage against Pod Pay | Pod slab · Share above a part of the team target (a %, e.g. 10%, of brokerage above 70% of the target, as the ISD manager has) |
+| When a team has more than one manager | Split equally | Each gets the full amount · Split equally · Split by set shares (shares add up to 100%) |
 
 **Count plan (Coordinator)**
 
@@ -93,13 +100,14 @@ One plan per pay seat, versioned by month. The first release has three seats; th
 **Acceptance**
 - Given an admin sets the SE Target multiple to 8× from Feb-2027, then January 2027 SE pay still uses 7×.
 - Given an admin tries to set a Rentals plan's depth gate to hold, then it is refused.
+- Given a team has an ASM and a Sales Manager for the whole month and the split is "Split equally", then each gets half of the pod incentive.
 
 ### CFG-006 Rentals funnel benchmarks
 Status: agreed · see 12 Rentals funnel
 
 | Step | Default | Allowed |
 |---|---|---|
-| Postings → Leads | ×8 (question #28) | more than 0 |
+| Postings → Leads | ×8 (a starting guess, D-035) | more than 0 |
 | Lead → Prospect | 40% | 1–100% |
 | Prospect → Visited | 40% | 1–100% |
 | S&T → Offer | 20% (shown as Visited → Offered = 20% × depth) | 1–100% |
