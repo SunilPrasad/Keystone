@@ -1,0 +1,10 @@
+<div class="wrap">
+  <h1>{{ heading() }} @if (badge()) {<span class="badge">{{ badge() }}</span>}</h1>
+  <div class="sub">
+    <span>{{ facts().join(' · ') }}</span>
+    <span class="who">{{ person() }}</span>
+    <button type="button" class="sign-out" (click)="signOut.emit()">Sign out</button>
+  </div>
+  <div class="ctl"><ng-content select="[controls]" /></div>
+  <nav><ng-content select="[tabs]" /></nav>
+</div>

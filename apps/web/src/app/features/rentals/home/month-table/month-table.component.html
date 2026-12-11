@@ -1,0 +1,52 @@
+<div class="ks-card">
+  <h3>Month table <span class="ks-mini">zone = pod zone for that month</span></h3>
+  <div class="ks-scroll">
+    <table class="ks-table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          @if (showPod()) { <th class="r" title="The fixed pay of the sales people only (Manager + Sales Executives). It decides the target (7×).">Pod Pay</th> }
+          <th class="r">Target</th>
+          <th class="r">Deal-done</th>
+          <th class="r">Variance</th>
+          <th class="r">%</th>
+          <th class="r">Rented</th>
+          <th>Zone</th>
+          @if (budgets()) { <th class="r">Budget</th><th class="r">vs budget</th> }
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of rows(); track m.key) {
+          <tr [class.hl]="m.key === chosen()">
+            <td>{{ m.month | monthName }}</td>
+            @if (showPod()) { <td class="r">{{ m.podPay | rupeesShort }}</td> }
+            <td class="r">{{ m.target | rupeesShort }}</td>
+            <td class="r">{{ m.started ? (m.brokerage | rupeesShort) : '—' }}</td>
+            <td class="r" [class.ks-neg]="(m.variance ?? 0) < 0" [class.ks-pos]="(m.variance ?? 0) > 0">{{ m.variance === null ? '—' : (m.variance | rupeesShort) }}</td>
+            <td class="r">{{ m.pct === null ? '—' : m.pct + '%' }}</td>
+            <td class="r">{{ m.started ? m.rented : '—' }}</td>
+            <td>@if (m.started) { <ks-zone-label [zone]="m.zone" [pill]="true" /> } @else { — }</td>
+            @if (budgets()) {
+              <td class="r">{{ m.budget | rupeesShort }}</td>
+              <td class="r">{{ m.started && m.budget !== null ? (m.brokerage - m.budget | rupeesShort) : '—' }}</td>
+            }
+            <td>{{ !m.started ? '' : m.loggingStarted ? 'Deals' : 'History' }}</td>
+          </tr>
+        }
+        <tr class="tot">
+          <td>FY</td>
+          @if (showPod()) { <td></td> }
+          <td class="r">{{ total().target | rupeesShort }}</td>
+          <td class="r">{{ total().brokerage | rupeesShort }}</td>
+          <td class="r">{{ total().variance | rupeesShort }}</td>
+          <td class="r">{{ total().pct === null ? '' : total().pct + '%' }}</td>
+          <td class="r">{{ total().rented }}</td>
+          <td></td>
+          @if (budgets()) { <td class="r">{{ total().budget | rupeesShort }}</td><td class="r">{{ total().brokerage - total().budget | rupeesShort }}</td> }
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

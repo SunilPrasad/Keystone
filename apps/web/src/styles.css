@@ -1,6 +1,4 @@
-/* Layout helpers shared by every page. Colours and type come from the Material 3 theme
-   (theme.scss) through its --mat-sys-* variables; no colour is hard-coded here except the
-   warning note. */
+/* Layout helpers for the sign-in pages. Shared Keystone classes are in styles/keystone.css. */
 html, body { height: 100%; }
 body { margin: 0; }
 
@@ -33,6 +31,4 @@ table.full { width: 100%; }
 .qr { display: block; margin: 8px auto; background: #fff; padding: 8px; border-radius: var(--mat-sys-corner-small); }
 .secret { font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
 
-.section { font: var(--mat-sys-title-medium); margin: 24px 0 8px; }
-.muted { color: var(--mat-sys-on-surface-variant); }
 button.danger { background: var(--mat-sys-error); color: var(--mat-sys-on-error); }

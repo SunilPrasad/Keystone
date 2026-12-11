@@ -27,13 +27,18 @@ export class DayPipe implements PipeTransform {
   }
 }
 
-/** 2026-12-01 → Dec 2026. */
+/** 2026-12-01 → Dec-26, the old app's month label. */
+export function monthLabel(v: string | null | undefined): string {
+  if (!v) return '—';
+  const [y, m] = v.split('-').map(Number);
+  return `${MONTHS[m - 1]}-${String(y).slice(2)}`;
+}
+
+/** 2026-12-01 → Dec-26. */
 @Pipe({ name: 'monthName' })
 export class MonthNamePipe implements PipeTransform {
   transform(v: string | null | undefined): string {
-    if (!v) return '—';
-    const [y, m] = v.split('-').map(Number);
-    return `${MONTHS[m - 1]} ${y}`;
+    return monthLabel(v);
   }
 }
 

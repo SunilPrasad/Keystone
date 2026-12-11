@@ -1,17 +1,6 @@
-.wrap { padding: 24px; max-width: 1200px; margin: 0 auto; }
-.lead { font: var(--mat-sys-body-large); margin: 0 0 16px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.tile { padding: 16px; display: grid; gap: 8px; align-content: start; }
-.label { font: var(--mat-sys-label-large); color: var(--mat-sys-on-surface-variant); }
-.value { font: var(--mat-sys-headline-small); }
-.detail { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
-.good { color: #1b7f3b; }
-.bad { color: var(--mat-sys-error); }
-.chip { justify-self: start; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container);
-        border-radius: 16px; padding: 2px 12px; font: var(--mat-sys-label-medium); }
-[data-zone='poor'] { color: var(--mat-sys-error); }
-[data-zone='needs_improvement'] { color: #b26a00; }
-[data-zone='good'] { color: #1b7f3b; }
-[data-zone='excellent'] { color: var(--mat-sys-primary); }
-.num { text-align: right; }
-tr.current td { background: var(--mat-sys-surface-container); font-weight: 600; }
+.head { margin-bottom: 12px; }
+.lead { margin: 0; }
+ks-stat-tile.zone-poor ::ng-deep .v { color: var(--ks-z-poor); }
+ks-stat-tile.zone-needs_improvement ::ng-deep .v { color: var(--ks-z-ni); }
+ks-stat-tile.zone-good ::ng-deep .v { color: var(--ks-z-good); }
+ks-stat-tile.zone-excellent ::ng-deep .v { color: var(--ks-z-excellent); }

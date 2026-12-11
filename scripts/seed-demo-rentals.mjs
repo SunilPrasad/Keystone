@@ -3,7 +3,7 @@
 //   node scripts/seed-demo-rentals.mjs --company lhs [--reset]
 //
 // Creates: the team's Rentals settings (LHS defaults), a sample roster with fixed pay, typed
-// history for Apr–Oct 2026, and sample deals for Nov-2026 up to today. Names are made up.
+// history for Apr–Oct 2026, a finance budget, and sample deals for Nov-2026 up to today. Names are made up.
 // --reset first removes the team's existing Rentals data (deals, roster, months, settings).
 // Refuses to run against any project other than the test project (D-026, D-027).
 import { readFileSync } from 'node:fs';
@@ -133,6 +133,13 @@ try {
   for (const [month, amount, rented] of history) {
     await db.query(`insert into public.rentals_months (tenant_id, team_id, month, history_brokerage, history_rented) values ($1,$2,$3,$4,$5)`,
       [...T, month, amount, rented]);
+  }
+
+  // Finance budget for the year (admins only): ₹5,00,000 a month to Sep, ₹5,50,000 from Oct.
+  for (let i = 0; i < 12; i++) {
+    const y = 2026 + Math.floor((3 + i) / 12), m = ((3 + i) % 12) + 1;
+    await db.query(`insert into public.rentals_budgets (tenant_id, team_id, month, amount) values ($1,$2,$3,$4)`,
+      [...T, `${y}-${String(m).padStart(2, '0')}-01`, m >= 10 || m <= 3 ? 550000 : 500000]);
   }
 
   const shareOf = (type) => settings['rentals.deal_types'].find((t) => t.name === type).share;

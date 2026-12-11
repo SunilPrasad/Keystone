@@ -34,6 +34,7 @@ export function fakeRentals(deals: Deal[] = [deal()], carried: Deal[] = []) {
   return {
     monthSummary: vi.fn(async (_t: string, month: string) => summary({ month })),
     roster: vi.fn(async () => ROSTER),
+    budgets: vi.fn(async () => new Map<string, number>()),
     deals: vi.fn(async () => ({ month: deals, carried })),
     dealTypes: vi.fn(async () => TYPES),
     readyDays: vi.fn(async () => 3),

@@ -25,7 +25,9 @@
               }
             ],
             "styles": [
+              "src/styles/tokens.css",
               "src/theme.scss",
+              "src/styles/keystone.css",
               "src/styles.css"
             ]
           },
@@ -34,7 +36,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "800kB",
                   "maximumError": "1MB"
                 },
                 {

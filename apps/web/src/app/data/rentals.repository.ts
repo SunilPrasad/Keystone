@@ -112,6 +112,13 @@ export class RentalsRepository {
     };
   }
 
+  /** Finance budget by month (YYYY-MM-01 → amount). Admins only; others get an empty map (RNT-TGT-004). */
+  async budgets(teamId: string): Promise<Map<string, number>> {
+    const { data, error } = await this.db.from('rentals_budgets').select('month, amount').eq('team_id', teamId);
+    if (error) throw error;
+    return new Map((data ?? []).map((b) => [String(b.month).slice(0, 10), b.amount]));
+  }
+
   async roster(teamId: string): Promise<RosterRow[]> {
     const [rows, pay] = await Promise.all([
       this.db.from('rentals_roster')

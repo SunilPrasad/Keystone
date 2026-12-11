@@ -1,0 +1,18 @@
+:host { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 2px solid var(--ks-navy); border-radius: 16px; overflow: hidden; margin: 0 0 16px; background: var(--ks-card); }
+.cell { padding: 18px 24px; border-left: 1px solid var(--ks-line); min-width: 0; }
+.cell:nth-child(3n + 1) { border-left: 0; }
+.cell:nth-child(n + 4) { border-top: 1px solid var(--ks-line); padding-top: 14px; padding-bottom: 14px; }
+h4 { margin: 0; font-size: 13px; letter-spacing: .07em; color: var(--ks-muted); text-transform: uppercase; }
+.big { font-size: 54px; font-weight: 800; color: var(--ks-navy); line-height: 1.1; margin: 6px 0; }
+.small .big { font-size: 38px; margin: 4px 0; }
+.sub { color: var(--ks-muted); font-size: 14.5px; }
+.neg { background: var(--ks-crit-soft); }
+.neg h4, .neg .big { color: var(--ks-crit); }
+.pos { background: var(--ks-good-soft); }
+.pos h4, .pos .big { color: var(--ks-good); }
+@media (max-width: 760px) {
+  :host { grid-template-columns: 1fr; }
+  .cell { border-left: 0 !important; border-top: 1px solid var(--ks-line); }
+  .cell:first-child { border-top: 0; }
+  .big { font-size: 40px; }
+}

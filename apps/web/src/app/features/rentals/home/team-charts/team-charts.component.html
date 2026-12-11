@@ -1,0 +1,25 @@
+<div class="ks-cols">
+  <div class="ks-card">
+    <h3>Month by month — brokerage vs target</h3>
+    <ks-chart [config]="monthChart()" label="Deal-done brokerage by month against the target" />
+    <div class="ks-legend">
+      <span><i style="background: #2a78d6"></i>Brokerage</span>
+      <span style="color: #2e7d32">— — Target</span>
+      @if (hasLevels()) {
+        <span style="color: #c62828"><i style="background: rgba(198, 40, 40, 0.25)"></i>Red zone — below threshold (no incentive)</span>
+      }
+    </div>
+  </div>
+  <div class="ks-card">
+    <h3>Cumulative — brokerage vs target <span class="ks-mini">{{ note() }}</span></h3>
+    <ks-chart [config]="cumChart()" label="Cumulative brokerage against the cumulative target" />
+    <div class="ks-legend">
+      <span><i style="background: #1f3a5f"></i>Actual (cumulative)</span>
+      <span><i style="background: #8a97a6"></i>Target (cumulative)</span>
+      @if (hasLevels()) {
+        <span><i style="background: #7b3fa0"></i>Excellent (cumulative)</span>
+        <span style="color: #c62828"><i style="background: rgba(198, 40, 40, 0.25)"></i>Red zone — below the cumulative threshold</span>
+      }
+    </div>
+  </div>
+</div>

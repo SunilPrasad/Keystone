@@ -1,0 +1,6 @@
+<h4>{{ label() }}</h4>
+<div class="v"><ng-content select="[value]" />{{ value() }}</div>
+@if (detail()) {
+  <div class="d">{{ detail() }}</div>
+}
+<ng-content />

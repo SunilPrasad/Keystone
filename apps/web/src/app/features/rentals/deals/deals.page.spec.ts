@@ -32,7 +32,7 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
   it('adds up net, collected and still to collect', async () => {
     const rentals = fakeRentals([deal(), deal({ id: 'd2', net: 20000, status: 'collected', collectedOn: '2026-12-05' })]);
     const { el } = await render(lhsAdmin({ twoStepDone: true }), rentals);
-    const tiles = [...el.querySelectorAll('.tile')].map((t) =>
+    const tiles = [...el.querySelectorAll('ks-stat-tile')].map((t) =>
       [...t.children].map((c) => c.textContent?.trim()).join(' '));
     expect(tiles).toContain('Net brokerage ₹50,000');
     expect(tiles).toContain('Collected ₹20,000');

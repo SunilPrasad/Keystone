@@ -1,77 +1,130 @@
 import { Component, computed, effect, inject, PendingTasks, signal } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
-import { financialYearMonths, paceToDate, stillNeeded, Weekday, workingDaysLeft, ZONE_LABEL, Zone } from '@keystone/rules';
+import { financialYearMonths, rupeesShort, stillNeeded, Weekday, yearView, ZONE_LABEL } from '@keystone/rules';
 import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
-import { MonthSummary, RentalsRepository } from '../../../data/rentals.repository';
-import { MonthNamePipe, RupeesPipe, RupeesShortPipe } from '../../../shared/format';
+import { Deal, MonthSummary, RentalsRepository } from '../../../data/rentals.repository';
+import { monthLabel, RupeesPipe } from '../../../shared/format';
+import { PaceBlockComponent, PaceFigures } from '../../../shared/ui/pace-block/pace-block.component';
+import { StatTileComponent } from '../../../shared/ui/stat-tile/stat-tile.component';
+import { DealMixComponent } from './deal-mix/deal-mix.component';
+import { MonthTableComponent } from './month-table/month-table.component';
+import { TeamChartsComponent } from './team-charts/team-charts.component';
 
-/** Rentals Home, team view: brokerage against the target line, zone and pace (RNT-TGT-001 to RNT-TGT-007). */
+interface Tile { label: string; value: string; detail: string; tone: 'pos' | 'neg' | ''; zone?: boolean }
+
+/** Rentals Home, team view, laid out like the old app's Home (RNT-TGT-001 to RNT-TGT-007):
+ *  the pace block, the tiles, the two charts, the month table and the deal mix. */
 @Component({
-  imports: [MatCardModule, MatProgressBarModule, MatTableModule, RupeesPipe, RupeesShortPipe, MonthNamePipe],
+  imports: [PaceBlockComponent, StatTileComponent, TeamChartsComponent, MonthTableComponent, DealMixComponent, RupeesPipe],
   selector: 'ks-rentals-home',
   templateUrl: './home.page.html',
   styleUrl: './home.page.css',
 })
 export class HomePage {
   protected readonly ctx = inject(TeamContext);
-  private readonly tasks = inject(PendingTasks);
   private readonly rentals = inject(RentalsRepository);
   private readonly session = inject(Session);
+  private readonly tasks = inject(PendingTasks);
 
-  protected readonly summary = signal<MonthSummary | null>(null);
+  /** The twelve months of the chosen month's financial year. */
   protected readonly year = signal<MonthSummary[]>([]);
+  protected readonly budgets = signal<Map<string, number> | null>(null);
+  protected readonly deals = signal<Deal[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly loading = signal(true);
-  protected readonly columns = ['month', 'brokerage', 'target', 'pct', 'zone'];
 
-  protected readonly isRunning = computed(() => this.summary()?.month.slice(0, 10) === this.ctx.runningMonth());
-  protected readonly pct = computed(() => {
+  protected readonly summary = computed(() => this.year().find((m) => m.month.slice(0, 10) === this.ctx.month()) ?? null);
+  /** Months up to here have brokerage (the running month included). */
+  protected readonly upTo = computed(() => this.ctx.runningMonth());
+
+  protected readonly view = computed(() => {
+    const ms = this.year();
     const s = this.summary();
-    return s && s.target > 0 ? Math.round((s.brokerage / s.target) * 100) : null;
+    if (!ms.length || !s) return null;
+    return yearView(
+      ms.map((m) => ({ month: m.month.slice(0, 10), brokerage: m.month.slice(0, 10) <= this.upTo() ? m.brokerage : 0, target: m.target, hasData: m.brokerage > 0 || m.rented > 0 })),
+      this.ctx.month(), this.ctx.today(), s.weeklyOff as Weekday[]);
   });
-  protected readonly pace = computed(() => {
+
+  protected readonly pace = computed<PaceFigures | null>(() => {
+    const v = this.view();
+    if (!v) return null;
+    const ms = this.year();
+    return {
+      month: v.month,
+      tillDate: {
+        target: v.tillDate.target, done: v.tillDate.done, runningToDate: v.tillDate.runningToDate,
+        fromLabel: monthLabel(ms[0].month), toLabel: monthLabel(this.ctx.month()),
+        prevLabel: monthLabel(ms[Math.max(0, v.chosen - 1)].month),
+      },
+    };
+  });
+
+  protected readonly tiles = computed<Tile[]>(() => {
     const s = this.summary();
-    if (!s || !this.isRunning()) return null;
-    const off = s.weeklyOff as Weekday[];
-    const pace = Math.round(paceToDate(s.target, this.ctx.today(), off));
-    return { pace, gap: s.brokerage - pace, daysLeft: workingDaysLeft(this.ctx.today(), off) };
+    const v = this.view();
+    if (!s || !v) return [];
+    const RL = rupeesShort;
+    const m = monthLabel(s.month);
+    const need = stillNeeded(s.target, s.brokerage, s.planningNetPerDeal);
+    const gap = s.brokerage - v.month.target;
+    const tiles: Tile[] = [
+      { label: `${m} deal-done brokerage`, value: RL(s.brokerage), detail: `vs target ${RL(s.target)} · ${s.target ? Math.round((s.brokerage / s.target) * 100) + '%' : '—'}`, tone: s.brokerage >= s.target ? 'pos' : '' },
+      { label: 'Pod zone', value: s.zone ? ZONE_LABEL[s.zone] : '—', detail: s.targetReached ? 'target reached' : '', tone: '', zone: true },
+      v.isRunning
+        ? { label: 'MTD pace', value: RL(gap), detail: `${RL(s.target)} for the month · expected by working day ${v.month.workingDone} of ${v.month.workingTotal}`, tone: gap >= 0 ? 'pos' : 'neg' }
+        : { label: 'Month variance', value: RL(gap), detail: 'actual − target', tone: gap >= 0 ? 'pos' : 'neg' },
+      { label: 'Still needed this month', value: RL(need.amount), detail: `≈ ${need.deals} deals at ${RL(s.planningNetPerDeal)}${v.isRunning ? ` · ${v.month.workingTotal - v.month.workingDone} working days left` : ''}`, tone: '' },
+      { label: 'YTD vs target (closed months)', value: RL(v.closed.brokerage - v.closed.target), detail: `${RL(v.closed.brokerage)} of ${RL(v.closed.target)} through ${v.closed.through ? monthLabel(v.closed.through) : '—'}`, tone: v.closed.brokerage >= v.closed.target ? 'pos' : 'neg' },
+      { label: 'Required run-rate', value: `${RL(v.requiredRunRate)}/mo`, detail: `for ${v.remaining} months to reach FY ${RL(v.fyTarget)} · current ${RL(v.runRate)}/mo (avg of last ${v.runRateMonths} reported)`, tone: v.requiredRunRate > v.runRate ? 'neg' : 'pos' },
+    ];
+    const b = this.budgets();
+    if (b) {
+      const budget = b.get(this.ctx.month()) ?? 0;
+      const closedKeys = this.year().map((x) => x.month.slice(0, 10)).filter((k) => k < this.upTo());
+      const ytdB = closedKeys.reduce((t, k) => t + (b.get(k) ?? 0), 0);
+      const ytdA = this.year().filter((x) => x.month.slice(0, 10) < this.upTo()).reduce((t, x) => t + x.brokerage, 0);
+      const fyB = this.year().reduce((t, x) => t + (b.get(x.month.slice(0, 10)) ?? 0), 0);
+      tiles.push({ label: 'vs finance budget', value: RL(s.brokerage - budget), detail: `${m} budget ${RL(budget)} · YTD ${RL(ytdA - ytdB)} vs ${RL(ytdB)}`, tone: s.brokerage >= budget ? 'pos' : 'neg' });
+      tiles.push({ label: 'FY landing at current run-rate', value: RL(v.fyLanding), detail: `FY target ${RL(v.fyTarget)} · FY budget ${RL(fyB)} → ${RL(v.fyLanding - fyB)}`, tone: v.fyLanding >= fyB ? 'pos' : 'neg' });
+    } else {
+      tiles.push({ label: 'FY landing at current run-rate', value: RL(v.fyLanding), detail: `FY target ${RL(v.fyTarget)} · ${RL(v.fyLanding - v.fyTarget)} vs target`, tone: v.fyLanding >= v.fyTarget ? 'pos' : 'neg' });
+    }
+    return tiles;
   });
-  protected readonly needed = computed(() => {
-    const s = this.summary();
-    return s ? stillNeeded(s.target, s.brokerage, s.planningNetPerDeal) : null;
-  });
-  protected readonly yearTotals = computed(() => {
-    const closed = this.year().filter((m) => m.month.slice(0, 10) < this.ctx.runningMonth());
-    const a = closed.reduce((t, m) => t + m.brokerage, 0);
-    const t = closed.reduce((t, m) => t + m.target, 0);
-    return { brokerage: a, target: t, gap: a - t, months: closed.length };
+
+  protected readonly cumNote = computed(() => {
+    const v = this.view();
+    return v ? `FY target ${rupeesShort(v.fyTarget)} · gap at ${v.closed.through ? monthLabel(v.closed.through) : '—'}: ${rupeesShort(v.closed.brokerage - v.closed.target)}` : '';
   });
 
   constructor() {
     effect(() => {
       const team = this.ctx.teamId();
       const month = this.ctx.month();
-      const run = this.ctx.runningMonth();
-      if (team) void this.tasks.run(() => this.load(team, month, run));
+      const admin = this.ctx.isAdmin();
+      if (team) void this.tasks.run(() => this.load(team, month, admin));
     });
   }
 
-  protected zoneLabel(z: Zone | null): string {
-    return z ? ZONE_LABEL[z] : '—';
+  protected zoneClass(t: Tile): string {
+    return t.zone ? `zone-${this.summary()?.zone ?? ''}` : '';
   }
 
-  private async load(team: string, month: string, run: string): Promise<void> {
+  private async load(team: string, month: string, admin: boolean): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
     try {
       const fy = this.session.me()?.company?.fyStartMonth ?? 4;
-      const months = financialYearMonths(month, fy, run);
-      const all = await Promise.all(months.map((m) => this.rentals.monthSummary(team, m)));
-      this.year.set(all.filter((s): s is MonthSummary => !!s));
-      this.summary.set(all[months.indexOf(month)] ?? (await this.rentals.monthSummary(team, month)));
+      const keys = financialYearMonths(month, fy, '9999-12-01');
+      const [year, budgets, deals] = await Promise.all([
+        Promise.all(keys.map((k) => this.rentals.monthSummary(team, k))),
+        admin ? this.rentals.budgets(team) : Promise.resolve(null),
+        this.ctx.canSeeDeals() ? this.rentals.deals(team, month).then((d) => d.month) : Promise.resolve([]),
+      ]);
+      this.year.set(year.filter((s): s is MonthSummary => !!s));
+      this.budgets.set(budgets);
+      this.deals.set(deals);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : String(e));
     } finally {

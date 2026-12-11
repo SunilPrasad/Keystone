@@ -1,29 +1,14 @@
-<div class="wrap">
+<div>
   @if (error()) {
     <p class="error" role="alert">Could not load deals: {{ error() }}</p>
   }
 
-  <div class="tiles">
-    <mat-card appearance="outlined" class="tile">
-      <div class="label">Deals in {{ ctx.month() | monthName }}</div>
-      <div class="value">{{ totals().count }}</div>
-    </mat-card>
-    <mat-card appearance="outlined" class="tile">
-      <div class="label">Net brokerage</div>
-      <div class="value">{{ totals().net | rupees }}</div>
-    </mat-card>
-    <mat-card appearance="outlined" class="tile">
-      <div class="label">Collected</div>
-      <div class="value good">{{ totals().collected | rupees }}</div>
-    </mat-card>
-    <mat-card appearance="outlined" class="tile">
-      <div class="label">Still to collect</div>
-      <div class="value">{{ totals().open | rupees }}</div>
-    </mat-card>
-    <mat-card appearance="outlined" class="tile">
-      <div class="label">Delayed</div>
-      <div class="value" [class.bad]="totals().delayed > 0">{{ totals().delayed }}</div>
-    </mat-card>
+  <div class="ks-tiles">
+    <ks-stat-tile [label]="'Deals in ' + (ctx.month() | monthName)" [value]="'' + totals().count" />
+    <ks-stat-tile label="Net brokerage" [value]="totals().net | rupees" />
+    <ks-stat-tile label="Collected" [value]="totals().collected | rupees" tone="pos" />
+    <ks-stat-tile label="Still to collect" [value]="totals().open | rupees" />
+    <ks-stat-tile label="Delayed" [value]="'' + totals().delayed" [tone]="totals().delayed > 0 ? 'neg' : ''" />
   </div>
 
   <div class="toolbar">

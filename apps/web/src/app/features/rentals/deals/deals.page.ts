@@ -12,13 +12,14 @@ import { TeamContext } from '../../../core/team-context';
 import { Deal, DealType, RentalsRepository, RosterRow } from '../../../data/rentals.repository';
 import { confirmAction } from '../../../shared/confirm/confirm.dialog';
 import { DayPipe, MonthNamePipe, RupeesPipe } from '../../../shared/format';
+import { StatTileComponent } from '../../../shared/ui/stat-tile/stat-tile.component';
 import { DealDialog, DealDialogData } from './deal.dialog';
 
 type Filter = 'all' | 'open' | 'collected' | 'delayed';
 
 /** The Deals tab: the month's deals and Open deals carried from earlier months (RNT-DEAL-006, RNT-DEAL-008). */
 @Component({
-  imports: [MatCardModule, MatTableModule, MatButtonModule, MatButtonToggleModule, MatTooltipModule, RupeesPipe, DayPipe, MonthNamePipe],
+  imports: [MatCardModule, MatTableModule, MatButtonModule, MatButtonToggleModule, MatTooltipModule, RupeesPipe, DayPipe, MonthNamePipe, StatTileComponent],
   selector: 'ks-rentals-deals',
   templateUrl: './deals.page.html',
   styleUrl: './deals.page.css',

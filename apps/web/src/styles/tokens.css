@@ -1,0 +1,39 @@
+/* Keystone design tokens: the old LHS Sales Tracker's colours and sizes, in one place.
+   Every component uses these variables; change the look here (or swap this file for a
+   company's own branding) and the whole app follows. Material's colours are mapped onto
+   them in theme.scss. */
+:root {
+  --ks-bg: #f6f7f9;
+  --ks-card: #fff;
+  --ks-ink: #1b2430;
+  --ks-muted: #5d6b7a;
+  --ks-line: #d5dbe3;
+  --ks-line2: #eceff3;
+  --ks-navy: #1f3a5f;
+  --ks-nav-ink: #cfd9e6;
+  --ks-teal: #0f7c79;
+  --ks-teal-soft: #e3f3f2;
+  --ks-blue-soft: #e8eef7;
+
+  /* chart series */
+  --ks-s1: #2a78d6;
+
+  /* status */
+  --ks-good: #2e7d32;
+  --ks-good-soft: #e8f5e9;
+  --ks-crit: #c62828;
+  --ks-crit-soft: #fdecea;
+  --ks-warn: #b26b00;
+  --ks-warn-soft: #fff3dc;
+
+  /* zones (RNT-TGT-005) */
+  --ks-z-poor: #c62828;      --ks-z-poor-s: #fdecea;
+  --ks-z-ni: #ef6c00;        --ks-z-ni-s: #fff1e0;
+  --ks-z-good: #1565c0;      --ks-z-good-s: #e7f0fb;
+  --ks-z-excellent: #6a1b9a; --ks-z-excellent-s: #f3e8f8;
+
+  --ks-radius: 12px;
+  --ks-radius-sm: 8px;
+  --ks-page-width: 1180px;
+  --ks-font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
