@@ -4,13 +4,7 @@ import { Session } from '../../core/session';
 
 @Component({
   selector: 'ks-no-access',
-  template: `
-    <section class="card">
-      <h1>No access yet</h1>
-      <p>{{ session.me()?.noAccessReason }}</p>
-      <button type="button" (click)="signOut()">Sign out</button>
-    </section>
-  `,
+  templateUrl: './no-access.page.html',
 })
 export class NoAccessPage {
   protected readonly session = inject(Session);

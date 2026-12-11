@@ -29,6 +29,7 @@ These rules apply to every change in this repo, whether a person or an AI agent 
 - Angular, TypeScript everywhere (including business rules).
 - Business rules are pure functions in their own package: no DOM, no database, no clock (the date is passed in).
 - Supabase (PostgreSQL, Auth, RLS, Realtime, Edge Functions). No separate backend for now.
+- Every Angular component keeps its template in its own `.html` file (`templateUrl`) and its styles in its own `.css` file when it has any (`styleUrl`). No inline `template:` or `styles:`.
 
 ## Workflow
 
