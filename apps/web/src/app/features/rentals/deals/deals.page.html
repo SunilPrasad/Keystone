@@ -1,0 +1,148 @@
+<div class="wrap">
+  @if (error()) {
+    <p class="error" role="alert">Could not load deals: {{ error() }}</p>
+  }
+
+  <div class="tiles">
+    <mat-card appearance="outlined" class="tile">
+      <div class="label">Deals in {{ ctx.month() | monthName }}</div>
+      <div class="value">{{ totals().count }}</div>
+    </mat-card>
+    <mat-card appearance="outlined" class="tile">
+      <div class="label">Net brokerage</div>
+      <div class="value">{{ totals().net | rupees }}</div>
+    </mat-card>
+    <mat-card appearance="outlined" class="tile">
+      <div class="label">Collected</div>
+      <div class="value good">{{ totals().collected | rupees }}</div>
+    </mat-card>
+    <mat-card appearance="outlined" class="tile">
+      <div class="label">Still to collect</div>
+      <div class="value">{{ totals().open | rupees }}</div>
+    </mat-card>
+    <mat-card appearance="outlined" class="tile">
+      <div class="label">Delayed</div>
+      <div class="value" [class.bad]="totals().delayed > 0">{{ totals().delayed }}</div>
+    </mat-card>
+  </div>
+
+  <div class="toolbar">
+    <mat-button-toggle-group [value]="filter()" (change)="filter.set($event.value)" aria-label="Show">
+      <mat-button-toggle value="all">All</mat-button-toggle>
+      <mat-button-toggle value="open">Open</mat-button-toggle>
+      <mat-button-toggle value="collected">Collected</mat-button-toggle>
+      <mat-button-toggle value="delayed">Delayed</mat-button-toggle>
+    </mat-button-toggle-group>
+    <span class="spacer"></span>
+    @if (ctx.canWrite()) {
+      <button mat-flat-button type="button" class="add" (click)="open(null)">Add deal</button>
+    }
+  </div>
+
+  <mat-card appearance="outlined">
+    <table mat-table class="full" [dataSource]="shown()">
+      <ng-container matColumnDef="dealDate">
+        <th mat-header-cell *matHeaderCellDef>Deal date</th>
+        <td mat-cell *matCellDef="let d">{{ d.dealDate | day }}</td>
+      </ng-container>
+      <ng-container matColumnDef="property">
+        <th mat-header-cell *matHeaderCellDef>Property</th>
+        <td mat-cell *matCellDef="let d">{{ d.property }}</td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let d">{{ d.dealType }}</td>
+      </ng-container>
+      <ng-container matColumnDef="closer">
+        <th mat-header-cell *matHeaderCellDef>Closed by</th>
+        <td mat-cell *matCellDef="let d">{{ nameOf(d.closerId) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="gross">
+        <th mat-header-cell *matHeaderCellDef class="num">Gross</th>
+        <td mat-cell *matCellDef="let d" class="num">{{ d.gross | rupees }}</td>
+      </ng-container>
+      <ng-container matColumnDef="net">
+        <th mat-header-cell *matHeaderCellDef class="num">Net</th>
+        <td mat-cell *matCellDef="let d" class="num">{{ d.net | rupees }}</td>
+      </ng-container>
+      <ng-container matColumnDef="moveIn">
+        <th mat-header-cell *matHeaderCellDef>Move-in</th>
+        <td mat-cell *matCellDef="let d">{{ d.moveIn | day }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let d">
+          @if (d.status === 'collected') {
+            <span class="pill ok">Collected</span>
+          } @else if (delayed(d)) {
+            <span class="pill late" matTooltip="Move-in is near or past and something is not done">Delayed</span>
+          } @else {
+            <span class="pill">Open</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let d" class="actions">
+          <button mat-button type="button" (click)="open(d)">Change</button>
+          <button mat-button type="button" class="danger-text" (click)="remove(d)">Delete</button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty" [attr.colspan]="columns().length">{{ loading() ? 'Loading…' : 'No deals to show.' }}</td>
+      </tr>
+    </table>
+  </mat-card>
+
+  @if (carried().length) {
+    <h2 class="section">Open deals from earlier months ({{ carried().length }})</h2>
+    <mat-card appearance="outlined">
+      <table mat-table class="full" [dataSource]="carried()">
+        <ng-container matColumnDef="dealDate">
+          <th mat-header-cell *matHeaderCellDef>Deal date</th>
+          <td mat-cell *matCellDef="let d">{{ d.dealDate | day }}</td>
+        </ng-container>
+        <ng-container matColumnDef="property">
+          <th mat-header-cell *matHeaderCellDef>Property</th>
+          <td mat-cell *matCellDef="let d">{{ d.property }}</td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let d">{{ d.dealType }}</td>
+        </ng-container>
+        <ng-container matColumnDef="closer">
+          <th mat-header-cell *matHeaderCellDef>Closed by</th>
+          <td mat-cell *matCellDef="let d">{{ nameOf(d.closerId) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="gross">
+          <th mat-header-cell *matHeaderCellDef class="num">Gross</th>
+          <td mat-cell *matCellDef="let d" class="num">{{ d.gross | rupees }}</td>
+        </ng-container>
+        <ng-container matColumnDef="net">
+          <th mat-header-cell *matHeaderCellDef class="num">Net</th>
+          <td mat-cell *matCellDef="let d" class="num">{{ d.net | rupees }}</td>
+        </ng-container>
+        <ng-container matColumnDef="moveIn">
+          <th mat-header-cell *matHeaderCellDef>Move-in</th>
+          <td mat-cell *matCellDef="let d">{{ d.moveIn | day }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="pill" [class.late]="delayed(d)">{{ delayed(d) ? 'Delayed' : 'Open' }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let d" class="actions">
+            <button mat-button type="button" (click)="open(d)">Change</button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+      </table>
+    </mat-card>
+  }
+</div>

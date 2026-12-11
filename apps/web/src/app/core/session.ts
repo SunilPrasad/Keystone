@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { MyAccessRepository, MyCompany, MyLogin, MyMembership } from '../data/my-access.repository';
 import { normaliseUsername, passwordProblem, signInAddress, tokenClaims, USERNAME_PATTERN } from './sign-in-rules';
 import { Supabase } from './supabase';
+import { TWO_STEP_REQUIRED } from './two-step';
 
 /**
  * Where the signed-in person stands:
@@ -9,9 +10,10 @@ import { Supabase } from './supabase';
  * - signed-out: show Sign in
  * - set-password: a new or reset login; only "Set your password" is shown (PLT-008)
  * - no-access: signed in, but no active login or no company in the token
+ * - two-step: an admin who has not done the second sign-in step in this session (D-024)
  * - ready: signed in with a company
  */
-export type SessionState = 'loading' | 'signed-out' | 'set-password' | 'no-access' | 'ready';
+export type SessionState = 'loading' | 'signed-out' | 'set-password' | 'no-access' | 'two-step' | 'ready';
 
 export interface Me {
   userId: string;
@@ -64,6 +66,12 @@ export class Session {
     return null;
   }
 
+  /** After the second step: a fresh token says so, then everything is read again. */
+  async twoStepPassed(): Promise<void> {
+    await this.auth.refreshSession();
+    await this.reload();
+  }
+
   async signOut(): Promise<void> {
     await this.auth.signOut();
     this.me.set(null);
@@ -85,7 +93,7 @@ export class Session {
     }
     const userId = session.user.id;
     const claims = tokenClaims(session.access_token);
-    const me: Me = { userId, login: null, company: null, memberships: [], twoStepDone: claims['aal'] === 'aal2' };
+    const me: Me = { userId, login: null, company: null, memberships: [], twoStepDone: !TWO_STEP_REQUIRED || claims['aal'] === 'aal2' };
     try {
       me.login = await this.access.login(userId);
       if (!me.login || !me.login.active) {
@@ -101,6 +109,9 @@ export class Session {
       if (!me.company) {
         me.noAccessReason = 'Your company could not be read. Sign out and in again.';
         return this.settle(me, 'no-access');
+      }
+      if (!me.twoStepDone && me.memberships.some((m) => m.role === 'admin')) {
+        return this.settle(me, 'two-step');
       }
       this.settle(me, 'ready');
     } catch (e) {
@@ -124,6 +135,8 @@ export function pathFor(state: SessionState): string {
       return '/set-password';
     case 'no-access':
       return '/no-access';
+    case 'two-step':
+      return '/two-step';
     default:
       return '/';
   }

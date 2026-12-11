@@ -1,9 +1,9 @@
 <mat-toolbar class="top">
-  <span class="brand">Keystone</span>
+  <a class="brand" routerLink="/">Keystone</a>
   @if (session.state() === 'ready' && session.me(); as me) {
     <span class="where">{{ me.company?.name }} · {{ me.memberships[0]?.teamName }}</span>
     <span class="spacer"></span>
-    <span class="who">{{ me.memberships[0]?.name }}</span>
+    <a class="who" routerLink="/me" title="Your access">{{ me.memberships[0]?.name }}</a>
     <button mat-button type="button" class="sign-out" (click)="signOut()">Sign out</button>
   }
 </mat-toolbar>

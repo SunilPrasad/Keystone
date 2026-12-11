@@ -1,0 +1,99 @@
+<div class="wrap">
+  @if (error()) {
+    <p class="error" role="alert">Could not load the month: {{ error() }}</p>
+  }
+  @if (summary(); as s) {
+    <p class="lead">
+      {{ s.month | monthName }} · target <strong>{{ s.target | rupees }}</strong>
+      <span class="muted">{{ s.targetSource === 'override' ? '(override)' : '(pod Target ' + s.targetMultiple + '×)' }}</span>
+      @if (s.podPay !== null) {
+        <span class="muted"> · Pod Pay {{ s.podPay | rupees }}</span>
+      }
+      @if (!s.loggingStarted) {
+        <span class="muted"> · from Plan › History</span>
+      }
+    </p>
+
+    <div class="tiles">
+      <mat-card appearance="outlined" class="tile">
+        <div class="label">Deal-done brokerage</div>
+        <div class="value" [class.good]="s.brokerage >= s.target">{{ s.brokerage | rupees }}</div>
+        <mat-progress-bar mode="determinate" [value]="pct() ?? 0" />
+        <div class="detail">{{ pct() ?? '—' }}% of target {{ s.target | rupeesShort }} · {{ s.rented }} rented</div>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="tile">
+        <div class="label">Pod zone</div>
+        <div class="value zone" [attr.data-zone]="s.zone">{{ zoneLabel(s.zone) }}</div>
+        @if (s.targetReached) {
+          <div class="chip">Target reached</div>
+        }
+        @if (s.levels; as l) {
+          <div class="detail">Threshold {{ l.threshold | rupeesShort }} · Target {{ l.target | rupeesShort }} · Excellent {{ l.excellent | rupeesShort }}</div>
+        }
+      </mat-card>
+
+      @if (pace(); as p) {
+        <mat-card appearance="outlined" class="tile">
+          <div class="label">Against pace (this month)</div>
+          <div class="value" [class.good]="p.gap >= 0" [class.bad]="p.gap < 0">{{ p.gap >= 0 ? '+' : '' }}{{ p.gap | rupees }}</div>
+          <div class="detail">Pace to date {{ p.pace | rupees }}: target × working days so far ÷ working days in the month</div>
+        </mat-card>
+      } @else {
+        <mat-card appearance="outlined" class="tile">
+          <div class="label">Month variance</div>
+          <div class="value" [class.good]="s.brokerage >= s.target" [class.bad]="s.brokerage < s.target">
+            {{ s.brokerage - s.target >= 0 ? '+' : '' }}{{ s.brokerage - s.target | rupees }}
+          </div>
+          <div class="detail">actual − target</div>
+        </mat-card>
+      }
+
+      @if (isRunning() && needed(); as n) {
+        <mat-card appearance="outlined" class="tile">
+          <div class="label">Still needed this month</div>
+          <div class="value">{{ n.amount | rupees }}</div>
+          <div class="detail">≈ {{ n.deals }} deals at {{ s.planningNetPerDeal | rupeesShort }} · {{ pace()?.daysLeft }} working days left</div>
+        </mat-card>
+      }
+
+      <mat-card appearance="outlined" class="tile">
+        <div class="label">Year to date vs target</div>
+        <div class="value" [class.good]="yearTotals().gap >= 0" [class.bad]="yearTotals().gap < 0">
+          {{ yearTotals().gap >= 0 ? '+' : '' }}{{ yearTotals().gap | rupeesShort }}
+        </div>
+        <div class="detail">{{ yearTotals().brokerage | rupeesShort }} of {{ yearTotals().target | rupeesShort }} over {{ yearTotals().months }} closed months</div>
+      </mat-card>
+    </div>
+
+    <h2 class="section">This financial year</h2>
+    <mat-card appearance="outlined">
+      <table mat-table class="full" [dataSource]="year()">
+        <ng-container matColumnDef="month">
+          <th mat-header-cell *matHeaderCellDef>Month</th>
+          <td mat-cell *matCellDef="let m">{{ m.month | monthName }}{{ m.loggingStarted ? '' : ' ·  history' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="brokerage">
+          <th mat-header-cell *matHeaderCellDef class="num">Brokerage</th>
+          <td mat-cell *matCellDef="let m" class="num">{{ m.brokerage | rupees }}</td>
+        </ng-container>
+        <ng-container matColumnDef="target">
+          <th mat-header-cell *matHeaderCellDef class="num">Target</th>
+          <td mat-cell *matCellDef="let m" class="num">{{ m.target | rupees }}</td>
+        </ng-container>
+        <ng-container matColumnDef="pct">
+          <th mat-header-cell *matHeaderCellDef class="num">%</th>
+          <td mat-cell *matCellDef="let m" class="num">{{ m.target ? ((m.brokerage / m.target) * 100).toFixed(0) + '%' : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="zone">
+          <th mat-header-cell *matHeaderCellDef>Zone</th>
+          <td mat-cell *matCellDef="let m"><span class="zone-text" [attr.data-zone]="m.zone">{{ zoneLabel(m.zone) }}</span></td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" [class.current]="row.month.slice(0, 10) === ctx.month()"></tr>
+      </table>
+    </mat-card>
+  } @else if (!loading()) {
+    <p class="hint">Nothing to show for this month.</p>
+  }
+</div>

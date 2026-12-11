@@ -28,7 +28,7 @@ describe('You are signed in page (PLT-009)', () => {
 
   it('uses the company\'s own name for a role', async () => {
     const el = await render(lhsAdmin({
-      memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'A', role: 'executive', canWrite: false }],
+      memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'A', role: 'executive', canWrite: false, seesFrom: null }],
     }));
     expect(el.querySelector('tbody tr')?.textContent).toContain('Sales Executive');
   });
@@ -42,7 +42,7 @@ describe('You are signed in page (PLT-009)', () => {
     expect((await render(lhsAdmin({ twoStepDone: true }))).querySelector('.note')).toBeNull();
     TestBed.resetTestingModule();
     const el = await render(lhsAdmin({
-      memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'A', role: 'manager', canWrite: false }],
+      memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'A', role: 'manager', canWrite: false, seesFrom: null }],
     }));
     expect(el.querySelector('.note')).toBeNull();
   });

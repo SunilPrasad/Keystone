@@ -1,0 +1,6 @@
+.bar {
+  display: flex; align-items: center; gap: 16px; padding: 8px 24px 0;
+  background: var(--mat-sys-surface); border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+.tabs { flex: 1; border-bottom: 0; }
+.month { width: 200px; margin-bottom: 8px; }

@@ -12,7 +12,7 @@
 | `10-rentals-overview.md` | Rentals glossary, roles, pay seats and roster, tabs | agreed |
 | `11-rentals-targets.md` | Pod Pay, target line, zones, pace | agreed |
 | `12-rentals-funnel.md` | Business tab, back-solve, depth, benchmarks, postings ledger | agreed |
-| `13-rentals-deals.md` | Deals, status, move-in | planned |
+| `13-rentals-deals.md` | Deals, status, move-in | draft |
 | `14-rentals-inventory.md` | Vacancies, clock, landlord contact, activity log | planned |
 | `15-rentals-sourcing.md` | Sourcing counts | planned |
 | `16-rentals-incentives.md` | Slabs, coordinator ladder, register, Payable, Payroll | planned |

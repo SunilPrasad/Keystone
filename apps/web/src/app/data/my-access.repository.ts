@@ -15,6 +15,8 @@ export interface MyCompany {
   code: string;
   name: string;
   roleNames: Partial<Record<Role, string>>;
+  /** First month of the financial year, 1–12 (CFG-002). */
+  fyStartMonth: number;
 }
 
 export interface MyMembership {
@@ -23,6 +25,8 @@ export interface MyMembership {
   name: string;
   role: Role;
   canWrite: boolean;
+  /** First month this person may see (PLT-006), YYYY-MM-DD or null. */
+  seesFrom: string | null;
 }
 
 /** The signed-in person's own login, company and team memberships. Row-level security limits
@@ -45,14 +49,16 @@ export class MyAccessRepository {
 
   /** The company named in the token; nothing if the token carries none. */
   async company(): Promise<MyCompany | null> {
-    const { data, error } = await this.db.from('tenants').select('id, code, name, role_names').maybeSingle();
+    const { data, error } = await this.db.from('tenants').select('id, code, name, role_names, fy_start_month').maybeSingle();
     if (error) throw error;
-    return data ? { id: data.id, code: data.code, name: data.name, roleNames: data.role_names ?? {} } : null;
+    return data
+      ? { id: data.id, code: data.code, name: data.name, roleNames: data.role_names ?? {}, fyStartMonth: data.fy_start_month ?? 4 }
+      : null;
   }
 
   async memberships(userId: string): Promise<MyMembership[]> {
     const [members, teams] = await Promise.all([
-      this.db.from('members').select('team_id, name, role, can_write').eq('user_id', userId).eq('active', true),
+      this.db.from('members').select('team_id, name, role, can_write, sees_from').eq('user_id', userId).eq('active', true),
       this.db.from('teams').select('id, name'),
     ]);
     if (members.error) throw members.error;
@@ -64,6 +70,7 @@ export class MyAccessRepository {
       name: m.name,
       role: m.role,
       canWrite: m.can_write,
+      seesFrom: m.sees_from ?? null,
     }));
   }
 }

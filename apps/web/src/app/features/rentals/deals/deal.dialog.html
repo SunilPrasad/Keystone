@@ -1,0 +1,81 @@
+<h2 mat-dialog-title>{{ data.deal ? 'Change deal' : 'Add deal' }}</h2>
+<form (submit)="save($event)">
+  <mat-dialog-content class="grid">
+    <mat-form-field appearance="outline" class="wide">
+      <mat-label>Property</mat-label>
+      <input #p matInput name="property" maxlength="120" [value]="property()" (input)="property.set(p.value)" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Renter (optional)</mat-label>
+      <input #rn matInput name="renter" maxlength="80" [value]="renter()" (input)="renter.set(rn.value)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Zoho invoice (optional)</mat-label>
+      <input #z matInput name="zoho" maxlength="40" [value]="zohoRef()" (input)="zohoRef.set(z.value)" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Deal type</mat-label>
+      <mat-select name="type" [value]="dealType()" (valueChange)="dealType.set($event)">
+        @for (t of data.types; track t.name) {
+          <mat-option [value]="t.name">{{ t.name }} · {{ t.share * 100 }}%</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Gross brokerage</mat-label>
+      <input #g matInput name="gross" inputmode="decimal" [value]="type()?.noBrokerage ? '0' : grossText()"
+             [disabled]="!!type()?.noBrokerage" (input)="grossText.set(g.value)" />
+      <mat-hint>Net {{ net() | rupees }}{{ type()?.noBrokerage ? ' · no brokerage on this type' : '' }}</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Deal date</mat-label>
+      <input #dd matInput type="date" name="dealDate" [max]="data.today" [value]="dealDate()" (change)="dealDate.set(dd.value)" required />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Move-in</mat-label>
+      <input #mi matInput type="date" name="moveIn" [min]="dealDate()" [value]="moveIn()" (change)="moveIn.set(mi.value)" required />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Closed by</mat-label>
+      <mat-select name="closer" [value]="closerId()" (valueChange)="closerId.set($event)">
+        @for (r of closers(); track r.id) {
+          <mat-option [value]="r.id">{{ r.name }} · {{ r.designation }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Coordinator (optional)</mat-label>
+      <mat-select name="coordinator" [value]="coordinatorId()" (valueChange)="coordinatorId.set($event)">
+        <mat-option [value]="null">—</mat-option>
+        @for (r of coordinators(); track r.id) {
+          <mat-option [value]="r.id">{{ r.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Maintenance done</mat-label>
+      <input #md matInput type="date" name="maintenance" [value]="maintenanceDone()" (change)="maintenanceDone.set(md.value)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Paperwork done</mat-label>
+      <input #pd matInput type="date" name="paperwork" [value]="paperworkDone()" (change)="paperworkDone.set(pd.value)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Brokerage collected on</mat-label>
+      <input #co matInput type="date" name="collected" [max]="data.today" [value]="collectedOn()" (change)="collectedOn.set(co.value)" />
+      <mat-hint>{{ collectedOn() ? 'Status: Brokerage collected' : 'Status: Open' }}</mat-hint>
+    </mat-form-field>
+
+    @if (error()) {
+      <p class="error wide" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save' }}</button>
+  </mat-dialog-actions>
+</form>

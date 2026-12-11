@@ -1,0 +1,22 @@
+<div class="bar">
+  <nav mat-tab-nav-bar [tabPanel]="panel" class="tabs">
+    <a mat-tab-link routerLink="home" routerLinkActive #h="routerLinkActive" [active]="h.isActive">Home</a>
+    @if (ctx.canSeeDeals()) {
+      <a mat-tab-link routerLink="deals" routerLinkActive #d="routerLinkActive" [active]="d.isActive">Deals</a>
+    }
+    @if (ctx.canSeePlan()) {
+      <a mat-tab-link routerLink="roster" routerLinkActive #r="routerLinkActive" [active]="r.isActive">Roster</a>
+    }
+  </nav>
+  <mat-form-field appearance="outline" class="month" subscriptSizing="dynamic">
+    <mat-label>Month</mat-label>
+    <mat-select [value]="ctx.month()" (valueChange)="ctx.month.set($event)">
+      @for (m of ctx.months(); track m) {
+        <mat-option [value]="m">{{ m | monthName }}{{ m === ctx.runningMonth() ? ' (this month)' : '' }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+<mat-tab-nav-panel #panel>
+  <router-outlet />
+</mat-tab-nav-panel>
