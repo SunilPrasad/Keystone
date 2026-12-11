@@ -52,7 +52,7 @@ Specs: PLT-016–022
 
 - **Screen pattern:** repository signals → view model (`computed`, using `packages/rules`) → template. Saving goes through the repository's write queue, which sends one write at a time and shows "saving…" / "saved".
 - **`can()`** reads the person's roles in the current team and the module's ability table. It only hides buttons; the database decides (SEC-001).
-- **Look:** Angular CDK for dialogs, overlays and keyboard access, with Keystone's own light styles. No large component library, so screens stay close to what LHS staff know. Charts: Chart.js.
+- **Look:** Angular Material with the Material 3 design (D-038, replaces "no large component library"): fields, buttons, cards, tables, dialogs, tabs, menus and date pickers all come from it. Colours, type and density are set in one theme file (`apps/web/src/theme.scss`), so a company's branding can be added later. Charts: Chart.js.
 
 ## ARC-003 Rules package
 Specs: VIS-005, PLT-017

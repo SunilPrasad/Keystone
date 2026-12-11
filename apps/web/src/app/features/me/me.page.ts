@@ -1,17 +1,19 @@
 import { Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatTableModule } from '@angular/material/table';
 import { Session } from '../../core/session';
 import { Role } from '../../data/my-access.repository';
 
 /** Temporary first page after sign-in: who you are, your company, teams and roles.
  *  Replaced by the Rentals Home once it is built. */
 @Component({
+  imports: [MatCardModule, MatTableModule],
   selector: 'ks-me',
   templateUrl: './me.page.html',
 })
 export class MePage {
   protected readonly session = inject(Session);
-  private readonly router = inject(Router);
+  protected readonly columns = ['team', 'role', 'write'];
 
   protected readonly isAdminWithoutTwoStep = computed(() => {
     const me = this.session.me();
@@ -22,8 +24,4 @@ export class MePage {
     return this.session.me()?.company?.roleNames[role] ?? role;
   }
 
-  protected async signOut(): Promise<void> {
-    await this.session.signOut();
-    await this.router.navigateByUrl('/sign-in');
-  }
 }

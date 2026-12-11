@@ -1,12 +1,41 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { App } from './app';
+import { Session } from './core/session';
+import { fakeSession, lhsAdmin } from './testing/fake-session';
 
-describe('App', () => {
-  it('shows the Keystone header', async () => {
-    await TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] }).compileComponents();
+describe('App shell: top bar (PLT-008)', () => {
+  async function render(session = fakeSession()) {
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([]), { provide: Session, useValue: session }],
+    });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('.brand')?.textContent).toContain('Keystone');
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('shows Keystone and nothing about a person when signed out', async () => {
+    const { el } = await render();
+    expect(el.querySelector('.brand')?.textContent).toContain('Keystone');
+    expect(el.querySelector('.sign-out')).toBeNull();
+  });
+
+  it('shows company, team and who is signed in, with Sign out', async () => {
+    const { el } = await render(fakeSession('ready', lhsAdmin()));
+    expect(el.querySelector('.where')?.textContent).toContain('LHS · Rentals');
+    expect(el.querySelector('.who')?.textContent).toContain('Sunil Prasad');
+    expect(el.querySelector('.sign-out')).toBeTruthy();
+  });
+
+  it('signs out from the top bar and goes to Sign in', async () => {
+    const session = fakeSession('ready', lhsAdmin());
+    const { fixture, el } = await render(session);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    (el.querySelector('.sign-out') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(session.signOut).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('/sign-in');
   });
 });

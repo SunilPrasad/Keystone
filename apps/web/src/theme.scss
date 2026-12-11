@@ -1,0 +1,24 @@
+// Material 3 theme (D-038). One place for colours, type and density; a company's branding can
+// later replace the palettes here. Fonts are the device's own, so nothing loads from outside.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: (
+      plain-family: ('Segoe UI', Roboto, system-ui, -apple-system, sans-serif),
+      brand-family: ('Segoe UI', Roboto, system-ui, -apple-system, sans-serif),
+    ),
+    density: 0,
+  ));
+}
+
+body {
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}

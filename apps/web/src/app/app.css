@@ -1,0 +1,9 @@
+.top {
+  background: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  gap: 16px;
+}
+.brand { font: var(--mat-sys-title-large); color: var(--mat-sys-primary); }
+.where { font: var(--mat-sys-body-large); color: var(--mat-sys-on-surface-variant); }
+.spacer { flex: 1; }
+.who { font: var(--mat-sys-body-medium); }
