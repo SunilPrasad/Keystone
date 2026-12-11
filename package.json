@@ -16,5 +16,8 @@
     "test:rules": "npm run test -w packages/rules",
     "test:web": "npm run test -w apps/web -- --watch=false",
     "typecheck": "npm run typecheck -w packages/rules && tsc -p apps/web/tsconfig.app.json --noEmit"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1"
   }
 }
