@@ -135,7 +135,7 @@ Status: agreed · built · Source: SRS §4.8, AC-10 · Decisions: D-021, D-040
 - **One balance for the whole team** (D-040), by month: **opening + added − used = closing**. Used = the team's postings count for the month (Team counts, RNT-FUN-001); a month with no postings entered counts as 0 used and is named under the table.
 - The first month with a typed opening starts the balance; every later month opens on the previous closing. An opening typed on any other month is refused; the start month's opening may be changed.
 - **Runway** = closing ÷ the month's planned postings (RNT-FUN-004) when a plan exists, otherwise ÷ the average use of the last 3 months. It is flagged **low** under 1 month (D-021).
-- Whole numbers only. Opening and added are typed by those who may enter team data (admins; managers and coordinators with "can enter data"), as the team counts are. Admins, managers and coordinators see it; executives do not.
+- Whole numbers only. Opening and added are typed by those who may enter team data (admins; managers and coordinators with "can enter data"), as the team counts are. This differs from the SRS (admins and coordinators only, §2) and is kept until LHS answers Q-1 below (owner, 12-Dec-2026). Admins, managers and coordinators see it; executives do not.
 - A person who may see only from a later month (PLT-006) sees the balance from that month, opening on the closing carried into it.
 - Not carried over from the old app: the balance per coordinator (D-040) and the burndown chart.
 
@@ -180,7 +180,10 @@ For the chosen month:
 
 ## Questions
 
-None open. Points to confirm in review:
+Open, with LHS (sent 12-Dec-2026):
+- **Q-1 Who types the postings opening and added?** A: anyone who may enter team data (built, owner's interim choice). B: admins and coordinators only, as the SRS says. If B, the database rule and the button change.
+
+Points to confirm in review:
 1. Plausibility (RNT-FUN-001) warns but does not refuse, since renters carry over between months.
 2. With no coordinator shares set, the plan splits equally (RNT-FUN-005). The old app first tried "roster weights", which no setting defines.
 3. The old "transition rule" (a single coordinator's counts falling back to typed team counts) is not carried over: in Keystone the coordinators' counts are the only source for visited, S&T and offers.
