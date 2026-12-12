@@ -6,7 +6,7 @@ import { financialYearMonths } from '@keystone/rules';
 import { firstValueFrom } from 'rxjs';
 import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
-import { FunnelMonth, FunnelRepository } from '../../../data/funnel.repository';
+import { FunnelMonth, FunnelRepository, PostingsMonths } from '../../../data/funnel.repository';
 import { MonthSummary, RentalsRepository } from '../../../data/rentals.repository';
 import { openCounts } from '../../../shared/counts-dialog/counts.dialog';
 import { CountPipe, monthLabel, RupeesPipe } from '../../../shared/format';
@@ -18,6 +18,7 @@ import { CountCardsComponent } from './count-cards/count-cards.component';
 import { FunnelHistoryComponent } from './funnel-history/funnel-history.component';
 import { funnelRow } from './funnel-rows';
 import { MonthCompareComponent } from './month-compare/month-compare.component';
+import { PostingsBalanceComponent } from './postings-balance/postings-balance.component';
 import { SharesDialog, SharesDialogData } from './shares.dialog';
 import { viewOfFunnel } from '../rentals-funnel';
 
@@ -25,7 +26,7 @@ import { viewOfFunnel } from '../rentals-funnel';
 @Component({
   imports: [
     MatButtonModule, CountCardsComponent, ConversionGridComponent, CoordinatorTableComponent, MonthCompareComponent,
-    FunnelHistoryComponent, StatTileComponent, RupeesPipe, CountPipe,
+    FunnelHistoryComponent, PostingsBalanceComponent, StatTileComponent, RupeesPipe, CountPipe,
   ],
   selector: 'ks-rentals-business',
   templateUrl: './business.page.html',
@@ -43,6 +44,8 @@ export class BusinessPage {
   /** The financial year's months, up to the running month. */
   protected readonly year = signal<FunnelMonth[]>([]);
   protected readonly summary = signal<MonthSummary | null>(null);
+  /** The team's postings balance up to the chosen month (RNT-FUN-009). */
+  protected readonly postings = signal<PostingsMonths | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly loading = signal(true);
   private readonly reload = signal(0);
@@ -85,12 +88,14 @@ export class BusinessPage {
     try {
       const fy = this.session.me()?.company?.fyStartMonth ?? 4;
       const keys = financialYearMonths(month, fy, run);
-      const [months, summary] = await Promise.all([
+      const [months, summary, postings] = await Promise.all([
         Promise.all(keys.map((k) => this.funnel.month(team, k))),
         this.rentals.monthSummary(team, month),
+        this.funnel.postings(team, month),
       ]);
       this.year.set(months.filter((m): m is FunnelMonth => !!m));
       this.summary.set(summary);
+      this.postings.set(postings);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : String(e));
     } finally {
@@ -142,6 +147,32 @@ export class BusinessPage {
       }),
     });
     if (saved) this.done(`Saved ${c.mine ? 'your' : c.name + '\'s'} counts for ${monthLabel(f.month)}`);
+  }
+
+  /** Opening (only while no balance is started, or on the month that starts it) and postings added. */
+  protected async postingsBalance(): Promise<void> {
+    const p = this.postings();
+    const team = this.ctx.teamId();
+    const month = this.ctx.month();
+    if (!p || !team) return;
+    const row = p.months.find((m) => m.month === month);
+    const typesOpening = !p.start || p.start === month;
+    const note = typesOpening
+      ? 'Type the opening balance only for the first month you track; every later month opens on the previous month\'s closing. '
+      : `The balance started in ${monthLabel(p.start)}, so ${monthLabel(month)} opens on the previous month's closing. `;
+    const saved = await openCounts(this.dialog, {
+      title: `Postings balance — ${monthLabel(month)}`,
+      note: note + 'Added = postings bought or credited this month. Used is the Postings box of Team counts.',
+      fields: [
+        ...(typesOpening ? [{ key: 'opening', label: 'Opening balance', value: p.start === month ? row?.opening ?? null : null }] : []),
+        { key: 'added', label: 'Added this month', value: row?.added || null },
+      ],
+      save: (v) => {
+        if (typesOpening && v['opening'] == null) return Promise.resolve('Type the opening balance (0 or more).');
+        return this.funnel.savePostingsBalance(team, month, typesOpening ? v['opening'] : null, v['added']);
+      },
+    });
+    if (saved) this.done(`Saved the postings balance for ${monthLabel(month)}`);
   }
 
   protected async benchmarks(): Promise<void> {

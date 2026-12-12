@@ -1,0 +1,48 @@
+<div class="head">
+  <h3>Postings balance
+    <span class="ks-mini">Opening + Added − Used = Closing · Used = the team's postings in Team counts</span>
+  </h3>
+  @if (canEdit()) {
+    <button mat-stroked-button type="button" (click)="edit.emit()">Postings balance</button>
+  }
+</div>
+
+@if (last(); as l) {
+  <div class="tiles">
+    <ks-stat-tile [label]="(runway().low ? 'Running low · ' : '') + 'Left after ' + (l.month | monthName)"
+                  [value]="l.closing + ' postings'" [tone]="runway().low ? 'neg' : ''" data-tile="left" />
+    @if (runway().months !== null) {
+      <ks-stat-tile label="Lasts about" [value]="months(runway().months!)" [tone]="runway().low ? 'neg' : ''"
+                    [detail]="runway().low ? 'under a month: buy more postings' : ''" data-tile="runway" />
+      <ks-stat-tile [label]="runway().basis === 'plan' ? 'Planned pace' : 'Recent pace'"
+                    [value]="(runway().basis === 'plan' ? '' : 'about ') + runway().pace + ' a month'"
+                    [detail]="runway().basis === 'plan' ? 'postings in this month\'s plan' : 'average use of the last 3 months'" data-tile="pace" />
+    }
+  </div>
+
+  <table class="ks-table">
+    <thead><tr><th>Month</th><th class="r">Opening</th><th class="r">Added</th><th class="r">Used</th><th class="r">Closing</th></tr></thead>
+    <tbody>
+      @for (m of shown(); track m.month) {
+        <tr [class.hl]="m.month === month()" [attr.data-month]="m.month">
+          <td>{{ m.month | monthName }}</td>
+          <td class="r">{{ m.opening }}</td>
+          <td class="r">{{ m.added }}</td>
+          <td class="r">{{ m.usedEntered ? m.used : '—' }}</td>
+          <td class="r"><b [class.ks-neg]="m.closing < 0">{{ m.closing }}</b></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="ks-note">
+    Each month opens on the previous month's closing; only the first month's opening is typed.
+    @if (notEntered().length) { Postings not entered for {{ notEntered().join(', ') }}, so counted as 0 used. }
+  </p>
+} @else if (startsLater(); as s) {
+  <p class="ks-note">The balance starts in {{ s }}, after this month.</p>
+} @else {
+  <p class="ks-note">
+    No postings balance yet. {{ canEdit() ? 'Use "Postings balance" to type the opening balance' : 'A manager or coordinator types the opening balance' }}
+    for the month you start tracking; every later month opens on the previous month's closing.
+  </p>
+}

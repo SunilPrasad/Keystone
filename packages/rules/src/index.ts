@@ -7,3 +7,4 @@ export * from './funnel';
 export * from './funnel-view';
 export * from './incentive';
 export * from './closer-stand';
+export * from './postings';

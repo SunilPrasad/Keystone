@@ -49,6 +49,13 @@
     <ks-coordinator-table [coordinators]="v.coordinators" [unassigned]="v.unassigned" [editable]="editable()" (enter)="coordinatorCounts($event)" />
   </section>
 
+  @if (postings(); as p) {
+    <section class="ks-card">
+      <ks-postings-balance [data]="p" [month]="ctx.month()" [planned]="v.team.plan.postings" [canEdit]="ctx.canWrite() && !(p.start && p.start > ctx.month())"
+                           (edit)="postingsBalance()" />
+    </section>
+  }
+
   <div class="ks-cols">
     <section class="ks-card">
       <h3>Compare months</h3>

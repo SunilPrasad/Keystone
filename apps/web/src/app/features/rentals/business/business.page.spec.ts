@@ -3,7 +3,7 @@ import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
 import { FunnelRepository } from '../../../data/funnel.repository';
 import { RentalsRepository } from '../../../data/rentals.repository';
-import { coordinatorMonth, fakeFunnel, funnelMonth } from '../../../testing/fake-funnel';
+import { coordinatorMonth, fakeFunnel, funnelMonth, postingsMonths } from '../../../testing/fake-funnel';
 import { fakeRentals, summary } from '../../../testing/fake-rentals';
 import { fakeSession, lhsAdmin, type } from '../../../testing/fake-session';
 import { BusinessPage } from './business.page';
@@ -121,5 +121,65 @@ describe('Business tab (spec 12)', () => {
     (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(funnel.saveTeamCounts).toHaveBeenCalledWith('team1', '2026-12-01', expect.objectContaining({ leads: 210, postings: 28 }));
+  });
+  describe('postings balance (RNT-FUN-009, D-040)', () => {
+    const card = (el: HTMLElement) => el.querySelector('ks-postings-balance') as HTMLElement | null;
+    const cells = (r: Element | null) => [...(r?.querySelectorAll('td') ?? [])].map((c) => text(c)).join(' ');
+    const tile = (el: HTMLElement, k: string) => text(card(el)?.querySelector(`[data-tile="${k}"]`));
+    const submit = async (fixture: { whenStable: () => Promise<unknown> }) => {
+      (document.querySelector('ks-counts-dialog button[type="submit"]') as HTMLButtonElement).click();
+      await fixture.whenStable();
+    };
+
+    it('one team balance: 60 − 15 = 45, + 20 − 18 = 47, − 28 = 19; at the planned 29 a month it lasts 0.7 months, low', async () => {
+      const { el } = await render();
+      const rows = [...card(el)!.querySelectorAll('tbody tr')].map(cells);
+      expect(rows).toEqual(['Oct-26 60 0 15 45', 'Nov-26 45 20 18 47', 'Dec-26 47 0 28 19']);
+      expect(tile(el, 'left')).toContain('Running low · Left after Dec-26');
+      expect(tile(el, 'left')).toContain('19 postings');
+      expect(tile(el, 'runway')).toContain('0.7 months');
+      expect(tile(el, 'pace')).toContain('Planned pace');
+      expect(tile(el, 'pace')).toContain('29 a month');
+    });
+
+    it('a month with no postings entered shows a dash and is counted as 0', async () => {
+      const p = postingsMonths({ months: [{ month: '2026-11-01', opening: 60, added: 0, used: 18 }, { month: '2026-12-01', opening: null, added: 0, used: null }] });
+      const { el } = await render('admin', fakeFunnel(undefined, p));
+      expect(cells(card(el)!.querySelector('[data-month="2026-12-01"]'))).toBe('Dec-26 42 0 — 42');
+      expect(text(card(el))).toContain('Postings not entered for Dec-26, so counted as 0 used');
+    });
+
+    it('not started: says how to start; the form asks for the opening and saves it', async () => {
+      const funnel = fakeFunnel(undefined, postingsMonths({ start: null, months: [] }));
+      const { el, fixture } = await render('manager', funnel);
+      expect(text(card(el))).toContain('No postings balance yet');
+      ([...card(el)!.querySelectorAll('button')].find((b) => text(b) === 'Postings balance') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      const dialog = document.querySelector('ks-counts-dialog')!;
+      await submit(fixture);
+      expect(text(dialog.querySelector('[role="alert"]'))).toContain('Type the opening balance');
+      type(dialog.querySelector('input[name="opening"]') as HTMLInputElement, '60');
+      await submit(fixture);
+      expect(funnel.savePostingsBalance).toHaveBeenCalledWith('team1', '2026-12-01', 60, null);
+    });
+
+    it('after the start month only "Added" is typed; the opening carries forward', async () => {
+      const funnel = fakeFunnel();
+      const { el, fixture } = await render('coordinator', funnel);
+      ([...card(el)!.querySelectorAll('button')].find((b) => text(b) === 'Postings balance') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      const dialog = document.querySelector('ks-counts-dialog')!;
+      expect(dialog.querySelector('input[name="opening"]')).toBeNull();
+      expect(dialog.textContent).toContain('started in Oct-26');
+      type(dialog.querySelector('input[name="added"]') as HTMLInputElement, '25');
+      await submit(fixture);
+      expect(funnel.savePostingsBalance).toHaveBeenCalledWith('team1', '2026-12-01', null, 25);
+    });
+
+    it('no "Postings balance" button without "can enter data"', async () => {
+      const { el } = await render('coordinator', fakeFunnel(), false);
+      expect(card(el)).not.toBeNull();
+      expect([...card(el)!.querySelectorAll('button')].length).toBe(0);
+    });
   });
 });

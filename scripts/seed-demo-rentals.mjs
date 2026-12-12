@@ -77,6 +77,10 @@ const coordinatorCounts = [
   [3, '2026-12-01', 12, 64, 11, 2, 4, 1], [4, '2026-12-01', 7, 31, 5, 1, 1, 0],
 ];
 
+// Postings balance (RNT-FUN-009, D-040): month, opening (start month only), added.
+// Used comes from the team's postings above: Sep 70 − 28 = 42, Oct + 30 − 27 = 45, Nov + 25 − 30 = 40, Dec − 12 = 28.
+const postingsBalance = [['2026-09-01', 70, 0], ['2026-10-01', null, 30], ['2026-11-01', null, 25]];
+
 // Incentives (spec 16): each coordinator's monthly target x (roster index, from month, x).
 const coordinatorTargets = [[3, '2026-04-01', 12], [4, '2026-11-01', 10]];
 // Closers' own day-end counts (spec 17): roster index, month, visited, S&T, offers, active offers, hot prospects.
@@ -139,7 +143,7 @@ try {
   if (has && !reset) throw new Error('This team already has Rentals data. Run with --reset to replace it.');
   if (reset) {
     await db.query(`delete from public.month_locks where team_id = $1`, [team.id]);
-    for (const t of ['rentals_deals', 'rentals_team_counts', 'rentals_coordinator_counts', 'rentals_closer_counts', 'rentals_coordinator_targets',
+    for (const t of ['rentals_deals', 'rentals_team_counts', 'rentals_postings_balance', 'rentals_coordinator_counts', 'rentals_closer_counts', 'rentals_coordinator_targets',
                      'rentals_coordinator_shares', 'rentals_roster_pay', 'rentals_months', 'rentals_budgets', 'rentals_roster']) {
       await db.query(`delete from public.${t} where team_id = $1`, [team.id]);
     }
@@ -185,6 +189,10 @@ try {
                     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [...T, ids[ix], month, visited, snt, offers, agrVisited, agrSnt, agrOffers]);
   }
 
+  for (const [month, opening, added] of postingsBalance) {
+    await db.query(`insert into public.rentals_postings_balance (tenant_id, team_id, month, opening, added) values ($1,$2,$3,$4,$5)`,
+      [...T, month, opening, added]);
+  }
   for (const [ix, from, x] of coordinatorTargets) {
     await db.query(`insert into public.rentals_coordinator_targets (tenant_id, team_id, roster_id, from_month, x) values ($1,$2,$3,$4,$5)`,
       [...T, ids[ix], from, x]);

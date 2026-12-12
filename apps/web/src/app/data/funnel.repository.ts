@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Benchmarks, DEFAULT_BENCHMARKS } from '@keystone/rules';
+import { Benchmarks, DEFAULT_BENCHMARKS, PostingsMonthInput } from '@keystone/rules';
 import { Supabase } from '../core/supabase';
 
 /** The team's own counts for a month (RNT-FUN-001). Null = not entered. */
@@ -50,6 +50,12 @@ export interface FunnelMonth {
 export interface CoordinatorCountsInput {
   visited: number | null; snt: number | null; offers: number | null;
   agrVisited: number | null; agrSnt: number | null; agrOffers: number | null;
+}
+
+/** The team's postings balance up to a month (RNT-FUN-009). start null = not started. */
+export interface PostingsMonths {
+  start: string | null;
+  months: PostingsMonthInput[];
 }
 
 type Raw = Record<string, any>;
@@ -110,6 +116,25 @@ export class FunnelRepository {
       p_team: teamId, p_roster: rosterId, p_month: month, p_visited: c.visited, p_snt: c.snt, p_offers: c.offers,
       p_agr_visited: c.agrVisited, p_agr_snt: c.agrSnt, p_agr_offers: c.agrOffers,
     });
+    return error ? friendly(error.message) : null;
+  }
+
+  /** The postings balance up to a month, or null for those who may not see it. */
+  async postings(teamId: string, to: string): Promise<PostingsMonths | null> {
+    const { data, error } = await this.db.rpc('rentals_postings_months', { p_team: teamId, p_to: to });
+    if (error) throw error;
+    if (!data) return null;
+    return {
+      start: data.start ? String(data.start).slice(0, 10) : null,
+      months: ((data.months ?? []) as Raw[]).map((m) => ({
+        month: String(m['month']).slice(0, 10), opening: m['opening'] ?? null, added: Number(m['added'] ?? 0), used: m['used'] ?? null,
+      })),
+    };
+  }
+
+  /** A month's opening (only the month that starts the balance) and postings added. */
+  async savePostingsBalance(teamId: string, month: string, opening: number | null, added: number | null): Promise<string | null> {
+    const { error } = await this.db.rpc('rentals_save_postings_balance', { p_team: teamId, p_month: month, p_opening: opening, p_added: added });
     return error ? friendly(error.message) : null;
   }
 

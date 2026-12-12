@@ -1,6 +1,6 @@
 import { DEFAULT_BENCHMARKS } from '@keystone/rules';
 import { vi } from 'vitest';
-import { CoordinatorMonth, FunnelMonth, FunnelRepository } from '../data/funnel.repository';
+import { CoordinatorMonth, FunnelMonth, FunnelRepository, PostingsMonths } from '../data/funnel.repository';
 
 export function coordinatorMonth(over: Partial<CoordinatorMonth> = {}): CoordinatorMonth {
   return {
@@ -22,10 +22,26 @@ export function funnelMonth(over: Partial<FunnelMonth> = {}): FunnelMonth {
   };
 }
 
+/** Oct opening 60, Nov 20 added; used comes from the team's postings (RNT-FUN-009). */
+export function postingsMonths(over: Partial<PostingsMonths> = {}): PostingsMonths {
+  return {
+    start: '2026-10-01',
+    months: [
+      { month: '2026-10-01', opening: 60, added: 0, used: 15 },
+      { month: '2026-11-01', opening: null, added: 20, used: 18 },
+      { month: '2026-12-01', opening: null, added: 0, used: 28 },
+    ],
+    ...over,
+  };
+}
+
 /** A stand-in for FunnelRepository in UI tests. */
-export function fakeFunnel(month: (m: string) => FunnelMonth | null = (m) => funnelMonth({ month: m })) {
+export function fakeFunnel(month: (m: string) => FunnelMonth | null = (m) => funnelMonth({ month: m }),
+                           postings: PostingsMonths | null = postingsMonths()) {
   return {
     month: vi.fn(async (_t: string, m: string) => month(m)),
+    postings: vi.fn(async (_t: string, _to: string) => postings),
+    savePostingsBalance: vi.fn(async (): Promise<string | null> => null),
     saveTeamCounts: vi.fn(async (): Promise<string | null> => null),
     saveCoordinatorCounts: vi.fn(async (): Promise<string | null> => null),
     saveShares: vi.fn(async (): Promise<string | null> => null),

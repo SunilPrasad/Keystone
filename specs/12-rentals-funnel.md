@@ -2,7 +2,7 @@
 
 Status of this file: **agreed** (owner, 11-Dec-2026).
 
-The renter funnel: the monthly counts, who enters them, how a deal is credited to a coordinator, the plan worked back from the target, conversion against benchmarks, depth, the postings ledger, and the Business tab that shows them. Pay that uses these counts (points, slabs) is spec 16; the Sales Executive's Home is spec 17.
+The renter funnel: the monthly counts, who enters them, how a deal is credited to a coordinator, the plan worked back from the target, conversion against benchmarks, depth, the postings balance, and the Business tab that shows them. Pay that uses these counts (points, slabs) is spec 16; the Sales Executive's Home is spec 17.
 
 Source: `docs/source/Rentals_Requirements_10Dec26_v2.md` ("the SRS") §3.3–3.5, §4.2, §4.3, §4.5 (R-4.5.1, R-4.5.2, R-4.5.5), §4.8, AC-5, AC-6, AC-10, with decisions D-016, D-020, D-021, D-034, D-035. Settings: CFG-005, CFG-006, CFG-009.
 
@@ -129,19 +129,21 @@ Status: agreed · Source: SRS §3.5 benchmarks card, R-4.2.7, AC-6.4 · Decision
 - Given an admin types Visited → Offered 90% with a depth gate of 5, then S&T → Offer is stored as 18%, and the grid shows 90%.
 - Given an admin changes Lead → Prospect to 35% from Feb-2027, then January's plan still uses 40%.
 
-### RNT-FUN-009 Postings ledger
-Status: agreed · Source: SRS §4.8, AC-10 · Decisions: D-021
+### RNT-FUN-009 Postings balance
+Status: agreed · built · Source: SRS §4.8, AC-10 · Decisions: D-021, D-040
 
-- One ledger per coordinator, by month: **opening + added − used = closing**. Used = that coordinator's postings count for the month.
-- The first month with a typed opening starts the ledger; every later month opens with the previous closing, and a later typed opening is not accepted.
-- The team ledger is the sum of the coordinators' ledgers.
-- **Runway** = closing ÷ planned postings per month when a plan exists, otherwise ÷ the average use of the last 3 months. It is flagged **low** under 1 month (D-021).
-- Whole numbers only. Added is entered by an admin or the coordinator.
+- **One balance for the whole team** (D-040), by month: **opening + added − used = closing**. Used = the team's postings count for the month (Team counts, RNT-FUN-001); a month with no postings entered counts as 0 used and is named under the table.
+- The first month with a typed opening starts the balance; every later month opens on the previous closing. An opening typed on any other month is refused; the start month's opening may be changed.
+- **Runway** = closing ÷ the month's planned postings (RNT-FUN-004) when a plan exists, otherwise ÷ the average use of the last 3 months. It is flagged **low** under 1 month (D-021).
+- Whole numbers only. Opening and added are typed by those who may enter team data (admins; managers and coordinators with "can enter data"), as the team counts are. Admins, managers and coordinators see it; executives do not.
+- A person who may see only from a later month (PLT-006) sees the balance from that month, opening on the closing carried into it.
+- Not carried over from the old app: the balance per coordinator (D-040) and the burndown chart.
 
 **Acceptance**
 - Given opening 60 and 15 used, then closing = 45. Next month, 20 added and 18 used gives 47.
-- Given a coordinator types an opening for a later month, then it is refused, and the previous closing carries forward.
+- Given the balance started in Oct-26, when someone types an opening for Dec-26, then it is refused, and Dec-26 opens on Nov-26's closing.
 - Given closing 20 and planned postings 29 a month, then runway = 0.7 months, flagged low.
+- Given an executive, then the database returns no balance to them.
 
 ### RNT-FUN-010 A closer's own counts and plan
 Status: agreed · Source: SRS §3.4, R-4.2.4 · Settings: CFG-009 · Old bug: B-18
@@ -164,10 +166,10 @@ For the chosen month:
 - The **conversion grid** (RNT-FUN-003) with the weakest step named.
 - **Agent-client cards**: AGR visited, offers and rented, apart from own counts.
 - **Coordinator table**: one row per coordinator: visited, S&T, offers, Rented (own), AGR rented, depth, weakest step, what it takes; plus the unassigned-deals flag.
-- **Postings ledger** (RNT-FUN-009).
+- **Postings balance** (RNT-FUN-009): one for the team.
 - **Month compare**: two months side by side.
 - **Depth chart** and a **history table** of counts by month.
-- Forms: *Team counts*, *Enter my counts* (coordinator) and the ledger, each shown only to those who may save it.
+- Forms: *Team counts*, *Enter my counts* (coordinator) and the postings balance, each shown only to those who may save it.
 - An executive's Business tab shows only their own figures by month (spec 17).
 
 **Acceptance**
