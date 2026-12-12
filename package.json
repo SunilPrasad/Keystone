@@ -15,7 +15,9 @@
     "test": "npm run test:rules && npm run test:web",
     "test:rules": "npm run test -w packages/rules",
     "test:web": "npm run test -w apps/web -- --watch=false",
-    "typecheck": "npm run typecheck -w packages/rules && tsc -p apps/web/tsconfig.app.json --noEmit"
+    "typecheck": "npm run typecheck -w packages/rules && tsc -p apps/web/tsconfig.app.json --noEmit",
+    "format": "prettier --write \"apps/web/src/**/*.{ts,html,css}\" \"packages/rules/src/**/*.ts\" \"scripts/**/*.mjs\"",
+    "format:check": "prettier --check \"apps/web/src/**/*.{ts,html,css}\" \"packages/rules/src/**/*.ts\" \"scripts/**/*.mjs\""
   },
   "devDependencies": {
     "pg": "^8.23.1"
