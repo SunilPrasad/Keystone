@@ -2,12 +2,29 @@
   <h3>Deal mix this month</h3>
   @if (rows().length) {
     <table class="ks-table">
-      <thead><tr><th>Deal type</th><th class="r">Deals</th><th class="r">Net brokerage</th><th class="r">Share</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Deal type</th>
+          <th class="r">Deals</th>
+          <th class="r">Net brokerage</th>
+          <th class="r">Share</th>
+        </tr>
+      </thead>
       <tbody>
         @for (r of rows(); track r.type) {
-          <tr><td>{{ r.type }}</td><td class="r">{{ r.count }}</td><td class="r">{{ r.net | rupeesShort }}</td><td class="r">{{ r.share }}%</td></tr>
+          <tr>
+            <td>{{ r.type }}</td>
+            <td class="r">{{ r.count }}</td>
+            <td class="r">{{ r.net | rupeesShort }}</td>
+            <td class="r">{{ r.share }}%</td>
+          </tr>
         }
-        <tr class="tot"><td>Total</td><td class="r">{{ total().count }}</td><td class="r">{{ total().net | rupeesShort }}</td><td class="r">100%</td></tr>
+        <tr class="tot">
+          <td>Total</td>
+          <td class="r">{{ total().count }}</td>
+          <td class="r">{{ total().net | rupeesShort }}</td>
+          <td class="r">100%</td>
+        </tr>
       </tbody>
     </table>
   } @else {

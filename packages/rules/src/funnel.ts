@@ -15,15 +15,36 @@ export interface Benchmarks {
 }
 
 export const DEFAULT_BENCHMARKS: Benchmarks = {
-  postingsLeads: 8, leadProspect: 0.4, prospectVisited: 0.4, sntOffer: 0.2, offerDeal: 0.75, bandLow: 4, bandHigh: 6,
+  postingsLeads: 8,
+  leadProspect: 0.4,
+  prospectVisited: 0.4,
+  sntOffer: 0.2,
+  offerDeal: 0.75,
+  bandLow: 4,
+  bandHigh: 6,
 };
 
 /** The planned stages (Visits scheduled is counted but not planned, RNT-FUN-004). */
-export type PlanStage = 'postings' | 'leads' | 'prospects' | 'visited' | 'snt' | 'offers' | 'rented';
-export const PLAN_STAGES: readonly PlanStage[] = ['postings', 'leads', 'prospects', 'visited', 'snt', 'offers', 'rented'];
+export type PlanStage =
+  'postings' | 'leads' | 'prospects' | 'visited' | 'snt' | 'offers' | 'rented';
+export const PLAN_STAGES: readonly PlanStage[] = [
+  'postings',
+  'leads',
+  'prospects',
+  'visited',
+  'snt',
+  'offers',
+  'rented',
+];
 export const STAGE_LABEL: Record<PlanStage | 'scheduled', string> = {
-  postings: 'Postings', leads: 'Leads', prospects: 'Prospects', scheduled: 'Visits scheduled',
-  visited: 'Visited renters', snt: 'S&T showings', offers: 'Offers', rented: 'Rented',
+  postings: 'Postings',
+  leads: 'Leads',
+  prospects: 'Prospects',
+  scheduled: 'Visits scheduled',
+  visited: 'Visited renters',
+  snt: 'S&T showings',
+  offers: 'Offers',
+  rented: 'Rented',
 };
 
 export type Plan = Record<PlanStage, number>;
@@ -36,7 +57,12 @@ function up(x: number): number {
 const div = (a: number, b: number) => (b > 0 ? a / b : 0);
 
 /** The month plan worked back from the target line, every step rounded up (RNT-FUN-004). */
-export function backSolve(target: number, netPerDeal: number, b: Benchmarks, depthGate: number): Plan {
+export function backSolve(
+  target: number,
+  netPerDeal: number,
+  b: Benchmarks,
+  depthGate: number,
+): Plan {
   const rented = up(div(Math.max(0, target), netPerDeal));
   const offers = up(div(rented, b.offerDeal));
   const snt = up(div(offers, b.sntOffer));
@@ -48,7 +74,12 @@ export function backSolve(target: number, netPerDeal: number, b: Benchmarks, dep
 }
 
 /** A closer's personal plan from their own Target level (RNT-FUN-010): visited, offers and deals. */
-export function closerPlan(targetLevel: number, netPerDeal: number, b: Benchmarks, depthGate: number) {
+export function closerPlan(
+  targetLevel: number,
+  netPerDeal: number,
+  b: Benchmarks,
+  depthGate: number,
+) {
   const p = backSolve(targetLevel, netPerDeal, b, depthGate);
   return { visited: p.visited, offers: p.offers, deals: p.rented };
 }
@@ -57,7 +88,10 @@ export function closerPlan(targetLevel: number, netPerDeal: number, b: Benchmark
  * Each active coordinator's share of the plan as a fraction (RNT-FUN-005). `set` is the shares in
  * force as percentages by roster id, or null; with none, the plan splits equally.
  */
-export function coordinatorShares(activeIds: readonly string[], set: Record<string, number> | null): Record<string, number> {
+export function coordinatorShares(
+  activeIds: readonly string[],
+  set: Record<string, number> | null,
+): Record<string, number> {
   const out: Record<string, number> = {};
   if (set && Object.keys(set).length) {
     for (const id of activeIds) out[id] = (Number(set[id]) || 0) / 100;
@@ -102,7 +136,14 @@ export function toneOf(ratio: number): Tone {
 /** Conversion of each step against its benchmark (RNT-FUN-003). Agent-client counts never enter. */
 export function conversion(c: Counts, b: Benchmarks): Step[] {
   const n = (k: PlanStage) => Number(c[k]) || 0;
-  const step = (key: string, label: string, from: PlanStage, to: PlanStage, bench: number, times = false): Step => {
+  const step = (
+    key: string,
+    label: string,
+    from: PlanStage,
+    to: PlanStage,
+    bench: number,
+    times = false,
+  ): Step => {
     const actual = n(from) > 0 ? n(to) / n(from) : null;
     const ratio = actual === null || !(bench > 0) ? null : actual / bench;
     return { key, label, actual, bench, ratio, tone: ratio === null ? null : toneOf(ratio), times };
@@ -122,33 +163,55 @@ export function weakestStep(steps: readonly Step[]): Step | null {
 }
 
 /** Depth = S&T showings ÷ visited renters; null when nothing was visited (RNT-FUN-007). */
-export function depthOf(snt: number | null | undefined, visited: number | null | undefined): number | null {
+export function depthOf(
+  snt: number | null | undefined,
+  visited: number | null | undefined,
+): number | null {
   return visited ? (Number(snt) || 0) / visited : null;
 }
 
 /** Rentals is warning only: the gate is open at or above it, or when depth is unknown (D-020). */
 export function depthGate(depth: number | null, gate: number): { open: boolean; text: string } {
   const open = depth === null || depth >= gate;
-  return { open, text: open ? 'depth gate open' : `depth below ${gate} — warning only, incentive paid` };
+  return {
+    open,
+    text: open ? 'depth gate open' : `depth below ${gate} — warning only, incentive paid`,
+  };
 }
 
-export interface Need { stage: PlanStage; need: number; perDay: number | null }
+export interface Need {
+  stage: PlanStage;
+  need: number;
+  perDay: number | null;
+}
 
 /** need = max(0, plan − done); per day = need ÷ working days left, to one decimal (RNT-FUN-006). */
 export function whatItTakes(plan: Plan, done: Counts, workingDaysLeft: number): Need[] {
   return PLAN_STAGES.map((stage) => {
     const need = Math.max(0, plan[stage] - (Number(done[stage]) || 0));
-    return { stage, need, perDay: workingDaysLeft > 0 ? Math.round((need / workingDaysLeft) * 10) / 10 : null };
+    return {
+      stage,
+      need,
+      perDay: workingDaysLeft > 0 ? Math.round((need / workingDaysLeft) * 10) / 10 : null,
+    };
   });
 }
 
 /** Counts that look out of order; a warning only, renters carry over between months (RNT-FUN-001). */
 export function implausible(c: Counts): Set<PlanStage> {
   const out = new Set<PlanStage>();
-  const pairs: [PlanStage, PlanStage][] = [['leads', 'prospects'], ['prospects', 'visited'], ['visited', 'offers']];
+  const pairs: [PlanStage, PlanStage][] = [
+    ['leads', 'prospects'],
+    ['prospects', 'visited'],
+    ['visited', 'offers'],
+  ];
   for (const [more, less] of pairs) {
-    const a = c[more], z = c[less];
-    if (a != null && z != null && a < z) { out.add(more); out.add(less); }
+    const a = c[more],
+      z = c[less];
+    if (a != null && z != null && a < z) {
+      out.add(more);
+      out.add(less);
+    }
   }
   return out;
 }
@@ -164,7 +227,8 @@ export function sntOfferFrom(visitedOffered: number, depthGateValue: number): nu
 /** Working days from `a` to `b` inclusive (same month), skipping the weekly off days. */
 function workingBetween(a: string, b: string, weeklyOff: readonly number[]): number {
   let n = 0;
-  for (let t = Date.parse(a); t <= Date.parse(b); t += 86400000) if (!weeklyOff.includes(new Date(t).getUTCDay())) n++;
+  for (let t = Date.parse(a); t <= Date.parse(b); t += 86400000)
+    if (!weeklyOff.includes(new Date(t).getUTCDay())) n++;
   return n;
 }
 
@@ -173,7 +237,13 @@ function workingBetween(a: string, b: string, weeklyOff: readonly number[]): num
  * month, working days from their first day in the month to today ÷ their working days in the
  * month; 1 for a past month, 0 for a future one. `from` / `to` are their joining and leaving dates.
  */
-export function paceFraction(month: string, today: string, weeklyOff: readonly number[], from: string | null = null, to: string | null = null): number {
+export function paceFraction(
+  month: string,
+  today: string,
+  weeklyOff: readonly number[],
+  from: string | null = null,
+  to: string | null = null,
+): number {
   const first = `${month.slice(0, 7)}-01`;
   const [y, m] = first.split('-').map(Number);
   const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);

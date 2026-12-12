@@ -3,7 +3,12 @@ import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
 import { FunnelRepository } from '../../../data/funnel.repository';
 import { RentalsRepository } from '../../../data/rentals.repository';
-import { coordinatorMonth, fakeFunnel, funnelMonth, postingsMonths } from '../../../testing/fake-funnel';
+import {
+  coordinatorMonth,
+  fakeFunnel,
+  funnelMonth,
+  postingsMonths,
+} from '../../../testing/fake-funnel';
 import { fakeRentals, summary } from '../../../testing/fake-rentals';
 import { fakeSession, lhsAdmin, type } from '../../../testing/fake-session';
 import { BusinessPage } from './business.page';
@@ -12,9 +17,15 @@ type Role = 'admin' | 'manager' | 'coordinator' | 'executive';
 
 describe('Business tab (spec 12)', () => {
   async function render(role: Role = 'admin', funnel = fakeFunnel(), canWrite = true) {
-    const me = lhsAdmin({ memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'P', role, canWrite, seesFrom: null }] });
+    const me = lhsAdmin({
+      memberships: [
+        { teamId: 'team1', teamName: 'Rentals', name: 'P', role, canWrite, seesFrom: null },
+      ],
+    });
     const rentals = fakeRentals();
-    rentals.monthSummary.mockImplementation(async (_t, month) => summary({ month, target: 525000 }));
+    rentals.monthSummary.mockImplementation(async (_t, month) =>
+      summary({ month, target: 525000 }),
+    );
     TestBed.configureTestingModule({
       imports: [BusinessPage],
       providers: [
@@ -31,7 +42,8 @@ describe('Business tab (spec 12)', () => {
     return { el: fixture.nativeElement as HTMLElement, fixture, funnel };
   }
   const text = (e: Element | null | undefined) => e?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-  const kpi = (el: HTMLElement, stage: string) => text(el.querySelector(`ks-count-cards [data-stage="${stage}"]`));
+  const kpi = (el: HTMLElement, stage: string) =>
+    text(el.querySelector(`ks-count-cards [data-stage="${stage}"]`));
   const buttons = (el: HTMLElement) => [...el.querySelectorAll('button')].map((b) => text(b));
 
   it('loads the financial year up to the running month', async () => {
@@ -48,7 +60,19 @@ describe('Business tab (spec 12)', () => {
   });
 
   it('flags counts out of order without refusing them (RNT-FUN-001)', async () => {
-    const funnel = fakeFunnel((m) => funnelMonth({ month: m, team: { postings: 20, leads: 30, prospects: 45, scheduled: 10, verified: false, entered: true } }));
+    const funnel = fakeFunnel((m) =>
+      funnelMonth({
+        month: m,
+        team: {
+          postings: 20,
+          leads: 30,
+          prospects: 45,
+          scheduled: 10,
+          verified: false,
+          entered: true,
+        },
+      }),
+    );
     const { el } = await render('admin', funnel);
     expect(kpi(el, 'leads')).toContain('Check these numbers');
     expect(kpi(el, 'prospects')).toContain('Check these numbers');
@@ -69,9 +93,15 @@ describe('Business tab (spec 12)', () => {
   });
 
   it('a coordinator sees every row, and only their own has "Enter my counts" (RNT-FUN-011)', async () => {
-    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [
-      coordinatorMonth({ mine: true }), coordinatorMonth({ rosterId: 'c2', name: 'Nikhil More' }),
-    ] }));
+    const funnel = fakeFunnel((m) =>
+      funnelMonth({
+        month: m,
+        coordinators: [
+          coordinatorMonth({ mine: true }),
+          coordinatorMonth({ rosterId: 'c2', name: 'Nikhil More' }),
+        ],
+      }),
+    );
     const { el } = await render('coordinator', funnel);
     const rows = el.querySelectorAll('ks-coordinator-table tbody tr');
     expect(rows.length).toBe(2);
@@ -82,32 +112,47 @@ describe('Business tab (spec 12)', () => {
   });
 
   it('a coordinator without "can enter data" gets no forms', async () => {
-    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [coordinatorMonth({ mine: true })] }));
+    const funnel = fakeFunnel((m) =>
+      funnelMonth({ month: m, coordinators: [coordinatorMonth({ mine: true })] }),
+    );
     const { el } = await render('coordinator', funnel, false);
     expect(buttons(el)).not.toContain('Team counts');
     expect(buttons(el)).not.toContain('Enter my counts');
   });
 
-  it('an admin may enter anyone\'s counts, edit benchmarks and split the plan', async () => {
+  it("an admin may enter anyone's counts, edit benchmarks and split the plan", async () => {
     const { el } = await render('admin');
     expect(buttons(el).filter((b) => b === 'Enter counts').length).toBe(2);
-    expect(buttons(el)).toEqual(expect.arrayContaining(['Team counts', 'Benchmarks', 'Plan split']));
+    expect(buttons(el)).toEqual(
+      expect.arrayContaining(['Team counts', 'Benchmarks', 'Plan split']),
+    );
   });
 
   it('flags deals with no coordinator (RNT-FUN-002)', async () => {
-    const { el } = await render('admin', fakeFunnel((m) => funnelMonth({ month: m, unassigned: 1 })));
-    expect(text(el.querySelector('ks-coordinator-table .flag'))).toContain('1 deal has no coordinator named');
+    const { el } = await render(
+      'admin',
+      fakeFunnel((m) => funnelMonth({ month: m, unassigned: 1 })),
+    );
+    expect(text(el.querySelector('ks-coordinator-table .flag'))).toContain(
+      '1 deal has no coordinator named',
+    );
   });
 
-  it('an executive sees no team count or other person\'s figure (RNT-FUN-011)', async () => {
-    const { el } = await render('executive', fakeFunnel(() => null), false);
+  it("an executive sees no team count or other person's figure (RNT-FUN-011)", async () => {
+    const { el } = await render(
+      'executive',
+      fakeFunnel(() => null),
+      false,
+    );
     expect(el.querySelector('ks-count-cards')).toBeNull();
     expect(el.querySelector('ks-coordinator-table')).toBeNull();
   });
 
   it('team counts: whole numbers only, then saved through the repository', async () => {
     const { el, fixture, funnel } = await render('manager');
-    ([...el.querySelectorAll('button')].find((b) => text(b) === 'Team counts') as HTMLButtonElement).click();
+    (
+      [...el.querySelectorAll('button')].find((b) => text(b) === 'Team counts') as HTMLButtonElement
+    ).click();
     await fixture.whenStable();
     const dialog = document.querySelector('ks-counts-dialog')!;
     const leads = dialog.querySelector('input[name="leads"]') as HTMLInputElement;
@@ -120,14 +165,22 @@ describe('Business tab (spec 12)', () => {
     type(leads, '210');
     (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
     await fixture.whenStable();
-    expect(funnel.saveTeamCounts).toHaveBeenCalledWith('team1', '2026-12-01', expect.objectContaining({ leads: 210, postings: 28 }));
+    expect(funnel.saveTeamCounts).toHaveBeenCalledWith(
+      'team1',
+      '2026-12-01',
+      expect.objectContaining({ leads: 210, postings: 28 }),
+    );
   });
   describe('postings balance (RNT-FUN-009, D-040)', () => {
     const card = (el: HTMLElement) => el.querySelector('ks-postings-balance') as HTMLElement | null;
-    const cells = (r: Element | null) => [...(r?.querySelectorAll('td') ?? [])].map((c) => text(c)).join(' ');
-    const tile = (el: HTMLElement, k: string) => text(card(el)?.querySelector(`[data-tile="${k}"]`));
+    const cells = (r: Element | null) =>
+      [...(r?.querySelectorAll('td') ?? [])].map((c) => text(c)).join(' ');
+    const tile = (el: HTMLElement, k: string) =>
+      text(card(el)?.querySelector(`[data-tile="${k}"]`));
     const submit = async (fixture: { whenStable: () => Promise<unknown> }) => {
-      (document.querySelector('ks-counts-dialog button[type="submit"]') as HTMLButtonElement).click();
+      (
+        document.querySelector('ks-counts-dialog button[type="submit"]') as HTMLButtonElement
+      ).click();
       await fixture.whenStable();
     };
 
@@ -143,7 +196,12 @@ describe('Business tab (spec 12)', () => {
     });
 
     it('a month with no postings entered shows a dash and is counted as 0', async () => {
-      const p = postingsMonths({ months: [{ month: '2026-11-01', opening: 60, added: 0, used: 18 }, { month: '2026-12-01', opening: null, added: 0, used: null }] });
+      const p = postingsMonths({
+        months: [
+          { month: '2026-11-01', opening: 60, added: 0, used: 18 },
+          { month: '2026-12-01', opening: null, added: 0, used: null },
+        ],
+      });
       const { el } = await render('admin', fakeFunnel(undefined, p));
       expect(cells(card(el)!.querySelector('[data-month="2026-12-01"]'))).toBe('Dec-26 42 0 — 42');
       expect(text(card(el))).toContain('Postings not entered for Dec-26, so counted as 0 used');
@@ -153,7 +211,11 @@ describe('Business tab (spec 12)', () => {
       const funnel = fakeFunnel(undefined, postingsMonths({ start: null, months: [] }));
       const { el, fixture } = await render('manager', funnel);
       expect(text(card(el))).toContain('No postings balance yet');
-      ([...card(el)!.querySelectorAll('button')].find((b) => text(b) === 'Postings balance') as HTMLButtonElement).click();
+      (
+        [...card(el)!.querySelectorAll('button')].find(
+          (b) => text(b) === 'Postings balance',
+        ) as HTMLButtonElement
+      ).click();
       await fixture.whenStable();
       const dialog = document.querySelector('ks-counts-dialog')!;
       await submit(fixture);
@@ -166,7 +228,11 @@ describe('Business tab (spec 12)', () => {
     it('after the start month only "Added" is typed; the opening carries forward', async () => {
       const funnel = fakeFunnel();
       const { el, fixture } = await render('coordinator', funnel);
-      ([...card(el)!.querySelectorAll('button')].find((b) => text(b) === 'Postings balance') as HTMLButtonElement).click();
+      (
+        [...card(el)!.querySelectorAll('button')].find(
+          (b) => text(b) === 'Postings balance',
+        ) as HTMLButtonElement
+      ).click();
       await fixture.whenStable();
       const dialog = document.querySelector('ks-counts-dialog')!;
       expect(dialog.querySelector('input[name="opening"]')).toBeNull();

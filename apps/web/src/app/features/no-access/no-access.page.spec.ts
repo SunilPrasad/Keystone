@@ -6,7 +6,11 @@ import { NoAccessPage } from './no-access.page';
 
 describe('No access page', () => {
   it('says why the person has no access and offers Sign out', async () => {
-    const me = lhsAdmin({ company: null, memberships: [], noAccessReason: 'Your login is not linked to a company yet.' });
+    const me = lhsAdmin({
+      company: null,
+      memberships: [],
+      noAccessReason: 'Your login is not linked to a company yet.',
+    });
     TestBed.configureTestingModule({
       imports: [NoAccessPage],
       providers: [provideRouter([]), { provide: Session, useValue: fakeSession('no-access', me) }],

@@ -3,7 +3,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import {
-  Benchmarks, closerPlan, closerTiles, paceFraction, rupeesShort, Weekday, workingDaysElapsed, workingDaysInMonth,
+  Benchmarks,
+  closerPlan,
+  closerTiles,
+  paceFraction,
+  rupeesShort,
+  Weekday,
+  workingDaysElapsed,
+  workingDaysInMonth,
 } from '@keystone/rules';
 import { IncentivePerson } from '../../../../data/incentive.repository';
 import { DayPipe, monthLabel } from '../../../../shared/format';
@@ -35,10 +42,17 @@ export class WhereStandsComponent {
   protected readonly chosenId = linkedSignal<readonly IncentivePerson[], string | null>({
     source: this.people,
     computation: (ps, prev) =>
-      (prev && ps.some((p) => p.rosterId === prev.value) ? prev.value : null) ?? ps.find((p) => p.mine)?.rosterId ?? ps[0]?.rosterId ?? null,
+      (prev && ps.some((p) => p.rosterId === prev.value) ? prev.value : null) ??
+      ps.find((p) => p.mine)?.rosterId ??
+      ps[0]?.rosterId ??
+      null,
   });
-  protected readonly person = computed(() => this.people().find((p) => p.rosterId === this.chosenId()) ?? null);
-  protected readonly running = computed(() => this.month().slice(0, 7) === this.today().slice(0, 7));
+  protected readonly person = computed(
+    () => this.people().find((p) => p.rosterId === this.chosenId()) ?? null,
+  );
+  protected readonly running = computed(
+    () => this.month().slice(0, 7) === this.today().slice(0, 7),
+  );
 
   /** The person's own Target level: Target multiple × their fixed pay, or × Pod Pay for a manager. */
   protected readonly target = computed(() => {
@@ -54,8 +68,10 @@ export class WhereStandsComponent {
     const parts = [monthLabel(this.month())];
     if (this.target()) parts.push(`target ${rupeesShort(this.target())}`);
     if (this.running()) {
-      parts.push(`working day ${workingDaysElapsed(this.today(), off)} of ${workingDaysInMonth(this.today(), off)}`
-        + (off.length ? ` (${off.map((d) => DAY[d]).join(', ')} off)` : ''));
+      parts.push(
+        `working day ${workingDaysElapsed(this.today(), off)} of ${workingDaysInMonth(this.today(), off)}` +
+          (off.length ? ` (${off.map((d) => DAY[d]).join(', ')} off)` : ''),
+      );
     }
     return parts.join(' · ');
   });
@@ -66,10 +82,17 @@ export class WhereStandsComponent {
     const gate = p.depthGate;
     const plan = closerPlan(this.target(), this.netPerDeal(), this.benchmarks(), gate);
     const fraction = this.running()
-      ? paceFraction(this.month(), this.today(), this.weeklyOff(), p.joinedOn, p.leftOn) : 1;
+      ? paceFraction(this.month(), this.today(), this.weeklyOff(), p.joinedOn, p.leftOn)
+      : 1;
     return closerTiles({
-      counts: p.counts, plan, depthGate: gate, minimums: this.minimums(), deals: p.deals,
-      podDeals: p.seat === 'manager' ? p.podDeals : undefined, fraction, running: this.running(),
+      counts: p.counts,
+      plan,
+      depthGate: gate,
+      minimums: this.minimums(),
+      deals: p.deals,
+      podDeals: p.seat === 'manager' ? p.podDeals : undefined,
+      fraction,
+      running: this.running(),
     });
   });
 

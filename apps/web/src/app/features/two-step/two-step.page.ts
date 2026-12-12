@@ -43,7 +43,9 @@ export class TwoStepPage implements OnInit {
       this.qr.set(this.sanitizer.bypassSecurityTrustUrl(setup.qrCode));
       this.mode.set('set-up');
     } catch (e) {
-      this.error.set(`Two-step sign-in could not start: ${e instanceof Error ? e.message : String(e)}`);
+      this.error.set(
+        `Two-step sign-in could not start: ${e instanceof Error ? e.message : String(e)}`,
+      );
       this.mode.set('confirm');
     }
   }

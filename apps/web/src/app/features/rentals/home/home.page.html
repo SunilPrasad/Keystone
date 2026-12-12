@@ -4,13 +4,26 @@
 @if (summary(); as s) {
   @if (incentive(); as inc) {
     @if (inc.people.length) {
-      <ks-my-incentive [people]="inc.people" [month]="ctx.month()" [running]="ctx.month() === ctx.runningMonth()"
-                       [canSetX]="ctx.isAdmin()" (setX)="setX($event)" />
+      <ks-my-incentive
+        [people]="inc.people"
+        [month]="ctx.month()"
+        [running]="ctx.month() === ctx.runningMonth()"
+        [canSetX]="ctx.isAdmin()"
+        (setX)="setX($event)"
+      />
     }
     @if (closers().length) {
-      <ks-where-stands [people]="closers()" [month]="ctx.month()" [today]="ctx.today()" [weeklyOff]="s.weeklyOff"
-                       [benchmarks]="inc.benchmarks" [netPerDeal]="inc.planningNetPerDeal" [minimums]="inc.minimums"
-                       [isAdmin]="ctx.isAdmin()" (enter)="enterCounts($event)" />
+      <ks-where-stands
+        [people]="closers()"
+        [month]="ctx.month()"
+        [today]="ctx.today()"
+        [weeklyOff]="s.weeklyOff"
+        [benchmarks]="inc.benchmarks"
+        [netPerDeal]="inc.planningNetPerDeal"
+        [minimums]="inc.minimums"
+        [isAdmin]="ctx.isAdmin()"
+        (enter)="enterCounts($event)"
+      />
     }
   }
 
@@ -18,8 +31,11 @@
     <h2 class="ks-h2">Where the rentals team stands</h2>
     <p class="ks-lead lead">
       {{ s.month.slice(0, 10) === ctx.runningMonth() ? 'This month' : 'The month' }}
-      @if (s.podPay !== null) { · Pod Pay {{ s.podPay | rupees }} }
-      · target {{ s.target | rupees }} {{ s.targetSource === 'override' ? '(override)' : '(pod Target ' + s.targetMultiple + '×)' }}
+      @if (s.podPay !== null) {
+        · Pod Pay {{ s.podPay | rupees }}
+      }
+      · target {{ s.target | rupees }}
+      {{ s.targetSource === 'override' ? '(override)' : '(pod Target ' + s.targetMultiple + '×)' }}
     </p>
   </div>
 
@@ -29,19 +45,40 @@
 
   <div class="ks-tiles">
     @for (t of tiles(); track t.label) {
-      <ks-stat-tile [label]="t.label" [value]="t.value" [detail]="t.detail" [tone]="t.tone" [class]="zoneClass(t)" />
+      <ks-stat-tile
+        [label]="t.label"
+        [value]="t.value"
+        [detail]="t.detail"
+        [tone]="t.tone"
+        [class]="zoneClass(t)"
+      />
     }
   </div>
 
   @if (funnelView(); as fv) {
     @if (cardIds().length) {
-      <ks-coordinator-cards [view]="fv" [show]="cardIds()" [showTeam]="!onlyCoordinator()" [showUnassigned]="!onlyCoordinator()"
-                            [month]="ctx.month()" [today]="ctx.today()" [weeklyOff]="s.weeklyOff" [dates]="rosterDates()" [targets]="coordinatorTargets()" />
+      <ks-coordinator-cards
+        [view]="fv"
+        [show]="cardIds()"
+        [showTeam]="!onlyCoordinator()"
+        [showUnassigned]="!onlyCoordinator()"
+        [month]="ctx.month()"
+        [today]="ctx.today()"
+        [weeklyOff]="s.weeklyOff"
+        [dates]="rosterDates()"
+        [targets]="coordinatorTargets()"
+      />
     }
   }
 
   @if (view(); as v) {
-    <ks-team-charts [months]="year()" [cumActual]="v.cumulative.actual" [cumTarget]="v.cumulative.target" [upTo]="upTo()" [note]="cumNote()" />
+    <ks-team-charts
+      [months]="year()"
+      [cumActual]="v.cumulative.actual"
+      [cumTarget]="v.cumulative.target"
+      [upTo]="upTo()"
+      [note]="cumNote()"
+    />
   }
 
   <ks-month-table [months]="year()" [chosen]="ctx.month()" [upTo]="upTo()" [budgets]="budgets()" />

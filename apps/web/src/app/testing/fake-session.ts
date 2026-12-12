@@ -21,8 +21,23 @@ export function lhsAdmin(overrides: Partial<Me> = {}): Me {
   return {
     userId: 'u1',
     login: { username: 'sunil', authMethod: 'password', mustChangePassword: false, active: true },
-    company: { id: 't1', code: 'lhs', name: 'LHS', roleNames: { admin: 'Admin', executive: 'Sales Executive' }, fyStartMonth: 4 },
-    memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'Sunil Prasad', role: 'admin', canWrite: true, seesFrom: null }],
+    company: {
+      id: 't1',
+      code: 'lhs',
+      name: 'LHS',
+      roleNames: { admin: 'Admin', executive: 'Sales Executive' },
+      fyStartMonth: 4,
+    },
+    memberships: [
+      {
+        teamId: 'team1',
+        teamName: 'Rentals',
+        name: 'Sunil Prasad',
+        role: 'admin',
+        canWrite: true,
+        seesFrom: null,
+      },
+    ],
     twoStepDone: false,
     ...overrides,
   };

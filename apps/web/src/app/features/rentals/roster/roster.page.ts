@@ -5,7 +5,12 @@ import { TeamContext } from '../../../core/team-context';
 import { RentalsRepository, RosterRow, Seat } from '../../../data/rentals.repository';
 import { DayPipe, MonthNamePipe, RupeesPipe } from '../../../shared/format';
 
-const SEAT: Record<Seat, string> = { manager: 'Manager', executive: 'Sales Executive', coordinator: 'Coordinator', none: '—' };
+const SEAT: Record<Seat, string> = {
+  manager: 'Manager',
+  executive: 'Sales Executive',
+  coordinator: 'Coordinator',
+  none: '—',
+};
 
 /** Plan › Roster: who is on the team, their seat and fixed pay (RNT-OV-004). Read-only for now. */
 @Component({
@@ -23,7 +28,13 @@ export class RosterPage {
   protected readonly error = signal<string | null>(null);
   protected readonly seesPay = computed(() => this.rows().some((r) => r.pay.length > 0));
   protected readonly columns = computed(() => [
-    'name', 'designation', 'seat', 'joined', 'left', 'pod', ...(this.seesPay() ? ['fixed'] : []),
+    'name',
+    'designation',
+    'seat',
+    'joined',
+    'left',
+    'pod',
+    ...(this.seesPay() ? ['fixed'] : []),
   ]);
 
   constructor() {

@@ -5,7 +5,11 @@ import { Component, input } from '@angular/core';
   selector: 'ks-stat-tile',
   templateUrl: './stat-tile.component.html',
   styleUrl: './stat-tile.component.css',
-  host: { class: 'ks-stat-tile', '[class.pos]': "tone() === 'pos'", '[class.neg]': "tone() === 'neg'" },
+  host: {
+    class: 'ks-stat-tile',
+    '[class.pos]': "tone() === 'pos'",
+    '[class.neg]': "tone() === 'neg'",
+  },
 })
 export class StatTileComponent {
   readonly label = input.required<string>();

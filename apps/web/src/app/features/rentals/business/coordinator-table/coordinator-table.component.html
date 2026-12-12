@@ -2,20 +2,40 @@
   <table class="ks-table">
     <thead>
       <tr>
-        <th>Coordinator</th><th class="r">Plan share</th><th class="r">Visited</th><th class="r">S&amp;T</th><th class="r">Offers</th>
-        <th class="r">Rented (own)</th><th class="r">AGR rented</th><th class="r">Points</th><th class="r">Depth</th>
-        <th>Weakest step</th><th>What it takes</th><th></th>
+        <th>Coordinator</th>
+        <th class="r">Plan share</th>
+        <th class="r">Visited</th>
+        <th class="r">S&amp;T</th>
+        <th class="r">Offers</th>
+        <th class="r">Rented (own)</th>
+        <th class="r">AGR rented</th>
+        <th class="r">Points</th>
+        <th class="r">Depth</th>
+        <th>Weakest step</th>
+        <th>What it takes</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
       @for (c of rows(); track c.id) {
         <tr [class.hl]="c.mine">
-          <td>{{ c.name }}@if (c.mine) { <span class="you">You</span> }</td>
+          <td>
+            {{ c.name }}
+            @if (c.mine) {
+              <span class="you">You</span>
+            }
+          </td>
           <td class="r">{{ c.shareText }}</td>
-          <td class="r">{{ c.counts.visited | count }} <span class="ks-mini">/ {{ c.plan.visited }}</span></td>
+          <td class="r">
+            {{ c.counts.visited | count }} <span class="ks-mini">/ {{ c.plan.visited }}</span>
+          </td>
           <td class="r">{{ c.counts.snt | count }}</td>
-          <td class="r">{{ c.counts.offers | count }} <span class="ks-mini">/ {{ c.plan.offers }}</span></td>
-          <td class="r">{{ c.counts.rented | count }} <span class="ks-mini">/ {{ c.plan.rented }}</span></td>
+          <td class="r">
+            {{ c.counts.offers | count }} <span class="ks-mini">/ {{ c.plan.offers }}</span>
+          </td>
+          <td class="r">
+            {{ c.counts.rented | count }} <span class="ks-mini">/ {{ c.plan.rented }}</span>
+          </td>
           <td class="r">{{ c.agr.rented | count }}</td>
           <td class="r">{{ c.points | count }}</td>
           <td class="r" [class.ks-neg]="!c.gate.open">{{ c.depthText }}</td>
@@ -23,20 +43,28 @@
           <td class="ks-mini">{{ c.takeText || '—' }}</td>
           <td class="r">
             @if (editable().has(c.id)) {
-              <button mat-stroked-button type="button" (click)="enter.emit(c.id)">{{ c.mine ? 'Enter my counts' : 'Enter counts' }}</button>
+              <button mat-stroked-button type="button" (click)="enter.emit(c.id)">
+                {{ c.mine ? 'Enter my counts' : 'Enter counts' }}
+              </button>
             }
           </td>
         </tr>
       } @empty {
-        <tr><td colspan="12" class="ks-mini">No coordinator on the roster this month.</td></tr>
+        <tr>
+          <td colspan="12" class="ks-mini">No coordinator on the roster this month.</td>
+        </tr>
       }
     </tbody>
   </table>
 </div>
-<p class="ks-note">Counts are done / plan. Rented (own) leaves out agent deals; points weigh every credited deal by type.</p>
+<p class="ks-note">
+  Counts are done / plan. Rented (own) leaves out agent deals; points weigh every credited deal by
+  type.
+</p>
 @if (unassigned() > 0) {
   <p class="flag" role="status">
     {{ unassigned() }} {{ unassigned() === 1 ? 'deal has' : 'deals have' }} no coordinator named, so
-    {{ unassigned() === 1 ? 'it counts' : 'they count' }} in the team total but to nobody. Open the deal and choose one.
+    {{ unassigned() === 1 ? 'it counts' : 'they count' }} in the team total but to nobody. Open the
+    deal and choose one.
   </p>
 }

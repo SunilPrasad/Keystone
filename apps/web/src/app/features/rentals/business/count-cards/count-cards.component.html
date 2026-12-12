@@ -1,5 +1,11 @@
 <div class="groups">
-  @for (g of [{ label: 'Database', cards: database(), cls: 'db' }, { label: 'Deal funnel', cards: dealFunnel(), cls: 'df' }]; track g.label) {
+  @for (
+    g of [
+      { label: 'Database', cards: database(), cls: 'db' },
+      { label: 'Deal funnel', cards: dealFunnel(), cls: 'df' },
+    ];
+    track g.label
+  ) {
     <section class="grp" [class]="g.cls">
       <div class="cards">
         @for (c of g.cards; track c.key) {
@@ -7,15 +13,25 @@
             <div class="kn">{{ c.label }}</div>
             <div class="kv">{{ c.value | count }}</div>
             @if (c.plan != null) {
-              <div class="kd">plan {{ c.plan }}
+              <div class="kd">
+                plan {{ c.plan }}
                 @if (c.gap != null) {
-                  · <span [class.ks-pos]="c.gap >= 0" [class.ks-neg]="c.gap < 0">{{ c.gap >= 0 ? '+' : '−' }}{{ c.gap < 0 ? -c.gap : c.gap }}</span>
+                  ·
+                  <span [class.ks-pos]="c.gap >= 0" [class.ks-neg]="c.gap < 0"
+                    >{{ c.gap >= 0 ? '+' : '−' }}{{ c.gap < 0 ? -c.gap : c.gap }}</span
+                  >
                 }
               </div>
             }
-            @if (c.need) { <div class="kt">{{ c.need }}</div> }
-            @if (c.note) { <div class="ks-mini">{{ c.note }}</div> }
-            @if (c.flagged) { <div class="flag">Check these numbers</div> }
+            @if (c.need) {
+              <div class="kt">{{ c.need }}</div>
+            }
+            @if (c.note) {
+              <div class="ks-mini">{{ c.note }}</div>
+            }
+            @if (c.flagged) {
+              <div class="flag">Check these numbers</div>
+            }
           </div>
         }
       </div>

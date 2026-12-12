@@ -19,7 +19,11 @@ export function workingDaysLeft(today: IsoDate, weeklyOff: readonly Weekday[]): 
 }
 
 /** Still needed this month and about how many deals that is (RNT-TGT-007). */
-export function stillNeeded(target: number, brokerage: number, netPerDeal: number): { amount: number; deals: number } {
+export function stillNeeded(
+  target: number,
+  brokerage: number,
+  netPerDeal: number,
+): { amount: number; deals: number } {
   const amount = Math.max(0, target - brokerage);
   return { amount, deals: netPerDeal > 0 ? Math.ceil(amount / netPerDeal) : 0 };
 }
@@ -46,7 +50,11 @@ export function isDelayed(deal: DealDates, today: IsoDate, readyDays: number): b
 }
 
 /** The months of the financial year containing `month`, from its start up to `upTo` (both YYYY-MM-01). */
-export function financialYearMonths(month: IsoDate, fyStartMonth: number, upTo: IsoDate): IsoDate[] {
+export function financialYearMonths(
+  month: IsoDate,
+  fyStartMonth: number,
+  upTo: IsoDate,
+): IsoDate[] {
   const [y, m] = month.split('-').map(Number);
   const startYear = m >= fyStartMonth ? y : y - 1;
   const out: IsoDate[] = [];

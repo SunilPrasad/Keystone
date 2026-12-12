@@ -3,13 +3,20 @@
     <mat-card class="page-card wide" appearance="outlined">
       <mat-card-header>
         <mat-card-title>You are signed in</mat-card-title>
-        <mat-card-subtitle>This page is replaced by Rentals Home once it is built</mat-card-subtitle>
+        <mat-card-subtitle
+          >This page is replaced by Rentals Home once it is built</mat-card-subtitle
+        >
       </mat-card-header>
       <mat-card-content>
         <dl>
-          <dt>Name</dt><dd>{{ me.memberships[0]?.name ?? '—' }}</dd>
-          <dt>Username</dt><dd>{{ me.login?.username ?? '(Google)' }}</dd>
-          <dt>Company</dt><dd>{{ me.company?.name }} <span class="muted">({{ me.company?.code }})</span></dd>
+          <dt>Name</dt>
+          <dd>{{ me.memberships[0]?.name ?? '—' }}</dd>
+          <dt>Username</dt>
+          <dd>{{ me.login?.username ?? '(Google)' }}</dd>
+          <dt>Company</dt>
+          <dd>
+            {{ me.company?.name }} <span class="muted">({{ me.company?.code }})</span>
+          </dd>
         </dl>
 
         <h2 class="section">Your teams</h2>
@@ -28,13 +35,15 @@
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
           <tr mat-row *matRowDef="let row; columns: columns"></tr>
-          <tr class="mat-row" *matNoDataRow><td class="mat-cell" colspan="3">No active team.</td></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" colspan="3">No active team.</td>
+          </tr>
         </table>
 
         @if (isAdminWithoutTwoStep()) {
           <p class="note">
-            Admin rights are off in this session: admins must complete the second sign-in step
-            with an authenticator app (D-024). Setting that up comes later.
+            Admin rights are off in this session: admins must complete the second sign-in step with
+            an authenticator app (D-024). Setting that up comes later.
           </p>
         }
       </mat-card-content>

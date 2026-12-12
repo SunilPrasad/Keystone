@@ -11,5 +11,8 @@ import { Zone, ZONE_LABEL } from '@keystone/rules';
 export class ZoneLabelComponent {
   readonly zone = input<Zone | null>(null);
   readonly pill = input(false);
-  protected readonly text = computed(() => { const z = this.zone(); return z ? ZONE_LABEL[z] : '—'; });
+  protected readonly text = computed(() => {
+    const z = this.zone();
+    return z ? ZONE_LABEL[z] : '—';
+  });
 }

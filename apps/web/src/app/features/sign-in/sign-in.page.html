@@ -8,18 +8,37 @@
       <form (submit)="submit($event)">
         <mat-form-field appearance="outline">
           <mat-label>Username</mat-label>
-          <input #u matInput name="username" autocomplete="username" autocapitalize="none" spellcheck="false"
-                 [value]="username()" (input)="username.set(u.value)" required />
+          <input
+            #u
+            matInput
+            name="username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            [value]="username()"
+            (input)="username.set(u.value)"
+            required
+          />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Password</mat-label>
-          <input #p matInput name="password" type="password" autocomplete="current-password"
-                 [value]="password()" (input)="password.set(p.value)" required />
+          <input
+            #p
+            matInput
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            [value]="password()"
+            (input)="password.set(p.value)"
+            required
+          />
         </mat-form-field>
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>
         }
-        <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+        <button mat-flat-button type="submit" [disabled]="busy()">
+          {{ busy() ? 'Signing in…' : 'Sign in' }}
+        </button>
         <p class="hint">Sign in with Google comes later.</p>
       </form>
     </mat-card-content>

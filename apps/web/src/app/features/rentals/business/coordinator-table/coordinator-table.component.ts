@@ -18,14 +18,23 @@ export class CoordinatorTableComponent {
   readonly editable = input<ReadonlySet<string>>(new Set());
   readonly enter = output<string>();
 
-  protected readonly rows = computed(() => this.coordinators().map((c) => {
-    const takes = (c.takes ?? []).filter((n) => (n.stage === 'offers' || n.stage === 'visited') && n.need > 0);
-    return {
-      ...c,
-      shareText: c.active ? percent(c.share) : 'left',
-      depthText: c.depth == null ? '—' : c.depth.toFixed(1),
-      weakText: c.weakest ? `${c.weakest.label} ${rate(c.weakest.actual, c.weakest.times)}` : '—',
-      takeText: takes.map((n) => `${n.need} ${n.stage === 'offers' ? 'offers' : 'visited'}${n.perDay == null ? '' : ` (${n.perDay}/day)`}`).join(' · '),
-    };
-  }));
+  protected readonly rows = computed(() =>
+    this.coordinators().map((c) => {
+      const takes = (c.takes ?? []).filter(
+        (n) => (n.stage === 'offers' || n.stage === 'visited') && n.need > 0,
+      );
+      return {
+        ...c,
+        shareText: c.active ? percent(c.share) : 'left',
+        depthText: c.depth == null ? '—' : c.depth.toFixed(1),
+        weakText: c.weakest ? `${c.weakest.label} ${rate(c.weakest.actual, c.weakest.times)}` : '—',
+        takeText: takes
+          .map(
+            (n) =>
+              `${n.need} ${n.stage === 'offers' ? 'offers' : 'visited'}${n.perDay == null ? '' : ` (${n.perDay}/day)`}`,
+          )
+          .join(' · '),
+      };
+    }),
+  );
 }

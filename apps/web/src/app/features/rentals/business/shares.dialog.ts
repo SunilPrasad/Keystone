@@ -27,11 +27,16 @@ export class SharesDialog {
   private readonly funnel = inject(FunnelRepository);
 
   protected readonly text = signal<Record<string, string>>(
-    Object.fromEntries(this.data.coordinators.map((c) => [c.id, String(Math.round(c.share * 1000) / 10)])));
+    Object.fromEntries(
+      this.data.coordinators.map((c) => [c.id, String(Math.round(c.share * 1000) / 10)]),
+    ),
+  );
   protected readonly from = signal(this.data.from);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
-  protected readonly total = computed(() => Object.values(this.text()).reduce((t, v) => t + (Number(v) || 0), 0));
+  protected readonly total = computed(() =>
+    Object.values(this.text()).reduce((t, v) => t + (Number(v) || 0), 0),
+  );
 
   protected set(id: string, v: string): void {
     this.text.update((t) => ({ ...t, [id]: v }));
@@ -39,8 +44,13 @@ export class SharesDialog {
 
   protected async save(event: Event, equal = false): Promise<void> {
     event.preventDefault();
-    const shares = equal ? {} : Object.fromEntries(Object.entries(this.text()).map(([k, v]) => [k, Number(v)]));
-    if (!equal && (Object.values(shares).some((v) => !(v >= 0)) || !sharesAddUp(Object.values(shares)))) {
+    const shares = equal
+      ? {}
+      : Object.fromEntries(Object.entries(this.text()).map(([k, v]) => [k, Number(v)]));
+    if (
+      !equal &&
+      (Object.values(shares).some((v) => !(v >= 0)) || !sharesAddUp(Object.values(shares)))
+    ) {
       this.error.set('Shares must add up to 100%.');
       return;
     }

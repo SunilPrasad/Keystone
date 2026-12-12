@@ -19,7 +19,17 @@ type Filter = 'all' | 'open' | 'collected' | 'delayed';
 
 /** The Deals tab: the month's deals and Open deals carried from earlier months (RNT-DEAL-006, RNT-DEAL-008). */
 @Component({
-  imports: [MatCardModule, MatTableModule, MatButtonModule, MatButtonToggleModule, MatTooltipModule, RupeesPipe, DayPipe, MonthNamePipe, StatTileComponent],
+  imports: [
+    MatCardModule,
+    MatTableModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatTooltipModule,
+    RupeesPipe,
+    DayPipe,
+    MonthNamePipe,
+    StatTileComponent,
+  ],
   selector: 'ks-rentals-deals',
   templateUrl: './deals.page.html',
   styleUrl: './deals.page.css',
@@ -41,7 +51,15 @@ export class DealsPage {
   protected readonly loading = signal(true);
 
   protected readonly columns = computed(() => [
-    'dealDate', 'property', 'type', 'closer', 'gross', 'net', 'moveIn', 'status', ...(this.ctx.canWrite() ? ['actions'] : []),
+    'dealDate',
+    'property',
+    'type',
+    'closer',
+    'gross',
+    'net',
+    'moveIn',
+    'status',
+    ...(this.ctx.canWrite() ? ['actions'] : []),
   ]);
   private readonly names = computed(() => new Map(this.roster().map((r) => [r.id, r.name])));
 
@@ -49,12 +67,19 @@ export class DealsPage {
     const d = this.monthDeals();
     const net = d.reduce((t, x) => t + x.net, 0);
     const collected = d.filter((x) => x.status === 'collected').reduce((t, x) => t + x.net, 0);
-    return { count: d.length, net, collected, open: net - collected, delayed: d.filter((x) => this.delayed(x)).length };
+    return {
+      count: d.length,
+      net,
+      collected,
+      open: net - collected,
+      delayed: d.filter((x) => this.delayed(x)).length,
+    };
   });
   protected readonly shown = computed(() => {
     const f = this.filter();
-    return this.monthDeals().filter((d) =>
-      f === 'all' || (f === 'delayed' ? this.delayed(d) : d.status === f));
+    return this.monthDeals().filter(
+      (d) => f === 'all' || (f === 'delayed' ? this.delayed(d) : d.status === f),
+    );
   });
 
   constructor() {
@@ -76,8 +101,16 @@ export class DealsPage {
   protected async open(deal: Deal | null): Promise<void> {
     const team = this.ctx.teamId();
     if (!team) return;
-    const data: DealDialogData = { teamId: team, deal, types: this.types(), roster: this.roster(), today: this.ctx.today() };
-    const saved = await firstValueFrom(this.dialog.open(DealDialog, { data, autoFocus: 'first-tabbable' }).afterClosed());
+    const data: DealDialogData = {
+      teamId: team,
+      deal,
+      types: this.types(),
+      roster: this.roster(),
+      today: this.ctx.today(),
+    };
+    const saved = await firstValueFrom(
+      this.dialog.open(DealDialog, { data, autoFocus: 'first-tabbable' }).afterClosed(),
+    );
     if (saved) {
       this.snack.open(deal ? 'Deal changed.' : 'Deal added.', undefined, { duration: 2500 });
       await this.load(team, this.ctx.month());
@@ -101,8 +134,10 @@ export class DealsPage {
     this.error.set(null);
     try {
       const [deals, roster, types, ready] = await Promise.all([
-        this.rentals.deals(team, month), this.rentals.roster(team),
-        this.rentals.dealTypes(team, month), this.rentals.readyDays(team, month),
+        this.rentals.deals(team, month),
+        this.rentals.roster(team),
+        this.rentals.dealTypes(team, month),
+        this.rentals.readyDays(team, month),
       ]);
       this.monthDeals.set(deals.month);
       this.carried.set(deals.carried);

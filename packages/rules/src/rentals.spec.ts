@@ -20,8 +20,12 @@ describe('Rentals rules', () => {
     const open = { status: 'open' as const, maintenanceDone: '2026-12-01', paperworkDone: null };
     expect(isDelayed({ ...open, moveIn: '2026-12-12' }, '2026-12-10', 3)).toBe(true); // 2 days, paperwork not done
     expect(isDelayed({ ...open, moveIn: '2026-12-20' }, '2026-12-10', 3)).toBe(false);
-    expect(isDelayed({ ...open, moveIn: '2026-12-08', paperworkDone: '2026-12-01' }, '2026-12-10', 3)).toBe(true); // passed
-    expect(isDelayed({ ...open, status: 'collected', moveIn: '2026-12-08' }, '2026-12-10', 3)).toBe(false);
+    expect(
+      isDelayed({ ...open, moveIn: '2026-12-08', paperworkDone: '2026-12-01' }, '2026-12-10', 3),
+    ).toBe(true); // passed
+    expect(isDelayed({ ...open, status: 'collected', moveIn: '2026-12-08' }, '2026-12-10', 3)).toBe(
+      false,
+    );
   });
 
   it('financial-year months', () => {

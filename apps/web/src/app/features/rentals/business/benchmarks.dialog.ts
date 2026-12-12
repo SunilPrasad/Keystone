@@ -16,7 +16,14 @@ export interface BenchmarksDialogData {
   from: string;
 }
 
-type Key = 'postingsLeads' | 'leadProspect' | 'prospectVisited' | 'visitedOffered' | 'offerDeal' | 'bandLow' | 'bandHigh';
+type Key =
+  | 'postingsLeads'
+  | 'leadProspect'
+  | 'prospectVisited'
+  | 'visitedOffered'
+  | 'offerDeal'
+  | 'bandLow'
+  | 'bandHigh';
 
 /** Benchmarks, edited as the business reads them and applied from a chosen month on (RNT-FUN-008). */
 @Component({
@@ -66,13 +73,17 @@ export class BenchmarksDialog {
       return;
     }
     if (n('bandLow') >= n('bandHigh')) {
-      this.error.set('The depth band\'s low end must be below its high end.');
+      this.error.set("The depth band's low end must be below its high end.");
       return;
     }
     const b: Benchmarks = {
-      postingsLeads: n('postingsLeads'), leadProspect: n('leadProspect') / 100, prospectVisited: n('prospectVisited') / 100,
-      sntOffer: sntOfferFrom(n('visitedOffered') / 100, this.data.depthGate), offerDeal: n('offerDeal') / 100,
-      bandLow: n('bandLow'), bandHigh: n('bandHigh'),
+      postingsLeads: n('postingsLeads'),
+      leadProspect: n('leadProspect') / 100,
+      prospectVisited: n('prospectVisited') / 100,
+      sntOffer: sntOfferFrom(n('visitedOffered') / 100, this.data.depthGate),
+      offerDeal: n('offerDeal') / 100,
+      bandLow: n('bandLow'),
+      bandHigh: n('bandHigh'),
     };
     this.busy.set(true);
     const problem = await this.funnel.saveBenchmarks(this.data.teamId, this.from(), b);

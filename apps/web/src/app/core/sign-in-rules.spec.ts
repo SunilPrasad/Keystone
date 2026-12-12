@@ -1,4 +1,10 @@
-import { normaliseUsername, passwordProblem, signInAddress, tokenClaims, USERNAME_PATTERN } from './sign-in-rules';
+import {
+  normaliseUsername,
+  passwordProblem,
+  signInAddress,
+  tokenClaims,
+  USERNAME_PATTERN,
+} from './sign-in-rules';
 
 describe('sign-in rules (PLT-008, ARC-006)', () => {
   it('accepts usernames of 3–30 lower-case letters, digits and dots', () => {
@@ -26,7 +32,9 @@ describe('sign-in rules (PLT-008, ARC-006)', () => {
 
   it('reads the company from a token', () => {
     const payload = btoa(JSON.stringify({ sub: 'u1', tenant_id: 't1', aal: 'aal1' }))
-      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
     expect(tokenClaims(`h.${payload}.s`)).toEqual({ sub: 'u1', tenant_id: 't1', aal: 'aal1' });
     expect(tokenClaims('not a token')).toEqual({});
   });

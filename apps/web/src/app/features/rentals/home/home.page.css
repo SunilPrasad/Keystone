@@ -1,6 +1,18 @@
-.head { margin-bottom: 12px; }
-.lead { margin: 0; }
-ks-stat-tile.zone-poor ::ng-deep .v { color: var(--ks-z-poor); }
-ks-stat-tile.zone-needs_improvement ::ng-deep .v { color: var(--ks-z-ni); }
-ks-stat-tile.zone-good ::ng-deep .v { color: var(--ks-z-good); }
-ks-stat-tile.zone-excellent ::ng-deep .v { color: var(--ks-z-excellent); }
+.head {
+  margin-bottom: 12px;
+}
+.lead {
+  margin: 0;
+}
+ks-stat-tile.zone-poor ::ng-deep .v {
+  color: var(--ks-z-poor);
+}
+ks-stat-tile.zone-needs_improvement ::ng-deep .v {
+  color: var(--ks-z-ni);
+}
+ks-stat-tile.zone-good ::ng-deep .v {
+  color: var(--ks-z-good);
+}
+ks-stat-tile.zone-excellent ::ng-deep .v {
+  color: var(--ks-z-excellent);
+}

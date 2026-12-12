@@ -48,8 +48,12 @@ export interface FunnelMonth {
 }
 
 export interface CoordinatorCountsInput {
-  visited: number | null; snt: number | null; offers: number | null;
-  agrVisited: number | null; agrSnt: number | null; agrOffers: number | null;
+  visited: number | null;
+  snt: number | null;
+  offers: number | null;
+  agrVisited: number | null;
+  agrSnt: number | null;
+  agrOffers: number | null;
 }
 
 /** The team's postings balance up to a month (RNT-FUN-009). start null = not started. */
@@ -64,9 +68,13 @@ export function toBenchmarks(b: Raw | null): Benchmarks {
   const d = DEFAULT_BENCHMARKS;
   const n = (v: unknown, x: number) => (v == null ? x : Number(v));
   return {
-    postingsLeads: n(b?.['postings_leads'], d.postingsLeads), leadProspect: n(b?.['lead_prospect'], d.leadProspect),
-    prospectVisited: n(b?.['prospect_visited'], d.prospectVisited), sntOffer: n(b?.['snt_offer'], d.sntOffer),
-    offerDeal: n(b?.['offer_deal'], d.offerDeal), bandLow: n(b?.['band_low'], d.bandLow), bandHigh: n(b?.['band_high'], d.bandHigh),
+    postingsLeads: n(b?.['postings_leads'], d.postingsLeads),
+    leadProspect: n(b?.['lead_prospect'], d.leadProspect),
+    prospectVisited: n(b?.['prospect_visited'], d.prospectVisited),
+    sntOffer: n(b?.['snt_offer'], d.sntOffer),
+    offerDeal: n(b?.['offer_deal'], d.offerDeal),
+    bandLow: n(b?.['band_low'], d.bandLow),
+    bandHigh: n(b?.['band_high'], d.bandHigh),
   };
 }
 
@@ -75,17 +83,36 @@ function toMonth(d: Raw): FunnelMonth {
   return {
     month: String(d['month']).slice(0, 10),
     loggingStarted: !!d['logging_started'],
-    team: { postings: t.postings, leads: t.leads, prospects: t.prospects, scheduled: t.scheduled, verified: !!t.verified, entered: !!t.entered },
+    team: {
+      postings: t.postings,
+      leads: t.leads,
+      prospects: t.prospects,
+      scheduled: t.scheduled,
+      verified: !!t.verified,
+      entered: !!t.entered,
+    },
     rentedOwn: d['rented_own'] ?? 0,
     agrRented: d['agr_rented'] ?? 0,
     unassigned: d['unassigned'] ?? 0,
     coordinators: ((d['coordinators'] ?? []) as Raw[]).map((c) => ({
-      rosterId: c['roster_id'], name: c['name'], active: !!c['active'], mine: !!c['mine'], hasCounts: !!c['has_counts'],
-      visited: c['visited'], snt: c['snt'], offers: c['offers'],
-      agrVisited: c['agr_visited'], agrSnt: c['agr_snt'], agrOffers: c['agr_offers'],
-      rentedOwn: c['rented_own'], agrRented: c['agr_rented'], points: c['points'] == null ? null : Number(c['points']),
+      rosterId: c['roster_id'],
+      name: c['name'],
+      active: !!c['active'],
+      mine: !!c['mine'],
+      hasCounts: !!c['has_counts'],
+      visited: c['visited'],
+      snt: c['snt'],
+      offers: c['offers'],
+      agrVisited: c['agr_visited'],
+      agrSnt: c['agr_snt'],
+      agrOffers: c['agr_offers'],
+      rentedOwn: c['rented_own'],
+      agrRented: c['agr_rented'],
+      points: c['points'] == null ? null : Number(c['points']),
     })),
-    shares: d['shares'] ? Object.fromEntries(Object.entries(d['shares'] as Raw).map(([k, v]) => [k, Number(v)])) : null,
+    shares: d['shares']
+      ? Object.fromEntries(Object.entries(d['shares'] as Raw).map(([k, v]) => [k, Number(v)]))
+      : null,
     benchmarks: toBenchmarks(d['benchmarks']),
     depthGate: Number(d['depth_gate'] ?? 5),
   };
@@ -98,62 +125,123 @@ export class FunnelRepository {
 
   /** The month's funnel, or null for those who may not see it. */
   async month(teamId: string, month: string): Promise<FunnelMonth | null> {
-    const { data, error } = await this.db.rpc('rentals_funnel_month', { p_team: teamId, p_month: month });
+    const { data, error } = await this.db.rpc('rentals_funnel_month', {
+      p_team: teamId,
+      p_month: month,
+    });
     if (error) throw error;
     return data ? toMonth(data) : null;
   }
 
-  async saveTeamCounts(teamId: string, month: string, c: Omit<TeamCounts, 'entered'>): Promise<string | null> {
+  async saveTeamCounts(
+    teamId: string,
+    month: string,
+    c: Omit<TeamCounts, 'entered'>,
+  ): Promise<string | null> {
     const { error } = await this.db.rpc('rentals_save_team_counts', {
-      p_team: teamId, p_month: month, p_postings: c.postings, p_leads: c.leads, p_prospects: c.prospects,
-      p_scheduled: c.scheduled, p_verified: c.verified,
+      p_team: teamId,
+      p_month: month,
+      p_postings: c.postings,
+      p_leads: c.leads,
+      p_prospects: c.prospects,
+      p_scheduled: c.scheduled,
+      p_verified: c.verified,
     });
     return error ? friendly(error.message) : null;
   }
 
-  async saveCoordinatorCounts(teamId: string, rosterId: string, month: string, c: CoordinatorCountsInput): Promise<string | null> {
+  async saveCoordinatorCounts(
+    teamId: string,
+    rosterId: string,
+    month: string,
+    c: CoordinatorCountsInput,
+  ): Promise<string | null> {
     const { error } = await this.db.rpc('rentals_save_coordinator_counts', {
-      p_team: teamId, p_roster: rosterId, p_month: month, p_visited: c.visited, p_snt: c.snt, p_offers: c.offers,
-      p_agr_visited: c.agrVisited, p_agr_snt: c.agrSnt, p_agr_offers: c.agrOffers,
+      p_team: teamId,
+      p_roster: rosterId,
+      p_month: month,
+      p_visited: c.visited,
+      p_snt: c.snt,
+      p_offers: c.offers,
+      p_agr_visited: c.agrVisited,
+      p_agr_snt: c.agrSnt,
+      p_agr_offers: c.agrOffers,
     });
     return error ? friendly(error.message) : null;
   }
 
   /** The postings balance up to a month, or null for those who may not see it. */
   async postings(teamId: string, to: string): Promise<PostingsMonths | null> {
-    const { data, error } = await this.db.rpc('rentals_postings_months', { p_team: teamId, p_to: to });
+    const { data, error } = await this.db.rpc('rentals_postings_months', {
+      p_team: teamId,
+      p_to: to,
+    });
     if (error) throw error;
     if (!data) return null;
     return {
       start: data.start ? String(data.start).slice(0, 10) : null,
       months: ((data.months ?? []) as Raw[]).map((m) => ({
-        month: String(m['month']).slice(0, 10), opening: m['opening'] ?? null, added: Number(m['added'] ?? 0), used: m['used'] ?? null,
+        month: String(m['month']).slice(0, 10),
+        opening: m['opening'] ?? null,
+        added: Number(m['added'] ?? 0),
+        used: m['used'] ?? null,
       })),
     };
   }
 
   /** A month's opening (only the month that starts the balance) and postings added. */
-  async savePostingsBalance(teamId: string, month: string, opening: number | null, added: number | null): Promise<string | null> {
-    const { error } = await this.db.rpc('rentals_save_postings_balance', { p_team: teamId, p_month: month, p_opening: opening, p_added: added });
+  async savePostingsBalance(
+    teamId: string,
+    month: string,
+    opening: number | null,
+    added: number | null,
+  ): Promise<string | null> {
+    const { error } = await this.db.rpc('rentals_save_postings_balance', {
+      p_team: teamId,
+      p_month: month,
+      p_opening: opening,
+      p_added: added,
+    });
     return error ? friendly(error.message) : null;
   }
 
   /** Shares from a month on, percent by roster id; an empty object returns to an equal split. */
-  async saveShares(teamId: string, fromMonth: string, shares: Record<string, number>): Promise<string | null> {
-    const { error } = await this.db.rpc('rentals_save_shares', { p_team: teamId, p_from_month: fromMonth, p_shares: shares });
+  async saveShares(
+    teamId: string,
+    fromMonth: string,
+    shares: Record<string, number>,
+  ): Promise<string | null> {
+    const { error } = await this.db.rpc('rentals_save_shares', {
+      p_team: teamId,
+      p_from_month: fromMonth,
+      p_shares: shares,
+    });
     return error ? friendly(error.message) : null;
   }
 
   /** Benchmarks from a month on (RNT-FUN-008, PLT-012). Admins only. */
   async saveBenchmarks(teamId: string, fromMonth: string, b: Benchmarks): Promise<string | null> {
     const value = {
-      postings_leads: b.postingsLeads, lead_prospect: b.leadProspect, prospect_visited: b.prospectVisited,
-      snt_offer: b.sntOffer, offer_deal: b.offerDeal, band_low: b.bandLow, band_high: b.bandHigh,
+      postings_leads: b.postingsLeads,
+      lead_prospect: b.leadProspect,
+      prospect_visited: b.prospectVisited,
+      snt_offer: b.sntOffer,
+      offer_deal: b.offerDeal,
+      band_low: b.bandLow,
+      band_high: b.bandHigh,
     };
-    const { data: existing } = await this.db.from('settings').select('version')
-      .eq('team_id', teamId).eq('key', 'rentals.benchmarks').eq('from_month', fromMonth).maybeSingle();
+    const { data: existing } = await this.db
+      .from('settings')
+      .select('version')
+      .eq('team_id', teamId)
+      .eq('key', 'rentals.benchmarks')
+      .eq('from_month', fromMonth)
+      .maybeSingle();
     const { error } = await this.db.rpc('save_setting', {
-      p_team: teamId, p_key: 'rentals.benchmarks', p_from_month: fromMonth, p_value: value,
+      p_team: teamId,
+      p_key: 'rentals.benchmarks',
+      p_from_month: fromMonth,
+      p_value: value,
       p_expected_version: existing?.version ?? null,
     });
     return error ? friendly(error.message) : null;
@@ -162,7 +250,8 @@ export class FunnelRepository {
 
 export function friendly(message: string): string {
   if (/row-level security|permission denied/.test(message)) return 'You may not save this.';
-  if (/invalid input syntax for type integer/.test(message)) return 'Whole numbers only (0, 1, 2 …).';
+  if (/invalid input syntax for type integer/.test(message))
+    return 'Whole numbers only (0, 1, 2 …).';
   if (/_check"/.test(message)) return 'Counts must be whole numbers, 0 or more.';
   return message;
 }

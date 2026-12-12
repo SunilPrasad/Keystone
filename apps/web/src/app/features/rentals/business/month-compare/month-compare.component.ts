@@ -23,11 +23,16 @@ export class MonthCompareComponent {
   protected readonly lines = computed(() => {
     const ra = this.rows().find((r) => r.month === this.a());
     const rb = this.rows().find((r) => r.month === this.b());
-    const lines = ROW_STAGES.map((s) => ({ label: s.label, a: ra?.[s.key] as number | null, b: rb?.[s.key] as number | null }));
+    const lines = ROW_STAGES.map((s) => ({
+      label: s.label,
+      a: ra?.[s.key] as number | null,
+      b: rb?.[s.key] as number | null,
+    }));
     lines.push({ label: 'Depth', a: ra?.depth ?? null, b: rb?.depth ?? null });
     return lines.map((l) => ({
       ...l,
-      aText: fmt(l.a, l.label === 'Depth'), bText: fmt(l.b, l.label === 'Depth'),
+      aText: fmt(l.a, l.label === 'Depth'),
+      bText: fmt(l.b, l.label === 'Depth'),
       change: l.a == null || l.b == null ? null : l.a - l.b,
       changeText: l.a == null || l.b == null ? '—' : sign(l.a - l.b, l.label === 'Depth'),
     }));

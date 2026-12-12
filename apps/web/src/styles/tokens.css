@@ -27,10 +27,14 @@
   --ks-warn-soft: #fff3dc;
 
   /* zones (RNT-TGT-005) */
-  --ks-z-poor: #c62828;      --ks-z-poor-s: #fdecea;
-  --ks-z-ni: #ef6c00;        --ks-z-ni-s: #fff1e0;
-  --ks-z-good: #1565c0;      --ks-z-good-s: #e7f0fb;
-  --ks-z-excellent: #6a1b9a; --ks-z-excellent-s: #f3e8f8;
+  --ks-z-poor: #c62828;
+  --ks-z-poor-s: #fdecea;
+  --ks-z-ni: #ef6c00;
+  --ks-z-ni-s: #fff1e0;
+  --ks-z-good: #1565c0;
+  --ks-z-good-s: #e7f0fb;
+  --ks-z-excellent: #6a1b9a;
+  --ks-z-excellent-s: #f3e8f8;
 
   --ks-radius: 12px;
   --ks-radius-sm: 8px;

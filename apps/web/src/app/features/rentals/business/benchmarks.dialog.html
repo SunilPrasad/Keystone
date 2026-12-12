@@ -2,25 +2,40 @@
 <form (submit)="save($event)">
   <mat-dialog-content>
     <p class="ks-note note">
-      Visited → Offered is stored as S&amp;T → Offer = Visited → Offered ÷ the depth gate ({{ data.depthGate }}).
-      Postings → Leads ×8 is a starting guess, to be reviewed with real data.
+      Visited → Offered is stored as S&amp;T → Offer = Visited → Offered ÷ the depth gate ({{
+        data.depthGate
+      }}). Postings → Leads ×8 is a starting guess, to be reviewed with real data.
     </p>
     <div class="grid">
       @for (f of fields; track f.key) {
         <mat-form-field appearance="outline">
           <mat-label>{{ f.label }}</mat-label>
-          <input #i matInput inputmode="decimal" [name]="f.key" [value]="text()[f.key]" (input)="set(f.key, i.value)" />
-          @if (f.suffix) { <span matTextSuffix>{{ f.suffix }}</span> }
+          <input
+            #i
+            matInput
+            inputmode="decimal"
+            [name]="f.key"
+            [value]="text()[f.key]"
+            (input)="set(f.key, i.value)"
+          />
+          @if (f.suffix) {
+            <span matTextSuffix>{{ f.suffix }}</span>
+          }
         </mat-form-field>
       }
     </div>
-    <label class="ks-label">Applies from
+    <label class="ks-label"
+      >Applies from
       <select #m [value]="from()" (change)="from.set(m.value)" aria-label="Applies from">
-        @for (k of data.months; track k) { <option [value]="k" [selected]="k === from()">{{ k | monthName }}</option> }
+        @for (k of data.months; track k) {
+          <option [value]="k" [selected]="k === from()">{{ k | monthName }}</option>
+        }
       </select>
     </label>
     <p class="ks-note">Earlier months keep the benchmarks they had.</p>
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close>Cancel</button>

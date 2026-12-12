@@ -1,5 +1,12 @@
 <table class="ks-table grid">
-  <thead><tr><th>Step</th><th class="r">Benchmark</th><th class="r">Actual</th><th class="r">Of benchmark</th></tr></thead>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th class="r">Benchmark</th>
+      <th class="r">Actual</th>
+      <th class="r">Of benchmark</th>
+    </tr>
+  </thead>
   <tbody>
     @for (s of rows(); track s.key) {
       <tr [attr.data-step]="s.key">
@@ -12,7 +19,9 @@
     <tr class="depth" data-step="depth">
       <td>Depth (S&amp;T ÷ visited renters)</td>
       <td class="r">gate {{ depthGate() }} · band {{ band()[0] }}–{{ band()[1] }}</td>
-      <td class="r cell" [class.good]="gate().open && depth() != null" [class.amber]="!gate().open">{{ depthText() }}</td>
+      <td class="r cell" [class.good]="gate().open && depth() != null" [class.amber]="!gate().open">
+        {{ depthText() }}
+      </td>
       <td class="r ks-mini">{{ gate().text }}</td>
     </tr>
   </tbody>
@@ -20,4 +29,7 @@
 @if (weakestText()) {
   <p class="weak"><b>Weakest step:</b> {{ weakestText() }}</p>
 }
-<p class="ks-note">Green at or above the benchmark, amber at 80% of it or more, red below. Agent-client counts are not included.</p>
+<p class="ks-note">
+  Green at or above the benchmark, amber at 80% of it or more, red below. Agent-client counts are
+  not included.
+</p>

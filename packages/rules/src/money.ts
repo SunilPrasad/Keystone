@@ -27,7 +27,10 @@ export function rupeesShort(amount: number): string {
  * Returns null when it is not an amount.
  */
 export function parseRupees(typed: string): number | null {
-  const t = typed.trim().replace(/[₹,\s]/g, '').toLowerCase();
+  const t = typed
+    .trim()
+    .replace(/[₹,\s]/g, '')
+    .toLowerCase();
   const m = /^(\d+(?:\.\d+)?)(k|l|cr)?$/.exec(t);
   if (!m) return null;
   const unit = m[2] === 'k' ? 1_000 : m[2] === 'l' ? 1_00_000 : m[2] === 'cr' ? 1_00_00_000 : 1;

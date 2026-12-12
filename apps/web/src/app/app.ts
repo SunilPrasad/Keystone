@@ -18,8 +18,12 @@ export class App {
   private readonly router = inject(Router);
   /** A team's pages draw their own header (the navy team header). */
   protected readonly inTeam = toSignal(
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), map((e) => (e as NavigationEnd).urlAfterRedirects.startsWith('/rentals'))),
-    { initialValue: false });
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => (e as NavigationEnd).urlAfterRedirects.startsWith('/rentals')),
+    ),
+    { initialValue: false },
+  );
 
   protected async signOut(): Promise<void> {
     await this.session.signOut();

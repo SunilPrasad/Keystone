@@ -2,8 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { MonthFigures, yearView } from './year-view';
 
 const fy = (brokerage: number[], target = 525000): MonthFigures[] =>
-  ['2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03']
-    .map((k, i) => ({ month: `${k}-01`, brokerage: brokerage[i] ?? 0, target, hasData: (brokerage[i] ?? 0) > 0 }));
+  [
+    '2026-04',
+    '2026-05',
+    '2026-06',
+    '2026-07',
+    '2026-08',
+    '2026-09',
+    '2026-10',
+    '2026-11',
+    '2026-12',
+    '2027-01',
+    '2027-02',
+    '2027-03',
+  ].map((k, i) => ({
+    month: `${k}-01`,
+    brokerage: brokerage[i] ?? 0,
+    target,
+    hasData: (brokerage[i] ?? 0) > 0,
+  }));
 
 describe('yearView (Rentals Home, old renderHome)', () => {
   const months = fy([285000, 312000, 268000, 341000, 365000, 402000, 310000, 424000, 212000]);
@@ -19,7 +36,9 @@ describe('yearView (Rentals Home, old renderHome)', () => {
 
   it('till date: closed months in full plus this month to date', () => {
     expect(Math.round(v.tillDate.target)).toBe(8 * 525000 + 161538);
-    expect(v.tillDate.done).toBe(285000 + 312000 + 268000 + 341000 + 365000 + 402000 + 310000 + 424000 + 212000);
+    expect(v.tillDate.done).toBe(
+      285000 + 312000 + 268000 + 341000 + 365000 + 402000 + 310000 + 424000 + 212000,
+    );
   });
 
   it('closed months, FY target, run rate, required run rate and landing', () => {
@@ -30,7 +49,9 @@ describe('yearView (Rentals Home, old renderHome)', () => {
     expect(v.remaining).toBe(4);
     expect(Math.round(v.runRate)).toBe(Math.round((402000 + 310000 + 424000) / 3));
     expect(Math.round(v.requiredRunRate)).toBe(Math.round((6300000 - 2707000) / 4));
-    expect(Math.round(v.fyLanding)).toBe(Math.round(2707000 + ((402000 + 310000 + 424000) / 3) * 4));
+    expect(Math.round(v.fyLanding)).toBe(
+      Math.round(2707000 + ((402000 + 310000 + 424000) / 3) * 4),
+    );
   });
 
   it('cumulative actual stops at the chosen month', () => {

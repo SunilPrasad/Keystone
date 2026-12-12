@@ -8,11 +8,19 @@
     <ks-stat-tile label="Net brokerage" [value]="totals().net | rupees" />
     <ks-stat-tile label="Collected" [value]="totals().collected | rupees" tone="pos" />
     <ks-stat-tile label="Still to collect" [value]="totals().open | rupees" />
-    <ks-stat-tile label="Delayed" [value]="'' + totals().delayed" [tone]="totals().delayed > 0 ? 'neg' : ''" />
+    <ks-stat-tile
+      label="Delayed"
+      [value]="'' + totals().delayed"
+      [tone]="totals().delayed > 0 ? 'neg' : ''"
+    />
   </div>
 
   <div class="toolbar">
-    <mat-button-toggle-group [value]="filter()" (change)="filter.set($event.value)" aria-label="Show">
+    <mat-button-toggle-group
+      [value]="filter()"
+      (change)="filter.set($event.value)"
+      aria-label="Show"
+    >
       <mat-button-toggle value="all">All</mat-button-toggle>
       <mat-button-toggle value="open">Open</mat-button-toggle>
       <mat-button-toggle value="collected">Collected</mat-button-toggle>
@@ -60,7 +68,9 @@
           @if (d.status === 'collected') {
             <span class="pill ok">Collected</span>
           } @else if (delayed(d)) {
-            <span class="pill late" matTooltip="Move-in is near or past and something is not done">Delayed</span>
+            <span class="pill late" matTooltip="Move-in is near or past and something is not done"
+              >Delayed</span
+            >
           } @else {
             <span class="pill">Open</span>
           }
@@ -76,7 +86,9 @@
       <tr mat-header-row *matHeaderRowDef="columns()"></tr>
       <tr mat-row *matRowDef="let row; columns: columns()"></tr>
       <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell empty" [attr.colspan]="columns().length">{{ loading() ? 'Loading…' : 'No deals to show.' }}</td>
+        <td class="mat-cell empty" [attr.colspan]="columns().length">
+          {{ loading() ? 'Loading…' : 'No deals to show.' }}
+        </td>
       </tr>
     </table>
   </mat-card>
@@ -116,7 +128,9 @@
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let d">
-            <span class="pill" [class.late]="delayed(d)">{{ delayed(d) ? 'Delayed' : 'Open' }}</span>
+            <span class="pill" [class.late]="delayed(d)">{{
+              delayed(d) ? 'Delayed' : 'Open'
+            }}</span>
           </td>
         </ng-container>
         <ng-container matColumnDef="actions">

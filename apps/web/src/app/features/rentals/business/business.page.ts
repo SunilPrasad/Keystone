@@ -25,8 +25,16 @@ import { viewOfFunnel } from '../rentals-funnel';
 /** The Business tab: the team's renter funnel for the chosen month (RNT-FUN-011). */
 @Component({
   imports: [
-    MatButtonModule, CountCardsComponent, ConversionGridComponent, CoordinatorTableComponent, MonthCompareComponent,
-    FunnelHistoryComponent, PostingsBalanceComponent, StatTileComponent, RupeesPipe, CountPipe,
+    MatButtonModule,
+    CountCardsComponent,
+    ConversionGridComponent,
+    CoordinatorTableComponent,
+    MonthCompareComponent,
+    FunnelHistoryComponent,
+    PostingsBalanceComponent,
+    StatTileComponent,
+    RupeesPipe,
+    CountPipe,
   ],
   selector: 'ks-rentals-business',
   templateUrl: './business.page.html',
@@ -50,7 +58,9 @@ export class BusinessPage {
   protected readonly loading = signal(true);
   private readonly reload = signal(0);
 
-  protected readonly current = computed(() => this.year().find((m) => m.month === this.ctx.month()) ?? null);
+  protected readonly current = computed(
+    () => this.year().find((m) => m.month === this.ctx.month()) ?? null,
+  );
   protected readonly isRunning = computed(() => this.ctx.month() === this.ctx.runningMonth());
 
   protected readonly view = computed(() => {
@@ -65,11 +75,18 @@ export class BusinessPage {
   });
 
   /** Coordinators whose counts this person may enter: admins any; a coordinator their own. */
-  protected readonly editable = computed(() => new Set(
-    (this.current()?.coordinators ?? [])
-      .filter((c) => this.ctx.isAdmin() || (this.ctx.canWrite() && c.mine))
-      .map((c) => c.rosterId)));
-  protected readonly canSplit = computed(() => this.ctx.isAdmin() && (this.current()?.coordinators.filter((c) => c.active).length ?? 0) > 1);
+  protected readonly editable = computed(
+    () =>
+      new Set(
+        (this.current()?.coordinators ?? [])
+          .filter((c) => this.ctx.isAdmin() || (this.ctx.canWrite() && c.mine))
+          .map((c) => c.rosterId),
+      ),
+  );
+  protected readonly canSplit = computed(
+    () =>
+      this.ctx.isAdmin() && (this.current()?.coordinators.filter((c) => c.active).length ?? 0) > 1,
+  );
   protected readonly label = monthLabel;
 
   constructor() {
@@ -115,15 +132,22 @@ export class BusinessPage {
     const t = f.team;
     const saved = await openCounts(this.dialog, {
       title: `Team counts — ${monthLabel(f.month)}`,
-      note: 'Visited renters, S&T and offers come from each coordinator\'s own counts, so they are not typed here. Rented is counted from the deals.',
+      note: "Visited renters, S&T and offers come from each coordinator's own counts, so they are not typed here. Rented is counted from the deals.",
       fields: [
-        { key: 'postings', label: 'Postings', value: t.postings }, { key: 'leads', label: 'Leads', value: t.leads },
-        { key: 'prospects', label: 'Prospects', value: t.prospects }, { key: 'scheduled', label: 'Visits scheduled', value: t.scheduled },
+        { key: 'postings', label: 'Postings', value: t.postings },
+        { key: 'leads', label: 'Leads', value: t.leads },
+        { key: 'prospects', label: 'Prospects', value: t.prospects },
+        { key: 'scheduled', label: 'Visits scheduled', value: t.scheduled },
       ],
       verified: this.ctx.isAdmin() ? t.verified : null,
-      save: (v, verified) => this.funnel.saveTeamCounts(team, f.month, {
-        postings: v['postings'], leads: v['leads'], prospects: v['prospects'], scheduled: v['scheduled'], verified: verified ?? t.verified,
-      }),
+      save: (v, verified) =>
+        this.funnel.saveTeamCounts(team, f.month, {
+          postings: v['postings'],
+          leads: v['leads'],
+          prospects: v['prospects'],
+          scheduled: v['scheduled'],
+          verified: verified ?? t.verified,
+        }),
     });
     if (saved) this.done(`Saved ${monthLabel(f.month)} team counts`);
   }
@@ -137,16 +161,25 @@ export class BusinessPage {
       title: `${c.mine ? 'My counts' : c.name} — ${monthLabel(f.month)}`,
       note: 'Own renters first; agent clients (renters brought by outside agents) are kept apart and never enter depth.',
       fields: [
-        { key: 'visited', label: 'Visited renters', value: c.visited }, { key: 'snt', label: 'S&T showings', value: c.snt },
+        { key: 'visited', label: 'Visited renters', value: c.visited },
+        { key: 'snt', label: 'S&T showings', value: c.snt },
         { key: 'offers', label: 'Offers', value: c.offers },
         { key: 'agrVisited', label: 'AGR visited', value: c.agrVisited, group: 'Agent clients' },
-        { key: 'agrSnt', label: 'AGR S&T', value: c.agrSnt }, { key: 'agrOffers', label: 'AGR offers', value: c.agrOffers },
+        { key: 'agrSnt', label: 'AGR S&T', value: c.agrSnt },
+        { key: 'agrOffers', label: 'AGR offers', value: c.agrOffers },
       ],
-      save: (v) => this.funnel.saveCoordinatorCounts(team, rosterId, f.month, {
-        visited: v['visited'], snt: v['snt'], offers: v['offers'], agrVisited: v['agrVisited'], agrSnt: v['agrSnt'], agrOffers: v['agrOffers'],
-      }),
+      save: (v) =>
+        this.funnel.saveCoordinatorCounts(team, rosterId, f.month, {
+          visited: v['visited'],
+          snt: v['snt'],
+          offers: v['offers'],
+          agrVisited: v['agrVisited'],
+          agrSnt: v['agrSnt'],
+          agrOffers: v['agrOffers'],
+        }),
     });
-    if (saved) this.done(`Saved ${c.mine ? 'your' : c.name + '\'s'} counts for ${monthLabel(f.month)}`);
+    if (saved)
+      this.done(`Saved ${c.mine ? 'your' : c.name + "'s"} counts for ${monthLabel(f.month)}`);
   }
 
   /** Opening (only while no balance is started, or on the month that starts it) and postings added. */
@@ -158,18 +191,34 @@ export class BusinessPage {
     const row = p.months.find((m) => m.month === month);
     const typesOpening = !p.start || p.start === month;
     const note = typesOpening
-      ? 'Type the opening balance only for the first month you track; every later month opens on the previous month\'s closing. '
+      ? "Type the opening balance only for the first month you track; every later month opens on the previous month's closing. "
       : `The balance started in ${monthLabel(p.start)}, so ${monthLabel(month)} opens on the previous month's closing. `;
     const saved = await openCounts(this.dialog, {
       title: `Postings balance — ${monthLabel(month)}`,
-      note: note + 'Added = postings bought or credited this month. Used is the Postings box of Team counts.',
+      note:
+        note +
+        'Added = postings bought or credited this month. Used is the Postings box of Team counts.',
       fields: [
-        ...(typesOpening ? [{ key: 'opening', label: 'Opening balance', value: p.start === month ? row?.opening ?? null : null }] : []),
+        ...(typesOpening
+          ? [
+              {
+                key: 'opening',
+                label: 'Opening balance',
+                value: p.start === month ? (row?.opening ?? null) : null,
+              },
+            ]
+          : []),
         { key: 'added', label: 'Added this month', value: row?.added || null },
       ],
       save: (v) => {
-        if (typesOpening && v['opening'] == null) return Promise.resolve('Type the opening balance (0 or more).');
-        return this.funnel.savePostingsBalance(team, month, typesOpening ? v['opening'] : null, v['added']);
+        if (typesOpening && v['opening'] == null)
+          return Promise.resolve('Type the opening balance (0 or more).');
+        return this.funnel.savePostingsBalance(
+          team,
+          month,
+          typesOpening ? v['opening'] : null,
+          v['added'],
+        );
       },
     });
     if (saved) this.done(`Saved the postings balance for ${monthLabel(month)}`);
@@ -180,9 +229,15 @@ export class BusinessPage {
     const team = this.ctx.teamId();
     if (!f || !team) return;
     const data: BenchmarksDialogData = {
-      teamId: team, current: f.benchmarks, depthGate: f.depthGate, months: this.ctx.months(), from: f.month,
+      teamId: team,
+      current: f.benchmarks,
+      depthGate: f.depthGate,
+      months: this.ctx.months(),
+      from: f.month,
     };
-    const saved = await firstValueFrom(this.dialog.open(BenchmarksDialog, { data, width: '600px' }).afterClosed());
+    const saved = await firstValueFrom(
+      this.dialog.open(BenchmarksDialog, { data, width: '600px' }).afterClosed(),
+    );
     if (saved) this.done('Saved the benchmarks');
   }
 
@@ -191,10 +246,16 @@ export class BusinessPage {
     const team = this.ctx.teamId();
     if (!v || !team) return;
     const data: SharesDialogData = {
-      teamId: team, months: this.ctx.months(), from: this.ctx.month(),
-      coordinators: v.coordinators.filter((c) => c.active).map((c) => ({ id: c.id, name: c.name, share: c.share })),
+      teamId: team,
+      months: this.ctx.months(),
+      from: this.ctx.month(),
+      coordinators: v.coordinators
+        .filter((c) => c.active)
+        .map((c) => ({ id: c.id, name: c.name, share: c.share })),
     };
-    const saved = await firstValueFrom(this.dialog.open(SharesDialog, { data, width: '520px' }).afterClosed());
+    const saved = await firstValueFrom(
+      this.dialog.open(SharesDialog, { data, width: '520px' }).afterClosed(),
+    );
     if (saved) this.done('Saved the split of the plan');
   }
 }

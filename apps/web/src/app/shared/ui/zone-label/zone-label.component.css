@@ -1,9 +1,32 @@
-:host([data-zone='poor']) { color: var(--ks-z-poor); }
-:host([data-zone='needs_improvement']) { color: var(--ks-z-ni); }
-:host([data-zone='good']) { color: var(--ks-z-good); }
-:host([data-zone='excellent']) { color: var(--ks-z-excellent); }
-:host(.pill) { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #eee; }
-:host(.pill[data-zone='poor']) { background: var(--ks-z-poor-s); }
-:host(.pill[data-zone='needs_improvement']) { background: var(--ks-z-ni-s); }
-:host(.pill[data-zone='good']) { background: var(--ks-z-good-s); }
-:host(.pill[data-zone='excellent']) { background: var(--ks-z-excellent-s); }
+:host([data-zone='poor']) {
+  color: var(--ks-z-poor);
+}
+:host([data-zone='needs_improvement']) {
+  color: var(--ks-z-ni);
+}
+:host([data-zone='good']) {
+  color: var(--ks-z-good);
+}
+:host([data-zone='excellent']) {
+  color: var(--ks-z-excellent);
+}
+:host(.pill) {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eee;
+}
+:host(.pill[data-zone='poor']) {
+  background: var(--ks-z-poor-s);
+}
+:host(.pill[data-zone='needs_improvement']) {
+  background: var(--ks-z-ni-s);
+}
+:host(.pill[data-zone='good']) {
+  background: var(--ks-z-good-s);
+}
+:host(.pill[data-zone='excellent']) {
+  background: var(--ks-z-excellent-s);
+}

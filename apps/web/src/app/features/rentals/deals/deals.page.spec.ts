@@ -10,8 +10,10 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
   async function render(me: Me, rentals = fakeRentals()) {
     TestBed.configureTestingModule({
       imports: [DealsPage],
-      providers: [{ provide: Session, useValue: fakeSession('ready', me) },
-                  { provide: RentalsRepository, useValue: rentals }],
+      providers: [
+        { provide: Session, useValue: fakeSession('ready', me) },
+        { provide: RentalsRepository, useValue: rentals },
+      ],
     });
     const ctx = TestBed.inject(TeamContext);
     ctx.setToday('2026-12-10');
@@ -21,7 +23,7 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
     return { el: fixture.nativeElement as HTMLElement, rentals, fixture };
   }
 
-  it('lists the month\'s deals with the closer\'s name, in rupees', async () => {
+  it("lists the month's deals with the closer's name, in rupees", async () => {
     const { el } = await render(lhsAdmin({ twoStepDone: true }));
     const row = el.querySelector('tbody tr')?.textContent ?? '';
     expect(row).toContain('2BHK Wakad – Flat 101');
@@ -30,10 +32,14 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
   });
 
   it('adds up net, collected and still to collect', async () => {
-    const rentals = fakeRentals([deal(), deal({ id: 'd2', net: 20000, status: 'collected', collectedOn: '2026-12-05' })]);
+    const rentals = fakeRentals([
+      deal(),
+      deal({ id: 'd2', net: 20000, status: 'collected', collectedOn: '2026-12-05' }),
+    ]);
     const { el } = await render(lhsAdmin({ twoStepDone: true }), rentals);
     const tiles = [...el.querySelectorAll('ks-stat-tile')].map((t) =>
-      [...t.children].map((c) => c.textContent?.trim()).join(' '));
+      [...t.children].map((c) => c.textContent?.trim()).join(' '),
+    );
     expect(tiles).toContain('Net brokerage ₹50,000');
     expect(tiles).toContain('Collected ₹20,000');
     expect(tiles).toContain('Still to collect ₹30,000');
@@ -46,7 +52,10 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
   });
 
   it('shows Open deals carried from earlier months', async () => {
-    const rentals = fakeRentals([], [deal({ id: 'old', property: 'Old flat', dealDate: '2026-11-20' })]);
+    const rentals = fakeRentals(
+      [],
+      [deal({ id: 'old', property: 'Old flat', dealDate: '2026-11-20' })],
+    );
     const { el } = await render(lhsAdmin({ twoStepDone: true }), rentals);
     expect(el.textContent).toContain('Open deals from earlier months (1)');
     expect(el.textContent).toContain('Old flat');
@@ -59,9 +68,20 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
   });
 
   it('offers no changes to a coordinator without "can enter data"', async () => {
-    const { el } = await render(lhsAdmin({
-      memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'C', role: 'coordinator', canWrite: false, seesFrom: null }],
-    }));
+    const { el } = await render(
+      lhsAdmin({
+        memberships: [
+          {
+            teamId: 'team1',
+            teamName: 'Rentals',
+            name: 'C',
+            role: 'coordinator',
+            canWrite: false,
+            seesFrom: null,
+          },
+        ],
+      }),
+    );
     expect(el.querySelector('button.add')).toBeNull();
     expect(el.textContent).not.toContain('Change');
   });

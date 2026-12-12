@@ -2,7 +2,16 @@ import { Component, computed, input } from '@angular/core';
 import { FunnelView, PlanStage, STAGE_LABEL } from '@keystone/rules';
 import { CountPipe } from '../../../../shared/format';
 
-interface Card { key: string; label: string; value: number | null; plan: number | null; gap: number | null; need: string; flagged: boolean; note: string }
+interface Card {
+  key: string;
+  label: string;
+  value: number | null;
+  plan: number | null;
+  gap: number | null;
+  need: string;
+  flagged: boolean;
+  note: string;
+}
 
 /** The month's counts in two groups, Database and Deal funnel, each with plan and gap (RNT-FUN-011). */
 @Component({
@@ -20,14 +29,29 @@ export class CountCardsComponent {
     const plan = key === 'scheduled' ? null : t.plan[key];
     const take = key === 'scheduled' ? null : t.takes?.find((n) => n.stage === key);
     return {
-      key, label: STAGE_LABEL[key], value, plan,
+      key,
+      label: STAGE_LABEL[key],
+      value,
+      plan,
       gap: plan == null || value == null ? null : value - plan,
-      need: take && take.need > 0 ? `${take.need} more${take.perDay == null ? '' : ` · ${take.perDay}/day`}` : '',
+      need:
+        take && take.need > 0
+          ? `${take.need} more${take.perDay == null ? '' : ` · ${take.perDay}/day`}`
+          : '',
       flagged: key !== 'scheduled' && t.flagged.has(key),
-      note: key === 'rented' ? `own deals · +${this.view().agr.rented} agent deals` : key === 'scheduled' ? 'counted, not planned' : '',
+      note:
+        key === 'rented'
+          ? `own deals · +${this.view().agr.rented} agent deals`
+          : key === 'scheduled'
+            ? 'counted, not planned'
+            : '',
     };
   }
 
-  protected readonly database = computed(() => (['postings', 'leads', 'prospects', 'scheduled'] as const).map((k) => this.card(k)));
-  protected readonly dealFunnel = computed(() => (['visited', 'snt', 'offers', 'rented'] as const).map((k) => this.card(k)));
+  protected readonly database = computed(() =>
+    (['postings', 'leads', 'prospects', 'scheduled'] as const).map((k) => this.card(k)),
+  );
+  protected readonly dealFunnel = computed(() =>
+    (['visited', 'snt', 'offers', 'rented'] as const).map((k) => this.card(k)),
+  );
 }

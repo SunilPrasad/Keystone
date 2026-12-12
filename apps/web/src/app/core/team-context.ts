@@ -11,8 +11,14 @@ export class TeamContext {
   /** The first team in the first release; a team picker comes with a second team. */
   readonly teamId = computed(() => this.session.me()?.memberships[0]?.teamId ?? null);
   readonly teamName = computed(() => this.session.me()?.memberships[0]?.teamName ?? '');
-  readonly roles = computed(() => new Set<Role>(
-    (this.session.me()?.memberships ?? []).filter((m) => m.teamId === this.teamId()).map((m) => m.role)));
+  readonly roles = computed(
+    () =>
+      new Set<Role>(
+        (this.session.me()?.memberships ?? [])
+          .filter((m) => m.teamId === this.teamId())
+          .map((m) => m.role),
+      ),
+  );
 
   /** Today in the company's time zone, from the database; until known, the device's date. */
   readonly today = signal(new Date().toISOString().slice(0, 10));
@@ -22,11 +28,20 @@ export class TeamContext {
   readonly isAdmin = computed(() => this.roles().has('admin'));
   readonly canWrite = computed(() => {
     const me = this.session.me();
-    return this.isAdmin() || !!me?.memberships.some((m) =>
-      m.teamId === this.teamId() && m.canWrite && (m.role === 'manager' || m.role === 'coordinator'));
+    return (
+      this.isAdmin() ||
+      !!me?.memberships.some(
+        (m) =>
+          m.teamId === this.teamId() &&
+          m.canWrite &&
+          (m.role === 'manager' || m.role === 'coordinator'),
+      )
+    );
   });
   readonly canSeePlan = computed(() => this.isAdmin() || this.roles().has('manager'));
-  readonly canSeeDeals = computed(() => this.isAdmin() || this.roles().has('manager') || this.roles().has('coordinator'));
+  readonly canSeeDeals = computed(
+    () => this.isAdmin() || this.roles().has('manager') || this.roles().has('coordinator'),
+  );
 
   /** Months offered by the month picker: this and last financial year up to the running month,
    *  from the person's "sees from" month (PLT-006). */
@@ -35,7 +50,9 @@ export class TeamContext {
     const run = this.runningMonth();
     const lastYear = `${Number(run.slice(0, 4)) - 1}${run.slice(4)}`;
     const all = [...financialYearMonths(lastYear, fy, run), ...financialYearMonths(run, fy, run)];
-    const seesFrom = this.isAdmin() ? null : this.session.me()?.memberships.find((m) => m.teamId === this.teamId())?.seesFrom;
+    const seesFrom = this.isAdmin()
+      ? null
+      : this.session.me()?.memberships.find((m) => m.teamId === this.teamId())?.seesFrom;
     return [...new Set(all)].filter((m) => !seesFrom || m >= seesFrom.slice(0, 8) + '01').reverse();
   });
 

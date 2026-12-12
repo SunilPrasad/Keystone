@@ -1,6 +1,22 @@
-.cell { font-weight: 600; }
-.cell.good { color: var(--ks-good); background: var(--ks-good-soft); }
-.cell.amber { color: var(--ks-warn); background: var(--ks-warn-soft); }
-.cell.red { color: var(--ks-crit); background: var(--ks-crit-soft); }
-tr.depth td { border-top: 2px solid var(--ks-line); }
-.weak { margin: 10px 0 0; font-size: 13.5px; }
+.cell {
+  font-weight: 600;
+}
+.cell.good {
+  color: var(--ks-good);
+  background: var(--ks-good-soft);
+}
+.cell.amber {
+  color: var(--ks-warn);
+  background: var(--ks-warn-soft);
+}
+.cell.red {
+  color: var(--ks-crit);
+  background: var(--ks-crit-soft);
+}
+tr.depth td {
+  border-top: 2px solid var(--ks-line);
+}
+.weak {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+}

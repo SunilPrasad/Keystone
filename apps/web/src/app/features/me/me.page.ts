@@ -23,5 +23,4 @@ export class MePage {
   protected roleName(role: Role): string {
     return this.session.me()?.company?.roleNames[role] ?? role;
   }
-
 }

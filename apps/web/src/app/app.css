@@ -1,6 +1,26 @@
-.top { background: var(--ks-navy); color: #fff; gap: 16px; }
-.brand { font-size: 20px; font-weight: 700; color: #fff; text-decoration: none; }
-.where { font-size: 13px; opacity: .82; }
-.spacer { flex: 1; }
-.who { font-size: 13px; color: #fff; text-decoration: none; }
-.sign-out { --mat-button-text-label-text-color: #fff; }
+.top {
+  background: var(--ks-navy);
+  color: #fff;
+  gap: 16px;
+}
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+.where {
+  font-size: 13px;
+  opacity: 0.82;
+}
+.spacer {
+  flex: 1;
+}
+.who {
+  font-size: 13px;
+  color: #fff;
+  text-decoration: none;
+}
+.sign-out {
+  --mat-button-text-label-text-color: #fff;
+}

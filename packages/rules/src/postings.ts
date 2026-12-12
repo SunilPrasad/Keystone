@@ -50,12 +50,16 @@ export function postingsBalance(months: readonly PostingsMonthInput[]): Postings
  * How long the last month's closing lasts (D-021): at the month's planned postings when there
  * is a plan, otherwise at the average use of the last 3 months. Rounded to 0.1 month.
  */
-export function postingsRunway(balance: readonly PostingsMonth[], plannedPerMonth: number | null): PostingsRunway {
+export function postingsRunway(
+  balance: readonly PostingsMonth[],
+  plannedPerMonth: number | null,
+): PostingsRunway {
   const last = balance[balance.length - 1];
   if (!last) return { months: null, pace: 0, basis: null, low: false };
   const recent = balance.slice(-3);
   const average = recent.reduce((t, m) => t + m.used, 0) / recent.length;
-  const basis = plannedPerMonth != null && plannedPerMonth > 0 ? 'plan' : average > 0 ? 'average' : null;
+  const basis =
+    plannedPerMonth != null && plannedPerMonth > 0 ? 'plan' : average > 0 ? 'average' : null;
   const pace = basis === 'plan' ? plannedPerMonth! : basis === 'average' ? average : 0;
   const months = pace > 0 ? Math.round((Math.max(0, last.closing) / pace) * 10) / 10 : null;
   return { months, pace: Math.round(pace * 10) / 10, basis, low: months !== null && months < 1 };

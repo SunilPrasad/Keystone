@@ -1,23 +1,43 @@
-<div class="chartbox"><ks-chart [config]="chart()" label="S&T depth by month against the gate and operating band" /></div>
+<div class="chartbox">
+  <ks-chart [config]="chart()" label="S&T depth by month against the gate and operating band" />
+</div>
 <div class="ks-legend">
-  <span><i style="background:#2a78d6"></i>Depth (S&amp;T ÷ visited, own renters only)</span>
-  <span><i style="background:#c62828"></i>Gate {{ depthGate() }}</span>
-  <span><i style="background:#c9d0d8"></i>Operating band {{ band()[0] }}–{{ band()[1] }}</span>
+  <span><i style="background: #2a78d6"></i>Depth (S&amp;T ÷ visited, own renters only)</span>
+  <span><i style="background: #c62828"></i>Gate {{ depthGate() }}</span>
+  <span><i style="background: #c9d0d8"></i>Operating band {{ band()[0] }}–{{ band()[1] }}</span>
 </div>
 <div class="ks-scroll">
   <table class="ks-table hist">
     <thead>
-      <tr><th>Month</th><th class="r">Postings</th><th class="r">Leads</th><th class="r">Prospects</th><th class="r">Visits sched.</th>
-        <th class="r">Visited</th><th class="r">S&amp;T</th><th class="r">Depth</th><th class="r">Offers</th><th class="r">Rented (own)</th><th>Verified</th></tr>
+      <tr>
+        <th>Month</th>
+        <th class="r">Postings</th>
+        <th class="r">Leads</th>
+        <th class="r">Prospects</th>
+        <th class="r">Visits sched.</th>
+        <th class="r">Visited</th>
+        <th class="r">S&amp;T</th>
+        <th class="r">Depth</th>
+        <th class="r">Offers</th>
+        <th class="r">Rented (own)</th>
+        <th>Verified</th>
+      </tr>
     </thead>
     <tbody>
       @for (r of rows(); track r.month) {
         <tr [class.hl]="r.month === chosen()">
           <td>{{ r.month | monthName }}</td>
-          <td class="r">{{ r.postings | count }}</td><td class="r">{{ r.leads | count }}</td><td class="r">{{ r.prospects | count }}</td>
-          <td class="r">{{ r.scheduled | count }}</td><td class="r">{{ r.visited | count }}</td><td class="r">{{ r.snt | count }}</td>
-          <td class="r" [class.ks-neg]="r.depth != null && r.depth < depthGate()">{{ r.depth == null ? '—' : r.depth.toFixed(1) }}</td>
-          <td class="r">{{ r.offers | count }}</td><td class="r">{{ r.rented | count }}</td>
+          <td class="r">{{ r.postings | count }}</td>
+          <td class="r">{{ r.leads | count }}</td>
+          <td class="r">{{ r.prospects | count }}</td>
+          <td class="r">{{ r.scheduled | count }}</td>
+          <td class="r">{{ r.visited | count }}</td>
+          <td class="r">{{ r.snt | count }}</td>
+          <td class="r" [class.ks-neg]="r.depth != null && r.depth < depthGate()">
+            {{ r.depth == null ? '—' : r.depth.toFixed(1) }}
+          </td>
+          <td class="r">{{ r.offers | count }}</td>
+          <td class="r">{{ r.rented | count }}</td>
           <td>{{ r.verified ? 'Yes' : '' }}</td>
         </tr>
       }

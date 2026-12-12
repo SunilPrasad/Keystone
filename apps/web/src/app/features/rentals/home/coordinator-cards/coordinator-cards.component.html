@@ -1,15 +1,27 @@
-<h3 class="ks-h2 sec">{{ heading().title }} <span class="ks-mini">{{ heading().sub }}</span></h3>
+<h3 class="ks-h2 sec">
+  {{ heading().title }} <span class="ks-mini">{{ heading().sub }}</span>
+</h3>
 @for (c of cards(); track c.key) {
   <article class="ccard" [attr.data-card]="c.key">
     <div class="top">
       <div class="name">
         <b>{{ c.name }}</b>
-        @if (c.you) { <span class="ks-mini"> (you)</span> }
-        @if (c.planPct != null) { <span class="ks-mini"> · {{ c.planPct }}% of plan</span> }
+        @if (c.you) {
+          <span class="ks-mini"> (you)</span>
+        }
+        @if (c.planPct != null) {
+          <span class="ks-mini"> · {{ c.planPct }}% of plan</span>
+        }
       </div>
       <div class="chips">
-        <div class="chip pts"><div class="ch">Points</div><div class="cp">{{ c.points | count }} / {{ c.x ?? '—' }}</div></div>
-        <div class="chip depth" [class]="c.depth.cls"><div class="ch">Depth</div><div class="cp">{{ c.depth.text }}</div></div>
+        <div class="chip pts">
+          <div class="ch">Points</div>
+          <div class="cp">{{ c.points | count }} / {{ c.x ?? '—' }}</div>
+        </div>
+        <div class="chip depth" [class]="c.depth.cls">
+          <div class="ch">Depth</div>
+          <div class="cp">{{ c.depth.text }}</div>
+        </div>
       </div>
     </div>
     <div class="band own">
@@ -18,7 +30,9 @@
         @for (t of c.own; track t.label) {
           <div class="tile">
             <div class="tl">{{ t.label }}</div>
-            <div class="tv" [class.bad]="t.red" [class.good]="t.green">{{ t.done | count }} <small>/ {{ t.exp }}</small></div>
+            <div class="tv" [class.bad]="t.red" [class.good]="t.green">
+              {{ t.done | count }} <small>/ {{ t.exp }}</small>
+            </div>
           </div>
         }
       </div>
@@ -28,7 +42,10 @@
         <div class="bh">Agent renters — landlord side</div>
         <div class="tiles four">
           @for (a of c.agr; track a.label) {
-            <div class="tile"><div class="tl">{{ a.label }}</div><div class="tv ag">{{ a.value | count }}</div></div>
+            <div class="tile">
+              <div class="tl">{{ a.label }}</div>
+              <div class="tv ag">{{ a.value | count }}</div>
+            </div>
           }
         </div>
       </div>
@@ -36,11 +53,19 @@
         <div class="bh">What it takes</div>
         @if (c.empty) {
           <div class="tk b">No counts entered yet for {{ monthText() }}.</div>
-          <div class="tk">Enter your counts to see the weakest step and what the rest of the month needs per day.</div>
+          <div class="tk">
+            Enter your counts to see the weakest step and what the rest of the month needs per day.
+          </div>
         } @else {
-          @if (c.weak) { <div class="tk b">{{ c.weak }}</div> }
-          @for (n of c.needs; track n) { <div class="tk">{{ n }}</div> }
-          @if (!c.weak && !c.needs.length) { <div class="tk">On plan so far.</div> }
+          @if (c.weak) {
+            <div class="tk b">{{ c.weak }}</div>
+          }
+          @for (n of c.needs; track n) {
+            <div class="tk">{{ n }}</div>
+          }
+          @if (!c.weak && !c.needs.length) {
+            <div class="tk">On plan so far.</div>
+          }
         }
       </div>
     </div>
@@ -48,7 +73,8 @@
 }
 @if (showUnassigned() && view().unassigned > 0) {
   <p class="flag" role="status">
-    {{ view().unassigned }} {{ view().unassigned === 1 ? 'deal has' : 'deals have' }} no coordinator named, so
-    {{ view().unassigned === 1 ? 'it counts' : 'they count' }} in the team total but to nobody. Open the deal and choose one.
+    {{ view().unassigned }} {{ view().unassigned === 1 ? 'deal has' : 'deals have' }} no coordinator
+    named, so {{ view().unassigned === 1 ? 'it counts' : 'they count' }} in the team total but to
+    nobody. Open the deal and choose one.
   </p>
 }

@@ -29,7 +29,11 @@ export class PostingsBalanceComponent {
   protected readonly shown = computed(() => this.balance().slice(-SHOWN));
   protected readonly last = computed(() => this.balance().at(-1) ?? null);
   protected readonly runway = computed(() => postingsRunway(this.balance(), this.planned()));
-  protected readonly notEntered = computed(() => this.shown().filter((m) => !m.usedEntered).map((m) => monthLabel(m.month)));
+  protected readonly notEntered = computed(() =>
+    this.shown()
+      .filter((m) => !m.usedEntered)
+      .map((m) => monthLabel(m.month)),
+  );
   /** Not started yet, or started after the chosen month. */
   protected readonly startsLater = computed(() => {
     const s = this.data().start;

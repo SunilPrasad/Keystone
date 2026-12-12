@@ -11,12 +11,21 @@
         }
         <mat-form-field appearance="outline">
           <mat-label>{{ f.label }}</mat-label>
-          <input #i matInput inputmode="numeric" [name]="f.key" [value]="text()[f.key]" (input)="set(f.key, i.value)" />
+          <input
+            #i
+            matInput
+            inputmode="numeric"
+            [name]="f.key"
+            [value]="text()[f.key]"
+            (input)="set(f.key, i.value)"
+          />
         </mat-form-field>
       }
     </div>
     @if (data.verified != null) {
-      <mat-slide-toggle [checked]="verified()" (change)="verified.set($event.checked)">Verified by an admin</mat-slide-toggle>
+      <mat-slide-toggle [checked]="verified()" (change)="verified.set($event.checked)"
+        >Verified by an admin</mat-slide-toggle
+      >
     }
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>

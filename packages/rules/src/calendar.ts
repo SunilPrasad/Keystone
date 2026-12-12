@@ -23,7 +23,12 @@ function daysInMonth(y: number, m: number): number {
 }
 
 /** Working days from the 1st to `upToDay` (inclusive) of the month of `date`. */
-function countWorking(y: number, m: number, upToDay: number, weeklyOff: readonly Weekday[]): number {
+function countWorking(
+  y: number,
+  m: number,
+  upToDay: number,
+  weeklyOff: readonly Weekday[],
+): number {
   let n = 0;
   for (let d = 1; d <= upToDay; d++) if (!weeklyOff.includes(weekday(y, m, d))) n++;
   return n;

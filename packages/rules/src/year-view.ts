@@ -18,7 +18,13 @@ export interface YearView {
   chosen: number;
   isRunning: boolean;
   /** Month to date (running month) or the whole month (a past month). */
-  month: { label: 'MTD' | 'Month'; target: number; done: number; workingDone: number; workingTotal: number };
+  month: {
+    label: 'MTD' | 'Month';
+    target: number;
+    done: number;
+    workingDone: number;
+    workingTotal: number;
+  };
   /** Till the chosen month: earlier months in full, the running month to date. */
   tillDate: { target: number; done: number; from: IsoDate; to: IsoDate; runningToDate: boolean };
   /** Closed months only (before the running month, up to the chosen month). */
@@ -34,22 +40,38 @@ export interface YearView {
   cumulative: { actual: (number | null)[]; target: number[] };
 }
 
-export function yearView(months: readonly MonthFigures[], chosen: IsoDate, today: IsoDate, weeklyOff: readonly Weekday[]): YearView {
+export function yearView(
+  months: readonly MonthFigures[],
+  chosen: IsoDate,
+  today: IsoDate,
+  weeklyOff: readonly Weekday[],
+): YearView {
   const running = `${today.slice(0, 7)}-01`;
-  const mi = Math.max(0, months.findIndex((m) => m.month === chosen));
+  const mi = Math.max(
+    0,
+    months.findIndex((m) => m.month === chosen),
+  );
   let closedIdx = -1;
-  months.forEach((m, i) => { if (m.month < running) closedIdx = i; });
+  months.forEach((m, i) => {
+    if (m.month < running) closedIdx = i;
+  });
 
   const cumActual: (number | null)[] = [];
   const cumTarget: number[] = [];
-  let cA = 0, cT = 0, ytdA = 0, ytdT = 0;
+  let cA = 0,
+    cT = 0,
+    ytdA = 0,
+    ytdT = 0;
   months.forEach((m, i) => {
     cT += m.target;
     cumTarget.push(cT);
     if (i <= mi) {
       cA += m.brokerage;
       cumActual.push(cA);
-      if (i <= closedIdx) { ytdA += m.brokerage; ytdT += m.target; }
+      if (i <= closedIdx) {
+        ytdA += m.brokerage;
+        ytdT += m.target;
+      }
     } else cumActual.push(null);
   });
 
@@ -65,7 +87,8 @@ export function yearView(months: readonly MonthFigures[], chosen: IsoDate, today
   const day = isRunning ? today : lastDay(m.month);
   const workingDone = workingDaysElapsed(day, weeklyOff);
   const workingTotal = workingDaysInMonth(m.month, weeklyOff);
-  const monthTarget = isRunning && workingTotal ? (m.target * workingDone) / workingTotal : m.target;
+  const monthTarget =
+    isRunning && workingTotal ? (m.target * workingDone) / workingTotal : m.target;
 
   const upTo = months.slice(0, mi + 1);
   const tillTarget = upTo.reduce((t, x) => t + x.target, 0) - m.target + monthTarget;
@@ -73,9 +96,25 @@ export function yearView(months: readonly MonthFigures[], chosen: IsoDate, today
   return {
     chosen: mi,
     isRunning,
-    month: { label: isRunning ? 'MTD' : 'Month', target: monthTarget, done: m.brokerage, workingDone, workingTotal },
-    tillDate: { target: tillTarget, done: upTo.reduce((t, x) => t + x.brokerage, 0), from: months[0].month, to: m.month, runningToDate: isRunning },
-    closed: { brokerage: ytdA, target: ytdT, through: closedIdx >= 0 ? months[Math.min(closedIdx, mi)].month : null },
+    month: {
+      label: isRunning ? 'MTD' : 'Month',
+      target: monthTarget,
+      done: m.brokerage,
+      workingDone,
+      workingTotal,
+    },
+    tillDate: {
+      target: tillTarget,
+      done: upTo.reduce((t, x) => t + x.brokerage, 0),
+      from: months[0].month,
+      to: m.month,
+      runningToDate: isRunning,
+    },
+    closed: {
+      brokerage: ytdA,
+      target: ytdT,
+      through: closedIdx >= 0 ? months[Math.min(closedIdx, mi)].month : null,
+    },
     fyTarget,
     remaining,
     runRate,

@@ -26,10 +26,21 @@ describe('You are signed in page (PLT-009)', () => {
     expect(row).toContain('Yes');
   });
 
-  it('uses the company\'s own name for a role', async () => {
-    const el = await render(lhsAdmin({
-      memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'A', role: 'executive', canWrite: false, seesFrom: null }],
-    }));
+  it("uses the company's own name for a role", async () => {
+    const el = await render(
+      lhsAdmin({
+        memberships: [
+          {
+            teamId: 'team1',
+            teamName: 'Rentals',
+            name: 'A',
+            role: 'executive',
+            canWrite: false,
+            seesFrom: null,
+          },
+        ],
+      }),
+    );
     expect(el.querySelector('tbody tr')?.textContent).toContain('Sales Executive');
   });
 
@@ -41,9 +52,20 @@ describe('You are signed in page (PLT-009)', () => {
   it('shows no warning once the second step is done, or for someone who is not an admin', async () => {
     expect((await render(lhsAdmin({ twoStepDone: true }))).querySelector('.note')).toBeNull();
     TestBed.resetTestingModule();
-    const el = await render(lhsAdmin({
-      memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'A', role: 'manager', canWrite: false, seesFrom: null }],
-    }));
+    const el = await render(
+      lhsAdmin({
+        memberships: [
+          {
+            teamId: 'team1',
+            teamName: 'Rentals',
+            name: 'A',
+            role: 'manager',
+            canWrite: false,
+            seesFrom: null,
+          },
+        ],
+      }),
+    );
     expect(el.querySelector('.note')).toBeNull();
   });
 });

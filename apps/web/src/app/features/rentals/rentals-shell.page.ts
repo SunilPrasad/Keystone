@@ -6,7 +6,12 @@ import { RentalsRepository } from '../../data/rentals.repository';
 import { monthLabel, MonthNamePipe } from '../../shared/format';
 import { TeamHeaderComponent } from '../../shared/ui/team-header/team-header.component';
 
-const ROLE_LABEL: Record<string, string> = { admin: 'Admin', manager: 'Manager', coordinator: 'Coordinator', executive: 'Sales Executive' };
+const ROLE_LABEL: Record<string, string> = {
+  admin: 'Admin',
+  manager: 'Manager',
+  coordinator: 'Coordinator',
+  executive: 'Sales Executive',
+};
 
 /** The Rentals header, tabs and month picker (RNT-OV-005, RNT-OV-006). */
 @Component({
@@ -30,7 +35,11 @@ export class RentalsShellPage implements OnInit {
     const run = this.ctx.runningMonth();
     const fy = this.me()?.company?.fyStartMonth ?? 4;
     const y = Number(run.slice(0, 4)) - (Number(run.slice(5, 7)) < fy ? 1 : 0);
-    return [this.me()?.company?.name ?? '', `FY ${y}-${String(y + 1).slice(2)}`, 'one target line = pod Target'];
+    return [
+      this.me()?.company?.name ?? '',
+      `FY ${y}-${String(y + 1).slice(2)}`,
+      'one target line = pod Target',
+    ];
   });
   protected readonly label = monthLabel;
 

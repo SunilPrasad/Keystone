@@ -5,22 +5,36 @@
       @for (c of data.coordinators; track c.id) {
         <mat-form-field appearance="outline">
           <mat-label>{{ c.name }}</mat-label>
-          <input #i matInput inputmode="decimal" [name]="c.id" [value]="text()[c.id]" (input)="set(c.id, i.value)" />
+          <input
+            #i
+            matInput
+            inputmode="decimal"
+            [name]="c.id"
+            [value]="text()[c.id]"
+            (input)="set(c.id, i.value)"
+          />
           <span matTextSuffix>%</span>
         </mat-form-field>
       }
     </div>
     <p class="ks-note">Total {{ total() }}% · must add up to 100%.</p>
-    <label class="ks-label">Applies from
+    <label class="ks-label"
+      >Applies from
       <select #m [value]="from()" (change)="from.set(m.value)" aria-label="Applies from">
-        @for (k of data.months; track k) { <option [value]="k" [selected]="k === from()">{{ k | monthName }}</option> }
+        @for (k of data.months; track k) {
+          <option [value]="k" [selected]="k === from()">{{ k | monthName }}</option>
+        }
       </select>
     </label>
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close>Cancel</button>
-    <button mat-stroked-button type="button" [disabled]="busy()" (click)="save($event, true)">Split equally</button>
+    <button mat-stroked-button type="button" [disabled]="busy()" (click)="save($event, true)">
+      Split equally
+    </button>
     <button mat-flat-button type="submit" [disabled]="busy()">Save</button>
   </mat-dialog-actions>
 </form>

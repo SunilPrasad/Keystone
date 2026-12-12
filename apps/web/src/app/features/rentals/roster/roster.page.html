@@ -3,7 +3,10 @@
     <p class="error" role="alert">Could not load the roster: {{ error() }}</p>
   }
   <h2 class="ks-h2">Plan › Roster</h2>
-  <p class="ks-lead">The team in {{ ctx.month() | monthName }}. People who were not on the team that month are greyed out.</p>
+  <p class="ks-lead">
+    The team in {{ ctx.month() | monthName }}. People who were not on the team that month are greyed
+    out.
+  </p>
   <mat-card appearance="outlined">
     <table mat-table class="full" [dataSource]="rows()">
       <ng-container matColumnDef="name">

@@ -3,13 +3,22 @@
   [badge]="badge()"
   [facts]="facts()"
   [person]="me()?.memberships?.[0]?.name ?? ''"
-  (signOut)="signOut()">
+  (signOut)="signOut()"
+>
   <ng-container controls>
-    <label>Team <select disabled><option>{{ ctx.teamName() }}</option></select></label>
-    <label>Month
+    <label
+      >Team
+      <select disabled>
+        <option>{{ ctx.teamName() }}</option>
+      </select></label
+    >
+    <label
+      >Month
       <select #m [value]="ctx.month()" (change)="ctx.month.set(m.value)" aria-label="Month">
         @for (k of ctx.months(); track k) {
-          <option [value]="k" [selected]="k === ctx.month()">{{ k | monthName }}{{ k === ctx.runningMonth() ? ' (this month)' : '' }}</option>
+          <option [value]="k" [selected]="k === ctx.month()">
+            {{ k | monthName }}{{ k === ctx.runningMonth() ? ' (this month)' : '' }}
+          </option>
         }
       </select>
     </label>

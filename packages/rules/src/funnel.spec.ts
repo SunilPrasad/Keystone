@@ -1,19 +1,47 @@
 import { describe, expect, it } from 'vitest';
 import {
-  backSolve, closerPlan, expectedByToday, paceFraction, conversion, coordinatorShares, DEFAULT_BENCHMARKS as B, depthGate, depthOf, implausible,
-  sharesAddUp, sntOfferFrom, splitPlan, visitedToOffered, weakestStep, whatItTakes,
+  backSolve,
+  closerPlan,
+  expectedByToday,
+  paceFraction,
+  conversion,
+  coordinatorShares,
+  DEFAULT_BENCHMARKS as B,
+  depthGate,
+  depthOf,
+  implausible,
+  sharesAddUp,
+  sntOfferFrom,
+  splitPlan,
+  visitedToOffered,
+  weakestStep,
+  whatItTakes,
 } from './funnel';
 
 describe('Rentals funnel rules (spec 12)', () => {
   it('works the plan back from the target (RNT-FUN-004)', () => {
     expect(backSolve(525000, 20000, B, 5)).toEqual({
-      rented: 27, offers: 36, snt: 180, visited: 36, prospects: 90, leads: 225, postings: 29,
+      rented: 27,
+      offers: 36,
+      snt: 180,
+      visited: 36,
+      prospects: 90,
+      leads: 225,
+      postings: 29,
     });
   });
 
   it('splits the plan 50/50, rounding up (RNT-FUN-005)', () => {
     const half = splitPlan(backSolve(525000, 20000, B, 5), 0.5);
-    expect(half).toEqual({ rented: 14, offers: 18, snt: 90, visited: 18, prospects: 45, leads: 113, postings: 15 });
+    expect(half).toEqual({
+      rented: 14,
+      offers: 18,
+      snt: 90,
+      visited: 18,
+      prospects: 45,
+      leads: 113,
+      postings: 15,
+    });
   });
 
   it('shares: set ones, else equal; must add up to 100 (RNT-FUN-005)', () => {
@@ -28,12 +56,19 @@ describe('Rentals funnel rules (spec 12)', () => {
     expect(amber.actual).toBeCloseTo(0.38);
     expect(amber.ratio).toBeCloseTo(0.95);
     expect(amber.tone).toBe('amber');
-    expect(conversion({ leads: 200, prospects: 60 }, B).find((s) => s.key === 'leads')!.tone).toBe('red');
-    expect(conversion({ leads: 200, prospects: 90 }, B).find((s) => s.key === 'leads')!.tone).toBe('good');
+    expect(conversion({ leads: 200, prospects: 60 }, B).find((s) => s.key === 'leads')!.tone).toBe(
+      'red',
+    );
+    expect(conversion({ leads: 200, prospects: 90 }, B).find((s) => s.key === 'leads')!.tone).toBe(
+      'good',
+    );
   });
 
   it('a step with nothing before it shows — and is never the weakest', () => {
-    const steps = conversion({ postings: 0, leads: 200, prospects: 76, visited: 36, snt: 180, offers: 36, rented: 27 }, B);
+    const steps = conversion(
+      { postings: 0, leads: 200, prospects: 76, visited: 36, snt: 180, offers: 36, rented: 27 },
+      B,
+    );
     expect(steps[0].actual).toBeNull();
     expect(weakestStep(steps)!.key).toBe('leads');
   });
@@ -65,11 +100,11 @@ describe('Rentals funnel rules (spec 12)', () => {
     expect(visitedToOffered(0.18, 5)).toBeCloseTo(0.9);
   });
 
-  it('a closer\'s plan from their Target level (RNT-FUN-010)', () => {
+  it("a closer's plan from their Target level (RNT-FUN-010)", () => {
     expect(closerPlan(7 * 30000, 20000, B, 5).deals).toBe(11);
   });
 
-  it('the part of the month gone, by working days, from each person\'s own start', () => {
+  it("the part of the month gone, by working days, from each person's own start", () => {
     expect(paceFraction('2026-12-01', '2026-12-12', [2])).toBeCloseTo(10 / 26);
     expect(paceFraction('2026-11-01', '2026-11-20', [2], '2026-11-16')).toBeCloseTo(4 / 13); // joined 16-Nov
     expect(paceFraction('2026-11-01', '2026-12-12', [2])).toBe(1);

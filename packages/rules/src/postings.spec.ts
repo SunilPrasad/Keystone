@@ -7,7 +7,10 @@ describe('postings balance (RNT-FUN-009)', () => {
       { month: '2026-11-01', opening: 60, added: 0, used: 15 },
       { month: '2026-12-01', opening: null, added: 20, used: 18 },
     ]);
-    expect(b.map((m) => [m.opening, m.added, m.used, m.closing])).toEqual([[60, 0, 15, 45], [45, 20, 18, 47]]);
+    expect(b.map((m) => [m.opening, m.added, m.used, m.closing])).toEqual([
+      [60, 0, 15, 45],
+      [45, 20, 18, 47],
+    ]);
   });
 
   it('a month with no postings entered counts as 0 used and says so', () => {
@@ -29,13 +32,22 @@ describe('postings balance (RNT-FUN-009)', () => {
 
   it('no balance until an opening is typed', () => {
     expect(postingsBalance([])).toEqual([]);
-    expect(postingsBalance([{ month: '2026-12-01', opening: null, added: 20, used: 3 }])).toEqual([]);
+    expect(postingsBalance([{ month: '2026-12-01', opening: null, added: 20, used: 3 }])).toEqual(
+      [],
+    );
   });
 });
 
 describe('postings runway (D-021)', () => {
   const months = (closings: [number, number][]) =>
-    postingsBalance(closings.map(([added, used], i) => ({ month: `2026-${String(9 + i).padStart(2, '0')}-01`, opening: i ? null : 100, added, used })));
+    postingsBalance(
+      closings.map(([added, used], i) => ({
+        month: `2026-${String(9 + i).padStart(2, '0')}-01`,
+        opening: i ? null : 100,
+        added,
+        used,
+      })),
+    );
 
   it('closing 20 at a planned 29 a month → 0.7 months, flagged low', () => {
     const b = postingsBalance([{ month: '2026-12-01', opening: 49, added: 0, used: 29 }]);
@@ -43,8 +55,18 @@ describe('postings runway (D-021)', () => {
   });
 
   it('with no plan, goes by the last 3 months average use', () => {
-    const b = months([[0, 10], [0, 20], [0, 30], [0, 10]]); // closings 90, 70, 40, 30; last 3 used 20, 30, 10
-    expect(postingsRunway(b, null)).toEqual({ months: 1.5, pace: 20, basis: 'average', low: false });
+    const b = months([
+      [0, 10],
+      [0, 20],
+      [0, 30],
+      [0, 10],
+    ]); // closings 90, 70, 40, 30; last 3 used 20, 30, 10
+    expect(postingsRunway(b, null)).toEqual({
+      months: 1.5,
+      pace: 20,
+      basis: 'average',
+      low: false,
+    });
   });
 
   it('no pace at all → no runway, not low', () => {

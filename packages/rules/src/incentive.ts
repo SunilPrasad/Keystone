@@ -27,13 +27,22 @@ export interface CountPlan {
 }
 
 /** Revenue levels in rupees: Threshold, Target, Excellent (RNT-TGT-005). */
-export interface RevenueLevels { threshold: number; target: number; excellent: number }
+export interface RevenueLevels {
+  threshold: number;
+  target: number;
+  excellent: number;
+}
 /** Count levels in points: lo = floor(t·x), x, hi = floor(excl·x) (R-4.5.3). */
-export interface CountLevels { lo: number; x: number; hi: number }
+export interface CountLevels {
+  lo: number;
+  x: number;
+  hi: number;
+}
 
 const EPS = 1e-9;
 const floor = (v: number) => Math.floor(v + EPS);
-const n0 = (v: unknown) => (v === null || v === undefined || Number.isNaN(Number(v)) ? 0 : Number(v));
+const n0 = (v: unknown) =>
+  v === null || v === undefined || Number.isNaN(Number(v)) ? 0 : Number(v);
 
 /** Levels from the fixed pay F (own fixed, or Pod Pay for a manager): multiple × F. */
 export function revenueLevels(base: number, plan: RevenuePlan): RevenueLevels {
@@ -48,10 +57,12 @@ export function revenueLevels(base: number, plan: RevenuePlan): RevenueLevels {
 export function revenueIncentive(a: number, lv: RevenueLevels, plan: RevenuePlan): number {
   if (!(lv.target > 0)) return 0;
   const { threshold: th, target: t, excellent: e } = lv;
-  return plan.r1 * Math.max(0, Math.min(a, t) - th)
-    + (a >= t ? plan.bonus : 0)
-    + plan.r2 * Math.max(0, Math.min(a, e) - t)
-    + plan.r3 * Math.max(0, a - e);
+  return (
+    plan.r1 * Math.max(0, Math.min(a, t) - th) +
+    (a >= t ? plan.bonus : 0) +
+    plan.r2 * Math.max(0, Math.min(a, e) - t) +
+    plan.r3 * Math.max(0, a - e)
+  );
 }
 
 /** Count levels from the typed target x, prorated by the share of the month on the roster (D-017). */
@@ -64,15 +75,23 @@ export function countLevels(x: number, share: number, plan: CountPlan): CountLev
 export function countIncentive(n: number, lv: CountLevels, plan: CountPlan): number {
   if (!(lv.x > 0)) return 0;
   const { lo, x, hi } = lv;
-  return plan.r1 * Math.max(0, Math.min(n, x) - lo)
-    + (n >= x ? plan.bonus : 0)
-    + plan.r2 * Math.max(0, Math.min(n, hi) - x)
-    + plan.r3 * Math.max(0, n - hi);
+  return (
+    plan.r1 * Math.max(0, Math.min(n, x) - lo) +
+    (n >= x ? plan.bonus : 0) +
+    plan.r2 * Math.max(0, Math.min(n, hi) - x) +
+    plan.r3 * Math.max(0, n - hi)
+  );
 }
 
 /** Zone of a revenue measure: the same four zones as the team (D-032). */
 export function revenueZone(a: number, lv: RevenueLevels): Zone {
-  return a < lv.threshold ? 'poor' : a < lv.target ? 'needs_improvement' : a < lv.excellent ? 'good' : 'excellent';
+  return a < lv.threshold
+    ? 'poor'
+    : a < lv.target
+      ? 'needs_improvement'
+      : a < lv.excellent
+        ? 'good'
+        : 'excellent';
 }
 
 /** Zone of a count: reaching x is Good, as reaching the target is for revenue (D-032). */
@@ -96,8 +115,17 @@ export interface CurveInput {
   subject: 'you' | 'pod' | string;
 }
 
-export interface CurveBand { zone: Zone; from: number; to: number; caption: string }
-export interface CurveStep { name: 'first' | 'target' | 'excellent'; at: number; amount: number }
+export interface CurveBand {
+  zone: Zone;
+  from: number;
+  to: number;
+  caption: string;
+}
+export interface CurveStep {
+  name: 'first' | 'target' | 'excellent';
+  at: number;
+  amount: number;
+}
 export interface Curve {
   points: { x: number; y: number }[];
   /** Points to dot on the line (each point, or every ₹50k), with the amount on hover. */
@@ -131,40 +159,83 @@ function revenueCurve(c: CurveInput): Curve {
   const at = (a: number) => revenueIncentive(a, lv, plan) / split;
   const v = Math.max(0, c.value);
   const max = Math.ceil(Math.max(lv.excellent * 1.4, v * 1.1, STEP_50K) / STEP_50K) * STEP_50K;
-  const points = [{ x: 0, y: 0 }, { x: lv.threshold, y: 0 }, { x: lv.target, y: at(lv.target - 0.01) },
-    { x: lv.target, y: at(lv.target) }, { x: lv.excellent, y: at(lv.excellent) }, { x: max, y: at(max) }];
+  const points = [
+    { x: 0, y: 0 },
+    { x: lv.threshold, y: 0 },
+    { x: lv.target, y: at(lv.target - 0.01) },
+    { x: lv.target, y: at(lv.target) },
+    { x: lv.excellent, y: at(lv.excellent) },
+    { x: max, y: at(max) },
+  ];
   const dots: { x: number; y: number }[] = [];
   for (let x = 0; x <= max; x += STEP_50K) dots.push({ x, y: at(x) });
   const m = plan.multiples;
   const of = c.kind === 'pod' ? 'pod fixed pay' : 'fixed pay';
   const bands: CurveBand[] = [
     { zone: 'poor', from: 0, to: lv.threshold, caption: '' },
-    { zone: 'needs_improvement', from: lv.threshold, to: lv.target, caption: `from ${rupeesShort(lv.threshold)}` },
-    { zone: 'good', from: lv.target, to: lv.excellent,
-      caption: `from ${rupeesShort(lv.target)}\n(Target: ${m.target}× of ${of}${r.base !== null ? ' ' + rupees(r.base) : ''})` },
-    { zone: 'excellent', from: lv.excellent, to: max, caption: `from ${rupeesShort(lv.excellent)}` },
+    {
+      zone: 'needs_improvement',
+      from: lv.threshold,
+      to: lv.target,
+      caption: `from ${rupeesShort(lv.threshold)}`,
+    },
+    {
+      zone: 'good',
+      from: lv.target,
+      to: lv.excellent,
+      caption: `from ${rupeesShort(lv.target)}\n(Target: ${m.target}× of ${of}${r.base !== null ? ' ' + rupees(r.base) : ''})`,
+    },
+    {
+      zone: 'excellent',
+      from: lv.excellent,
+      to: max,
+      caption: `from ${rupeesShort(lv.excellent)}`,
+    },
   ];
   const steps: CurveStep[] = [
     { name: 'target', at: lv.target, amount: at(lv.target) },
     { name: 'excellent', at: lv.excellent, amount: at(lv.excellent) },
   ];
   const earned = at(v);
-  const next = v <= lv.threshold ? { name: 'your first ₹', at: lv.threshold, gap: lv.threshold - v }
-    : v < lv.target ? { name: 'Target', at: lv.target, gap: lv.target - v }
-    : v < lv.excellent ? { name: 'Excellent', at: lv.excellent, gap: lv.excellent - v } : null;
+  const next =
+    v <= lv.threshold
+      ? { name: 'your first ₹', at: lv.threshold, gap: lv.threshold - v }
+      : v < lv.target
+        ? { name: 'Target', at: lv.target, gap: lv.target - v }
+        : v < lv.excellent
+          ? { name: 'Excellent', at: lv.excellent, gap: lv.excellent - v }
+          : null;
   const subj = c.subject === 'you' ? 'You are' : c.subject === 'pod' ? 'Pod is' : `${c.subject} is`;
   const atTarget = rupees(at(lv.target));
-  const headline = !(lv.target > 0) ? 'No fixed pay is set, so there are no levels yet.'
-    : v >= lv.excellent ? `Every extra ₹1L = ${rupees((plan.r3 * 100_000) / split)}`
-    : v >= lv.target ? `${rupeesShort(lv.excellent - v)} more to Excellent (${rupees(at(lv.excellent))})`
-    : v > lv.threshold ? `${subj} ${rupeesShort(lv.target - v)} from Target (${atTarget})`
-    : `${subj} ${rupeesShort(lv.threshold - v)} from your incentive starting and ${rupeesShort(lv.target - v)} from Target (${atTarget})`;
+  const headline = !(lv.target > 0)
+    ? 'No fixed pay is set, so there are no levels yet.'
+    : v >= lv.excellent
+      ? `Every extra ₹1L = ${rupees((plan.r3 * 100_000) / split)}`
+      : v >= lv.target
+        ? `${rupeesShort(lv.excellent - v)} more to Excellent (${rupees(at(lv.excellent))})`
+        : v > lv.threshold
+          ? `${subj} ${rupeesShort(lv.target - v)} from Target (${atTarget})`
+          : `${subj} ${rupeesShort(lv.threshold - v)} from your incentive starting and ${rupeesShort(lv.target - v)} from Target (${atTarget})`;
   const arrow = next && next.gap > 0 ? `${rupeesShort(next.gap)} more to ${next.name}` : '';
   const based = r.base !== null ? `Based on ${rupees(r.base)} ${of}: ` : '';
-  const footer = `${based}${pct(plan.r1)} of brokerage from ${m.threshold}× to ${m.target}× · +${rupees(plan.bonus)} at ${m.target}× · `
-    + `${pct(plan.r2)} from ${m.target}× to ${m.excellent}× · ${pct(plan.r3)} above ${m.excellent}× · no cap`
-    + (split > 1 ? ` · split equally between ${split} managers` : '');
-  return { points, dots, max, bands, steps, marker: { x: v, y: earned }, next, zone: revenueZone(v, lv), earned, headline, arrow, footer };
+  const footer =
+    `${based}${pct(plan.r1)} of brokerage from ${m.threshold}× to ${m.target}× · +${rupees(plan.bonus)} at ${m.target}× · ` +
+    `${pct(plan.r2)} from ${m.target}× to ${m.excellent}× · ${pct(plan.r3)} above ${m.excellent}× · no cap` +
+    (split > 1 ? ` · split equally between ${split} managers` : '');
+  return {
+    points,
+    dots,
+    max,
+    bands,
+    steps,
+    marker: { x: v, y: earned },
+    next,
+    zone: revenueZone(v, lv),
+    earned,
+    headline,
+    arrow,
+    footer,
+  };
 }
 
 function countCurve(c: CurveInput): Curve {
@@ -178,7 +249,12 @@ function countCurve(c: CurveInput): Curve {
   const bands: CurveBand[] = [
     { zone: 'poor', from: 0, to: lv.lo + 0.5, caption: '' },
     { zone: 'needs_improvement', from: lv.lo + 0.5, to: lv.x - 0.5, caption: `from ${lv.lo + 1}` },
-    { zone: 'good', from: lv.x - 0.5, to: lv.hi + 0.5, caption: `from ${fmtCount(lv.x)}\n(your target)` },
+    {
+      zone: 'good',
+      from: lv.x - 0.5,
+      to: lv.hi + 0.5,
+      caption: `from ${fmtCount(lv.x)}\n(your target)`,
+    },
     { zone: 'excellent', from: lv.hi + 0.5, to: max, caption: `above ${lv.hi}` },
   ];
   const first = lv.lo + 1;
@@ -188,20 +264,50 @@ function countCurve(c: CurveInput): Curve {
     { name: 'excellent', at: lv.hi, amount: at(lv.hi) },
   ];
   const earned = at(v);
-  const pick = ([['your first ₹', first], ['Target', lv.x], ['Excellent', lv.hi + 1]] as [string, number][]).find((s) => v < s[1]);
-  const next = pick ? { name: pick[0], at: pick[1], gap: Math.round((pick[1] - v) * 100) / 100 } : null;
+  const pick = (
+    [
+      ['your first ₹', first],
+      ['Target', lv.x],
+      ['Excellent', lv.hi + 1],
+    ] as [string, number][]
+  ).find((s) => v < s[1]);
+  const next = pick
+    ? { name: pick[0], at: pick[1], gap: Math.round((pick[1] - v) * 100) / 100 }
+    : null;
   const subj = c.subject === 'you' ? 'You are' : c.subject === 'pod' ? 'Pod is' : `${c.subject} is`;
   const pts = (n: number) => plural(n, 'point', 'points');
   const atTarget = rupees(at(lv.x));
-  const headline = !(lv.x > 0) ? 'No target x is set for this month yet.'
-    : v >= lv.hi ? `Every extra point = ${rupees(plan.r3)}`
-    : v >= lv.x ? `${pts(lv.hi - v)} more to Excellent (${rupees(at(lv.hi))})`
-    : first - v > 0 ? `${subj} ${pts(first - v)} from your first ₹ and ${pts(lv.x - v)} from Target (${atTarget})`
-    : `${subj} ${pts(lv.x - v)} from Target — that takes you from ${rupees(at(v))} to ${atTarget}`;
+  const headline = !(lv.x > 0)
+    ? 'No target x is set for this month yet.'
+    : v >= lv.hi
+      ? `Every extra point = ${rupees(plan.r3)}`
+      : v >= lv.x
+        ? `${pts(lv.hi - v)} more to Excellent (${rupees(at(lv.hi))})`
+        : first - v > 0
+          ? `${subj} ${pts(first - v)} from your first ₹ and ${pts(lv.x - v)} from Target (${atTarget})`
+          : `${subj} ${pts(lv.x - v)} from Target — that takes you from ${rupees(at(v))} to ${atTarget}`;
   const arrow = next && next.gap > 0 && lv.x > 0 ? `${pts(next.gap)} more to ${next.name}` : '';
   const weights = plan.points
-    ? ' · points per deal: ' + Object.entries(plan.points).map(([t, p]) => `${t} ${p}`).join(', ') : '';
-  const footer = `${rupees(plan.r1)} per point above ${lv.lo} · +${rupees(plan.bonus)} at ${fmtCount(lv.x)} · `
-    + `${rupees(plan.r2)} per point up to ${lv.hi} · ${rupees(plan.r3)} per point above · no cap${weights}`;
-  return { points, dots: points, max, bands, steps, marker: { x: v, y: earned }, next, zone: countZone(v, lv), earned, headline, arrow, footer };
+    ? ' · points per deal: ' +
+      Object.entries(plan.points)
+        .map(([t, p]) => `${t} ${p}`)
+        .join(', ')
+    : '';
+  const footer =
+    `${rupees(plan.r1)} per point above ${lv.lo} · +${rupees(plan.bonus)} at ${fmtCount(lv.x)} · ` +
+    `${rupees(plan.r2)} per point up to ${lv.hi} · ${rupees(plan.r3)} per point above · no cap${weights}`;
+  return {
+    points,
+    dots: points,
+    max,
+    bands,
+    steps,
+    marker: { x: v, y: earned },
+    next,
+    zone: countZone(v, lv),
+    earned,
+    headline,
+    arrow,
+    footer,
+  };
 }

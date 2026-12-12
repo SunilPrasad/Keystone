@@ -32,7 +32,10 @@ export class TwoStep {
     for (const f of list.all.filter((x) => x.status === 'unverified')) {
       await this.mfa.unenroll({ factorId: f.id });
     }
-    const { data, error } = await this.mfa.enroll({ factorType: 'totp', friendlyName: `Authenticator ${Date.now()}` });
+    const { data, error } = await this.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: `Authenticator ${Date.now()}`,
+    });
     if (error) throw error;
     return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret };
   }

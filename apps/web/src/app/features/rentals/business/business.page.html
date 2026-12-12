@@ -6,8 +6,11 @@
     <div>
       <h2 class="ks-h2">Business — renter funnel, {{ label(ctx.month()) }}</h2>
       <p class="ks-lead">
-        Plan = target {{ summary()!.target | rupees }} worked back through the benchmarks, at {{ summary()!.planningNetPerDeal | rupees }} a deal
-        @if (current()!.team.verified) { · <span class="ok">verified</span> }
+        Plan = target {{ summary()!.target | rupees }} worked back through the benchmarks, at
+        {{ summary()!.planningNetPerDeal | rupees }} a deal
+        @if (current()!.team.verified) {
+          · <span class="ok">verified</span>
+        }
       </p>
     </div>
     <div class="actions">
@@ -28,11 +31,20 @@
   <div class="ks-cols">
     <section class="ks-card">
       <h3>Conversion against benchmarks</h3>
-      <ks-conversion-grid [steps]="v.team.steps" [weakest]="v.team.weakest" [depth]="v.team.depth" [gate]="v.team.gate"
-                          [depthGate]="current()!.depthGate" [band]="band()" />
+      <ks-conversion-grid
+        [steps]="v.team.steps"
+        [weakest]="v.team.weakest"
+        [depth]="v.team.depth"
+        [gate]="v.team.gate"
+        [depthGate]="current()!.depthGate"
+        [band]="band()"
+      />
     </section>
     <section class="ks-card">
-      <h3>Agent clients <span class="ks-mini">renters brought by outside agents · kept apart from own counts</span></h3>
+      <h3>
+        Agent clients
+        <span class="ks-mini">renters brought by outside agents · kept apart from own counts</span>
+      </h3>
       <div class="agr">
         <ks-stat-tile label="AGR visited" [value]="v.agr.visited | count" />
         <ks-stat-tile label="AGR S&T" [value]="v.agr.snt | count" />
@@ -43,16 +55,29 @@
   </div>
 
   <section class="ks-card">
-    <h3>Coordinators — {{ label(ctx.month()) }}
-      <span class="ks-mini">{{ isRunning() ? 'what it takes = the rest of the plan per working day left' : 'month plan' }}</span>
+    <h3>
+      Coordinators — {{ label(ctx.month()) }}
+      <span class="ks-mini">{{
+        isRunning() ? 'what it takes = the rest of the plan per working day left' : 'month plan'
+      }}</span>
     </h3>
-    <ks-coordinator-table [coordinators]="v.coordinators" [unassigned]="v.unassigned" [editable]="editable()" (enter)="coordinatorCounts($event)" />
+    <ks-coordinator-table
+      [coordinators]="v.coordinators"
+      [unassigned]="v.unassigned"
+      [editable]="editable()"
+      (enter)="coordinatorCounts($event)"
+    />
   </section>
 
   @if (postings(); as p) {
     <section class="ks-card">
-      <ks-postings-balance [data]="p" [month]="ctx.month()" [planned]="v.team.plan.postings" [canEdit]="ctx.canWrite() && !(p.start && p.start > ctx.month())"
-                           (edit)="postingsBalance()" />
+      <ks-postings-balance
+        [data]="p"
+        [month]="ctx.month()"
+        [planned]="v.team.plan.postings"
+        [canEdit]="ctx.canWrite() && !(p.start && p.start > ctx.month())"
+        (edit)="postingsBalance()"
+      />
     </section>
   }
 
@@ -63,7 +88,12 @@
     </section>
     <section class="ks-card">
       <h3>Depth by month <span class="ks-mini">S&amp;T showings per visited renter</span></h3>
-      <ks-funnel-history [rows]="rows()" [chosen]="ctx.month()" [depthGate]="current()!.depthGate" [band]="band()" />
+      <ks-funnel-history
+        [rows]="rows()"
+        [chosen]="ctx.month()"
+        [depthGate]="current()!.depthGate"
+        [band]="band()"
+      />
     </section>
   </div>
 } @else if (!loading()) {

@@ -1,13 +1,89 @@
-:host { display: block; background: var(--ks-navy); color: #fff; padding: 18px 20px 0; }
-.wrap { max-width: var(--ks-page-width); margin: 0 auto; }
-h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.2px; display: flex; align-items: center; gap: 8px; }
-.badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: rgba(255, 255, 255, .16); color: #fff; }
-.sub { opacity: .82; font-size: 12.5px; margin-top: 3px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.sign-out { font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 8px; border: 0; background: #e6ebf2; color: var(--ks-navy); cursor: pointer; }
-.ctl { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 12.5px; }
-nav { display: flex; gap: 4px; margin-top: 14px; overflow-x: auto; }
+:host {
+  display: block;
+  background: var(--ks-navy);
+  color: #fff;
+  padding: 18px 20px 0;
+}
+.wrap {
+  max-width: var(--ks-page-width);
+  margin: 0 auto;
+}
+h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.sub {
+  opacity: 0.82;
+  font-size: 12.5px;
+  margin-top: 3px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sign-out {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: #e6ebf2;
+  color: var(--ks-navy);
+  cursor: pointer;
+}
+.ctl {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+nav {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  overflow-x: auto;
+}
 /* tab links are passed in; they are styled here so every team's tabs look the same */
-nav ::ng-deep a { color: var(--ks-nav-ink); text-decoration: none; padding: 9px 13px; border-radius: 8px 8px 0 0; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
-nav ::ng-deep a:hover { color: #fff; }
-nav ::ng-deep a.on { background: var(--ks-bg); color: var(--ks-navy); font-weight: 600; }
-.ctl ::ng-deep select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--ks-line); border-radius: 8px; background: #fff; color: var(--ks-ink); margin-left: 6px; }
+nav ::ng-deep a {
+  color: var(--ks-nav-ink);
+  text-decoration: none;
+  padding: 9px 13px;
+  border-radius: 8px 8px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+nav ::ng-deep a:hover {
+  color: #fff;
+}
+nav ::ng-deep a.on {
+  background: var(--ks-bg);
+  color: var(--ks-navy);
+  font-weight: 600;
+}
+.ctl ::ng-deep select {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid var(--ks-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ks-ink);
+  margin-left: 6px;
+}

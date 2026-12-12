@@ -17,16 +17,20 @@ export class ConversionGridComponent {
   readonly depthGate = input.required<number>();
   readonly band = input.required<[number, number]>();
 
-  protected readonly rows = computed(() => this.steps().map((s) => ({
-    ...s,
-    actualText: rate(s.actual, s.times),
-    benchText: rate(s.bench, s.times),
-    ofBench: s.ratio == null ? '—' : percent(s.ratio),
-    mark: s.tone === 'good' ? '✓' : s.tone === 'amber' ? '!' : s.tone === 'red' ? '×' : '',
-  })));
+  protected readonly rows = computed(() =>
+    this.steps().map((s) => ({
+      ...s,
+      actualText: rate(s.actual, s.times),
+      benchText: rate(s.bench, s.times),
+      ofBench: s.ratio == null ? '—' : percent(s.ratio),
+      mark: s.tone === 'good' ? '✓' : s.tone === 'amber' ? '!' : s.tone === 'red' ? '×' : '',
+    })),
+  );
   protected readonly weakestText = computed(() => {
     const w = this.weakest();
     return w ? `${w.label}: ${rate(w.actual, w.times)} against ${rate(w.bench, w.times)}` : '';
   });
-  protected readonly depthText = computed(() => (this.depth() == null ? '—' : this.depth()!.toFixed(1)));
+  protected readonly depthText = computed(() =>
+    this.depth() == null ? '—' : this.depth()!.toFixed(1),
+  );
 }

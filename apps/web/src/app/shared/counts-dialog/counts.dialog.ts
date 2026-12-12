@@ -1,6 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -27,7 +32,13 @@ export interface CountsDialogData {
 /** The one form for typing a month's counts: whole numbers, 0 or more, blank = not entered.
  *  The database checks everything again. */
 @Component({
-  imports: [MatDialogModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, MatButtonModule],
+  imports: [
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSlideToggleModule,
+    MatButtonModule,
+  ],
   selector: 'ks-counts-dialog',
   templateUrl: './counts.dialog.html',
   styleUrl: './counts.dialog.css',
@@ -37,7 +48,10 @@ export class CountsDialog {
   private readonly ref = inject(MatDialogRef<CountsDialog>);
 
   protected readonly text = signal<Record<string, string>>(
-    Object.fromEntries(this.data.fields.map((f) => [f.key, f.value == null ? '' : String(f.value)])));
+    Object.fromEntries(
+      this.data.fields.map((f) => [f.key, f.value == null ? '' : String(f.value)]),
+    ),
+  );
   protected readonly verified = signal(this.data.verified ?? false);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
@@ -58,7 +72,10 @@ export class CountsDialog {
       values[f.key] = t === '' ? null : Number(t);
     }
     this.busy.set(true);
-    const problem = await this.data.save(values, this.data.verified == null ? null : this.verified());
+    const problem = await this.data.save(
+      values,
+      this.data.verified == null ? null : this.verified(),
+    );
     this.busy.set(false);
     if (problem) this.error.set(problem);
     else this.ref.close(true);
@@ -67,6 +84,7 @@ export class CountsDialog {
 
 /** Opens the counts form; true when saved. */
 export function openCounts(dialog: MatDialog, data: CountsDialogData): Promise<boolean> {
-  return firstValueFrom(dialog.open(CountsDialog, { data, width: '560px', autoFocus: 'first-tabbable' }).afterClosed())
-    .then((r) => r === true);
+  return firstValueFrom(
+    dialog.open(CountsDialog, { data, width: '560px', autoFocus: 'first-tabbable' }).afterClosed(),
+  ).then((r) => r === true);
 }

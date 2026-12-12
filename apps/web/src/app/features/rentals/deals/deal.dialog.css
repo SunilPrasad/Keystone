@@ -1,3 +1,14 @@
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; min-width: min(640px, 90vw); }
-.wide { grid-column: 1 / -1; }
-@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  min-width: min(640px, 90vw);
+}
+.wide {
+  grid-column: 1 / -1;
+}
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

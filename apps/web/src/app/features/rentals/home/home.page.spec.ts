@@ -15,18 +15,45 @@ import { HomePage } from './home.page';
 function yearRentals(over: Parameters<typeof summary>[0] = {}) {
   const rentals = fakeRentals([deal(), deal({ id: 'd2', dealType: 'Intake', net: 15000 })]);
   rentals.monthSummary.mockImplementation(async (_t, month) =>
-    summary({ month, brokerage: month < '2026-12-01' ? 400000 : month === '2026-12-01' ? 210000 : 0, ...over }));
+    summary({
+      month,
+      brokerage: month < '2026-12-01' ? 400000 : month === '2026-12-01' ? 210000 : 0,
+      ...over,
+    }),
+  );
   return rentals;
 }
 
 describe('Rentals Home, team view (old app layout)', () => {
-  async function render(rentals = yearRentals(), month = '2026-12-01', admin = true, funnel = fakeFunnel(), incentive = fakeIncentive()) {
-    const me = admin ? lhsAdmin({ twoStepDone: true })
-      : lhsAdmin({ memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'R', role: 'executive', canWrite: false, seesFrom: null }] });
+  async function render(
+    rentals = yearRentals(),
+    month = '2026-12-01',
+    admin = true,
+    funnel = fakeFunnel(),
+    incentive = fakeIncentive(),
+  ) {
+    const me = admin
+      ? lhsAdmin({ twoStepDone: true })
+      : lhsAdmin({
+          memberships: [
+            {
+              teamId: 'team1',
+              teamName: 'Rentals',
+              name: 'R',
+              role: 'executive',
+              canWrite: false,
+              seesFrom: null,
+            },
+          ],
+        });
     TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [{ provide: Session, useValue: fakeSession('ready', me) }, { provide: RentalsRepository, useValue: rentals },
-        { provide: FunnelRepository, useValue: funnel }, { provide: IncentiveRepository, useValue: incentive }],
+      providers: [
+        { provide: Session, useValue: fakeSession('ready', me) },
+        { provide: RentalsRepository, useValue: rentals },
+        { provide: FunnelRepository, useValue: funnel },
+        { provide: IncentiveRepository, useValue: incentive },
+      ],
     });
     const ctx = TestBed.inject(TeamContext);
     ctx.setToday('2026-12-10');
@@ -36,9 +63,13 @@ describe('Rentals Home, team view (old app layout)', () => {
     return fixture.nativeElement as HTMLElement;
   }
   const tile = (el: HTMLElement, label: string) =>
-    [...el.querySelectorAll('ks-stat-tile')].map((t) => t.textContent?.replace(/\s+/g, ' ').trim() ?? '').find((t) => t.startsWith(label)) ?? '';
+    [...el.querySelectorAll('ks-stat-tile')]
+      .map((t) => t.textContent?.replace(/\s+/g, ' ').trim() ?? '')
+      .find((t) => t.startsWith(label)) ?? '';
   const cell = (el: HTMLElement, title: string) =>
-    [...el.querySelectorAll('ks-till-date-card .cell')].find((c) => c.querySelector('h4')?.textContent?.trim() === title);
+    [...el.querySelectorAll('ks-till-date-card .cell')].find(
+      (c) => c.querySelector('h4')?.textContent?.trim() === title,
+    );
 
   it('loads the whole financial year, Apr to Mar', async () => {
     const rentals = yearRentals();
@@ -59,11 +90,19 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(cell(el, 'MTD pending')?.textContent).toContain('+₹80.8k');
   });
 
-  it('shows the old app\'s tiles in its order', async () => {
+  it("shows the old app's tiles in its order", async () => {
     const el = await render();
     const labels = [...el.querySelectorAll('ks-stat-tile h4')].map((h) => h.textContent?.trim());
-    expect(labels).toEqual(['Dec-26 deal-done brokerage', 'Pod zone', 'MTD pace', 'Still needed this month',
-      'YTD vs target (closed months)', 'Required run-rate', 'vs finance budget', 'FY landing at current run-rate']);
+    expect(labels).toEqual([
+      'Dec-26 deal-done brokerage',
+      'Pod zone',
+      'MTD pace',
+      'Still needed this month',
+      'YTD vs target (closed months)',
+      'Required run-rate',
+      'vs finance budget',
+      'FY landing at current run-rate',
+    ]);
   });
 
   it('YTD tile counts closed months only', async () => {
@@ -101,13 +140,17 @@ describe('Rentals Home, team view (old app layout)', () => {
 
   // Spec 12 on Home: the depth gate on the Pod zone tile and the coordinator cards
   it('Pod zone tile shows the depth gate (RNT-FUN-007)', async () => {
-    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 20, snt: 104 })] }));
+    const funnel = fakeFunnel((m) =>
+      funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 20, snt: 104 })] }),
+    );
     const el = await render(yearRentals(), '2026-12-01', true, funnel);
     expect(tile(el, 'Pod zone')).toContain('depth gate open'); // 104 ÷ 20 = 5.2
   });
 
   it('depth below the gate is a warning only, never "no incentive"', async () => {
-    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 10, snt: 46 })] }));
+    const funnel = fakeFunnel((m) =>
+      funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 10, snt: 46 })] }),
+    );
     const el = await render(yearRentals(), '2026-12-01', true, funnel);
     expect(tile(el, 'Pod zone')).toContain('depth below 5 — warning only, incentive paid');
     expect(tile(el, 'Pod zone')).not.toMatch(/no incentive/i);
@@ -117,14 +160,20 @@ describe('Rentals Home, team view (old app layout)', () => {
 
   it('coordinator cards as in the old app: team card, then each coordinator (SRS §3.3)', async () => {
     const el = await render();
-    expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain('Coordinators — Dec-26');
-    expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain('expected by working day 8 of 26');
-    const cards = [...el.querySelectorAll('ks-coordinator-cards article')].map((c) => c.textContent?.replace(/\s+/g, ' ') ?? '');
+    expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain(
+      'Coordinators — Dec-26',
+    );
+    expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain(
+      'expected by working day 8 of 26',
+    );
+    const cards = [...el.querySelectorAll('ks-coordinator-cards article')].map(
+      (c) => c.textContent?.replace(/\s+/g, ' ') ?? '',
+    );
     expect(cards.length).toBe(3);
     expect(cards[0]).toContain('Team — all coordinators');
     expect(cards[0]).toContain('Postings'); // the team card has all seven stages
     expect(cards[1]).toContain('Meera Joshi · 50% of plan');
-    expect(cards[1]).toContain('Offers18 / 4'); // plan 14 × 8 of 26 working days = 4 expected by today
+    expect(cards[1]).toContain('Offers 18 / 4'); // plan 14 × 8 of 26 working days = 4 expected by today
     expect(cards[1]).toContain('5.2× on target');
     expect(cards[1]).toContain('Weakest step:');
     expect(cards[2]).toContain('4.4× warning'); // 70 ÷ 16
@@ -132,14 +181,32 @@ describe('Rentals Home, team view (old app layout)', () => {
   });
 
   it('a coordinator sees only their own card, no team card and no unassigned flag', async () => {
-    const funnel = fakeFunnel((m) => funnelMonth({ month: m, unassigned: 1, coordinators: [
-      coordinatorMonth({ mine: true }), coordinatorMonth({ rosterId: 'c2', name: 'Nikhil More' })] }));
-    const me = { teamId: 'team1', teamName: 'Rentals', name: 'Meera', role: 'coordinator' as const, canWrite: true, seesFrom: null };
+    const funnel = fakeFunnel((m) =>
+      funnelMonth({
+        month: m,
+        unassigned: 1,
+        coordinators: [
+          coordinatorMonth({ mine: true }),
+          coordinatorMonth({ rosterId: 'c2', name: 'Nikhil More' }),
+        ],
+      }),
+    );
+    const me = {
+      teamId: 'team1',
+      teamName: 'Rentals',
+      name: 'Meera',
+      role: 'coordinator' as const,
+      canWrite: true,
+      seesFrom: null,
+    };
     TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [{ provide: Session, useValue: fakeSession('ready', lhsAdmin({ memberships: [me] })) },
-        { provide: RentalsRepository, useValue: yearRentals() }, { provide: FunnelRepository, useValue: funnel },
-        { provide: IncentiveRepository, useValue: fakeIncentive() }],
+      providers: [
+        { provide: Session, useValue: fakeSession('ready', lhsAdmin({ memberships: [me] })) },
+        { provide: RentalsRepository, useValue: yearRentals() },
+        { provide: FunnelRepository, useValue: funnel },
+        { provide: IncentiveRepository, useValue: fakeIncentive() },
+      ],
     });
     TestBed.inject(TeamContext).setToday('2026-12-10');
     TestBed.inject(TeamContext).month.set('2026-12-01');
@@ -160,73 +227,155 @@ describe('Rentals Home, team view (old app layout)', () => {
   it('flags deals with no coordinator for admins', async () => {
     const funnel = fakeFunnel((m) => funnelMonth({ month: m, unassigned: 2 }));
     const el = await render(yearRentals(), '2026-12-01', true, funnel);
-    expect(el.querySelector('ks-coordinator-cards .flag')?.textContent).toContain('2 deals have no coordinator named');
+    expect(el.querySelector('ks-coordinator-cards .flag')?.textContent).toContain(
+      '2 deals have no coordinator named',
+    );
   });
 
   it('a sales executive gets no funnel and no coordinator cards', async () => {
     const funnel = fakeFunnel();
-    const el = await render(yearRentals({ podPay: null, levels: null }), '2026-12-01', false, funnel);
+    const el = await render(
+      yearRentals({ podPay: null, levels: null }),
+      '2026-12-01',
+      false,
+      funnel,
+    );
     expect(funnel.month).not.toHaveBeenCalled();
     expect(el.querySelector('ks-coordinator-cards')).toBeNull();
   });
   // ---- My incentive (spec 16) and Where X stands (spec 17) ----
   const txt = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-  const tileText = (n: Element | null) => [...(n?.querySelectorAll('h4, .big, .ln') ?? [])].map(txt).join(' ');
-  const withPeople = (...people: ReturnType<typeof incentivePerson>[]) => fakeIncentive((m) => incentiveMonth({ month: m, people }));
+  const tileText = (n: Element | null) =>
+    [...(n?.querySelectorAll('h4, .big, .ln') ?? [])].map(txt).join(' ');
+  const withPeople = (...people: ReturnType<typeof incentivePerson>[]) =>
+    fakeIncentive((m) => incentiveMonth({ month: m, people }));
   const priya = (over: Parameters<typeof incentivePerson>[0] = {}) =>
-    incentivePerson({ rosterId: 'm1', name: 'Priya', seat: 'manager', kind: 'pod', mine: true, base: 75000, fixed: 75000, value: 0, podDeals: 0, ...over });
+    incentivePerson({
+      rosterId: 'm1',
+      name: 'Priya',
+      seat: 'manager',
+      kind: 'pod',
+      mine: true,
+      base: 75000,
+      fixed: 75000,
+      value: 0,
+      podDeals: 0,
+      ...over,
+    });
 
   it('My incentive: a manager with nothing closed yet, as in the old app', async () => {
     const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
     const card = el.querySelector('ks-my-incentive');
     expect(txt(card?.querySelector('.eyebrow'))).toBe('My incentive · Dec-26 · Priya');
-    expect(txt(card?.querySelector('.headline'))).toBe('Pod is ₹3.75L from your incentive starting and ₹5.25L from Target (₹12,500)');
-    expect(txt(card?.querySelector('.foot'))).toBe('Based on ₹75,000 pod fixed pay: 5% of brokerage from 5× to 7× · +₹5,000 at 7× · 10% from 7× to 10× · 15% above 10× · no cap');
+    expect(txt(card?.querySelector('.headline'))).toBe(
+      'Pod is ₹3.75L from your incentive starting and ₹5.25L from Target (₹12,500)',
+    );
+    expect(txt(card?.querySelector('.foot'))).toBe(
+      'Based on ₹75,000 pod fixed pay: 5% of brokerage from 5× to 7× · +₹5,000 at 7× · 10% from 7× to 10× · 15% above 10× · no cap',
+    );
     expect(card?.querySelector('ks-chart')).not.toBeNull();
     expect(txt(card?.querySelector('.chip.zone'))).toBe('Poor');
     // My incentive comes first on Home, then Where X stands, then the team view
-    const order = [...el.querySelectorAll('ks-my-incentive, ks-where-stands, ks-till-date-card')].map((n) => n.tagName.toLowerCase());
+    const order = [
+      ...el.querySelectorAll('ks-my-incentive, ks-where-stands, ks-till-date-card'),
+    ].map((n) => n.tagName.toLowerCase());
     expect(order).toEqual(['ks-my-incentive', 'ks-where-stands', 'ks-till-date-card']);
   });
 
   it('My incentive: an executive past Target; Pod Pay hidden leaves no fixed figure', async () => {
     const ravi = incentivePerson({ mine: true, value: 200000 });
     let el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(), withPeople(ravi));
-    expect(txt(el.querySelector('ks-my-incentive .headline'))).toBe('₹50k more to Excellent (₹15,000)');
+    expect(txt(el.querySelector('ks-my-incentive .headline'))).toBe(
+      '₹50k more to Excellent (₹15,000)',
+    );
     expect(txt(el.querySelector('ks-my-incentive .sub'))).toContain('₹10,000 earned so far');
     TestBed.resetTestingModule();
-    el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({ fixed: null, mine: false })));
+    el = await render(
+      yearRentals(),
+      '2026-12-01',
+      true,
+      fakeFunnel(),
+      withPeople(priya({ fixed: null, mine: false })),
+    );
     expect(txt(el.querySelector('ks-my-incentive .foot'))).not.toContain('75,000');
   });
 
   it('My incentive: depth below the gate is a warning chip, incentive still paid', async () => {
-    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({ depthVisited: 10, depthSnt: 42 })));
-    expect(txt(el.querySelector('ks-my-incentive .chip.warn'))).toBe('Depth 4.2× · depth below 5 — warning only, incentive paid');
+    const el = await render(
+      yearRentals(),
+      '2026-12-01',
+      true,
+      fakeFunnel(),
+      withPeople(priya({ depthVisited: 10, depthSnt: 42 })),
+    );
+    expect(txt(el.querySelector('ks-my-incentive .chip.warn'))).toBe(
+      'Depth 4.2× · depth below 5 — warning only, incentive paid',
+    );
   });
 
   it('My incentive: a coordinator with no target x; only an admin may set it', async () => {
     const meera = incentivePerson({ rosterId: 'c1', name: 'Meera', seat: 'coordinator', value: 3 });
     let el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(meera));
-    expect(txt(el.querySelector('ks-my-incentive .flag'))).toContain('No target x is set for Meera for Dec-26 yet');
-    expect([...el.querySelectorAll('ks-my-incentive button')].some((b) => txt(b) === 'Set target x')).toBe(true);
+    expect(txt(el.querySelector('ks-my-incentive .flag'))).toContain(
+      'No target x is set for Meera for Dec-26 yet',
+    );
+    expect(
+      [...el.querySelectorAll('ks-my-incentive button')].some((b) => txt(b) === 'Set target x'),
+    ).toBe(true);
     TestBed.resetTestingModule();
-    el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(), withPeople({ ...meera, mine: true }));
-    expect([...el.querySelectorAll('ks-my-incentive button')].some((b) => txt(b) === 'Set target x')).toBe(false);
+    el = await render(
+      yearRentals(),
+      '2026-12-01',
+      false,
+      fakeFunnel(),
+      withPeople({ ...meera, mine: true }),
+    );
+    expect(
+      [...el.querySelectorAll('ks-my-incentive button')].some((b) => txt(b) === 'Set target x'),
+    ).toBe(false);
   });
 
   it('My incentive: a coordinator on x = 12 with 9 points', async () => {
-    const el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(),
-      withPeople(incentivePerson({ rosterId: 'c1', name: 'Meera', seat: 'coordinator', mine: true, value: 9, x: 12 })));
-    expect(txt(el.querySelector('ks-my-incentive .headline'))).toBe('You are 3 points from Target — that takes you from ₹500 to ₹7,000');
+    const el = await render(
+      yearRentals(),
+      '2026-12-01',
+      false,
+      fakeFunnel(),
+      withPeople(
+        incentivePerson({
+          rosterId: 'c1',
+          name: 'Meera',
+          seat: 'coordinator',
+          mine: true,
+          value: 9,
+          x: 12,
+        }),
+      ),
+    );
+    expect(txt(el.querySelector('ks-my-incentive .headline'))).toBe(
+      'You are 3 points from Target — that takes you from ₹500 to ₹7,000',
+    );
   });
 
   it('My incentive: an admin picks whose incentive to see', async () => {
-    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({ mine: false }), incentivePerson()));
+    const el = await render(
+      yearRentals(),
+      '2026-12-01',
+      true,
+      fakeFunnel(),
+      withPeople(priya({ mine: false }), incentivePerson()),
+    );
     expect(el.querySelector('ks-my-incentive mat-select')).not.toBeNull();
   });
 
   it('a closer not in Pod Pay has no incentive plan (D-022)', async () => {
-    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(incentivePerson({ kind: 'none' })));
+    const el = await render(
+      yearRentals(),
+      '2026-12-01',
+      true,
+      fakeFunnel(),
+      withPeople(incentivePerson({ kind: 'none' })),
+    );
     expect(txt(el.querySelector('ks-my-incentive .flag'))).toContain('No incentive plan');
     expect(el.querySelector('ks-my-incentive ks-chart')).toBeNull();
   });
@@ -235,18 +384,40 @@ describe('Rentals Home, team view (old app layout)', () => {
     const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
     const ws = el.querySelector('ks-where-stands')!;
     expect(txt(ws.querySelector('h2'))).toBe('Where Priya stands');
-    expect(txt(ws.querySelector('.lead'))).toBe('Dec-26 · target ₹5.25L · working day 8 of 26 (Tuesday off)');
+    expect(txt(ws.querySelector('.lead'))).toBe(
+      'Dec-26 · target ₹5.25L · working day 8 of 26 (Tuesday off)',
+    );
     const t = (k: string) => tileText(ws.querySelector(`[data-tile="${k}"]`));
-    expect(t('visited')).toContain('Enter your day-end counts to see where you stand month target 36');
+    expect(t('visited')).toContain(
+      'Enter your day-end counts to see where you stand month target 36',
+    );
     expect(t('depth')).toContain('Enter visits and show & tells to see this');
-    expect(t('deals')).toBe('Deals closed VS PACE −8 0 closed vs 8 expected by today month target 27 the pod closed 0');
+    expect(t('deals')).toBe(
+      'Deals closed VS PACE −8 0 closed vs 8 expected by today month target 27 the pod closed 0',
+    );
     expect(ws.querySelector('[data-tile="deals"]')?.classList).toContain('bad');
     expect(txt(ws.querySelector('button'))).toBe('Enter my day-end counts');
   });
 
   it('Where X stands: counts against expected by today', async () => {
-    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({
-      counts: { visited: 12, snt: 64, offers: 9, active_offers: 3, hot_prospects: 8, updatedAt: '2026-12-09T10:00:00Z' } })));
+    const el = await render(
+      yearRentals(),
+      '2026-12-01',
+      true,
+      fakeFunnel(),
+      withPeople(
+        priya({
+          counts: {
+            visited: 12,
+            snt: 64,
+            offers: 9,
+            active_offers: 3,
+            hot_prospects: 8,
+            updatedAt: '2026-12-09T10:00:00Z',
+          },
+        }),
+      ),
+    );
     const t = (k: string) => el.querySelector(`ks-where-stands [data-tile="${k}"]`);
     expect(tileText(t('visited'))).toContain('+1 12 done vs 11 expected by today');
     expect(t('visited')?.classList).toContain('ok');
@@ -270,19 +441,40 @@ describe('Rentals Home, team view (old app layout)', () => {
     set('snt', '20');
     (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r));
-    expect(txt(dialog.querySelector('[role="alert"]'))).toBe('Show & tells need at least one visit.');
+    expect(txt(dialog.querySelector('[role="alert"]'))).toBe(
+      'Show & tells need at least one visit.',
+    );
     expect(inc.saveCloserCounts).not.toHaveBeenCalled();
     set('visited', '5');
     (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 10));
-    expect(inc.saveCloserCounts).toHaveBeenCalledWith('team1', 'se1', '2026-12-01',
-      { visited: 5, snt: 20, offers: null, active_offers: null, hot_prospects: null });
+    expect(inc.saveCloserCounts).toHaveBeenCalledWith('team1', 'se1', '2026-12-01', {
+      visited: 5,
+      snt: 20,
+      offers: null,
+      active_offers: null,
+      hot_prospects: null,
+    });
     await vi.waitFor(() => expect(inc.month).toHaveBeenCalledTimes(2)); // reloaded after saving
   });
 
   it('a coordinator gets no Where X stands', async () => {
-    const el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(),
-      withPeople(incentivePerson({ rosterId: 'c1', name: 'Meera', seat: 'coordinator', mine: true, value: 3, x: 12 })));
+    const el = await render(
+      yearRentals(),
+      '2026-12-01',
+      false,
+      fakeFunnel(),
+      withPeople(
+        incentivePerson({
+          rosterId: 'c1',
+          name: 'Meera',
+          seat: 'coordinator',
+          mine: true,
+          value: 3,
+          x: 12,
+        }),
+      ),
+    );
     expect(el.querySelector('ks-where-stands')).toBeNull();
   });
 });

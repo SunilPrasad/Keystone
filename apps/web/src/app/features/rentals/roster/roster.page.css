@@ -1,3 +1,10 @@
-.num { text-align: right; }
-.muted { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
-tr.away td { color: var(--mat-sys-outline); }
+.num {
+  text-align: right;
+}
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+tr.away td {
+  color: var(--mat-sys-outline);
+}

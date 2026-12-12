@@ -11,13 +11,24 @@
         }
         @case ('set-up') {
           <ol class="steps">
-            <li>Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar).</li>
+            <li>
+              Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator
+              or similar).
+            </li>
             <li>Add an account and scan this code:</li>
           </ol>
           @if (qr(); as src) {
-            <img class="qr" [src]="src" alt="QR code for your authenticator app" width="180" height="180" />
+            <img
+              class="qr"
+              [src]="src"
+              alt="QR code for your authenticator app"
+              width="180"
+              height="180"
+            />
           }
-          <p class="hint">Can't scan? Type this key instead: <code class="secret">{{ setup()?.secret }}</code></p>
+          <p class="hint">
+            Can't scan? Type this key instead: <code class="secret">{{ setup()?.secret }}</code>
+          </p>
           <p>Then type the 6-digit code the app shows.</p>
         }
         @case ('confirm') {
@@ -28,14 +39,25 @@
         <form (submit)="submit($event)">
           <mat-form-field appearance="outline">
             <mat-label>6-digit code</mat-label>
-            <input #c matInput name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
-                   [value]="code()" (input)="code.set(c.value)" required />
+            <input
+              #c
+              matInput
+              name="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              [value]="code()"
+              (input)="code.set(c.value)"
+              required
+            />
           </mat-form-field>
           @if (error()) {
             <p class="error" role="alert">{{ error() }}</p>
           }
           <div class="actions">
-            <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Checking…' : 'Confirm' }}</button>
+            <button mat-flat-button type="submit" [disabled]="busy()">
+              {{ busy() ? 'Checking…' : 'Confirm' }}
+            </button>
             <button mat-button type="button" class="link" (click)="signOut()">Sign out</button>
           </div>
         </form>

@@ -19,7 +19,12 @@ export class DealMixComponent {
       by.set(d.dealType, r);
     }
     const total = this.deals().reduce((t, d) => t + d.net, 0);
-    return [...by.values()].sort((a, b) => b.net - a.net).map((r) => ({ ...r, share: total ? Math.round((r.net / total) * 100) : 0 }));
+    return [...by.values()]
+      .sort((a, b) => b.net - a.net)
+      .map((r) => ({ ...r, share: total ? Math.round((r.net / total) * 100) : 0 }));
   });
-  protected readonly total = computed(() => ({ count: this.deals().length, net: this.deals().reduce((t, d) => t + d.net, 0) }));
+  protected readonly total = computed(() => ({
+    count: this.deals().length,
+    net: this.deals().reduce((t, d) => t + d.net, 0),
+  }));
 }

@@ -1,22 +1,39 @@
 <div class="pick">
-  <label class="ks-label">Month
+  <label class="ks-label"
+    >Month
     <select #sa [value]="a()" (change)="a.set(sa.value)" aria-label="First month">
-      @for (r of rows(); track r.month) { <option [value]="r.month" [selected]="r.month === a()">{{ r.month | monthName }}</option> }
+      @for (r of rows(); track r.month) {
+        <option [value]="r.month" [selected]="r.month === a()">{{ r.month | monthName }}</option>
+      }
     </select>
   </label>
-  <label class="ks-label">against
+  <label class="ks-label"
+    >against
     <select #sb [value]="b()" (change)="b.set(sb.value)" aria-label="Second month">
-      @for (r of rows(); track r.month) { <option [value]="r.month" [selected]="r.month === b()">{{ r.month | monthName }}</option> }
+      @for (r of rows(); track r.month) {
+        <option [value]="r.month" [selected]="r.month === b()">{{ r.month | monthName }}</option>
+      }
     </select>
   </label>
 </div>
 <table class="ks-table">
-  <thead><tr><th>Count</th><th class="r">{{ a() | monthName }}</th><th class="r">{{ b() | monthName }}</th><th class="r">Change</th></tr></thead>
+  <thead>
+    <tr>
+      <th>Count</th>
+      <th class="r">{{ a() | monthName }}</th>
+      <th class="r">{{ b() | monthName }}</th>
+      <th class="r">Change</th>
+    </tr>
+  </thead>
   <tbody>
     @for (l of lines(); track l.label) {
       <tr>
-        <td>{{ l.label }}</td><td class="r">{{ l.aText }}</td><td class="r">{{ l.bText }}</td>
-        <td class="r" [class.ks-pos]="(l.change ?? 0) > 0" [class.ks-neg]="(l.change ?? 0) < 0">{{ l.changeText }}</td>
+        <td>{{ l.label }}</td>
+        <td class="r">{{ l.aText }}</td>
+        <td class="r">{{ l.bText }}</td>
+        <td class="r" [class.ks-pos]="(l.change ?? 0) > 0" [class.ks-neg]="(l.change ?? 0) < 0">
+          {{ l.changeText }}
+        </td>
       </tr>
     }
   </tbody>

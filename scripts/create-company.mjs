@@ -21,7 +21,8 @@ const env = Object.fromEntries(
 );
 
 const args = {};
-for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
+for (let i = 2; i < process.argv.length; i += 2)
+  args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const need = ['code', 'name', 'team', 'admin-username', 'admin-name'];
 const missing = need.filter((k) => !args[k]);
 if (missing.length) {
@@ -39,7 +40,9 @@ const ref = new URL(env.SUPABASE_URL).hostname.split('.')[0];
 
 // 14 characters from a set without look-alikes (no 0/O, 1/l/I).
 const alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const tempPassword = Array.from({ length: 14 }, () => alphabet[randomInt(alphabet.length)]).join('');
+const tempPassword = Array.from({ length: 14 }, () => alphabet[randomInt(alphabet.length)]).join(
+  '',
+);
 
 const db = new pg.Client({
   host: `db.${ref}.supabase.co`,
@@ -52,11 +55,18 @@ const db = new pg.Client({
 await db.connect();
 try {
   await db.query('begin');
-  const tenant = (await db.query(
-    `insert into public.tenants (code, name) values ($1, $2) returning id`, [args.code, args.name])).rows[0].id;
-  const team = (await db.query(
-    `insert into public.teams (tenant_id, name, team_type) values ($1, $2, 'rentals') returning id`,
-    [tenant, args.team])).rows[0].id;
+  const tenant = (
+    await db.query(`insert into public.tenants (code, name) values ($1, $2) returning id`, [
+      args.code,
+      args.name,
+    ])
+  ).rows[0].id;
+  const team = (
+    await db.query(
+      `insert into public.teams (tenant_id, name, team_type) values ($1, $2, 'rentals') returning id`,
+      [tenant, args.team],
+    )
+  ).rows[0].id;
 
   const userId = randomUUID();
   await db.query(
@@ -66,22 +76,28 @@ try {
      values ('00000000-0000-0000-0000-000000000000', $1, 'authenticated', 'authenticated', $2,
              extensions.crypt($3, extensions.gen_salt('bf', 10)), now(),
              '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '')`,
-    [userId, email, tempPassword]);
+    [userId, email, tempPassword],
+  );
   await db.query(
     `insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
      values (gen_random_uuid(), $1::uuid, $3::text, 'email',
              jsonb_build_object('sub', $3::text, 'email', $2::text, 'email_verified', true), now(), now())`,
-    [userId, email, userId]);
+    [userId, email, userId],
+  );
   await db.query(
     `insert into public.logins (user_id, auth_method, username, must_change_password) values ($1, 'password', $2, true)`,
-    [userId, username]);
+    [userId, username],
+  );
   await db.query(
     `insert into public.members (tenant_id, team_id, user_id, email, name, role, can_write)
      values ($1, $2, $3, $4, $5, 'admin', true)`,
-    [tenant, team, userId, email, args['admin-name']]);
+    [tenant, team, userId, email, args['admin-name']],
+  );
   await db.query('commit');
 
-  console.log(`Created company "${args.name}" (${args.code}), team "${args.team}", admin "${args['admin-name']}".`);
+  console.log(
+    `Created company "${args.name}" (${args.code}), team "${args.team}", admin "${args['admin-name']}".`,
+  );
   console.log(`Username: ${username}`);
   console.log(`Temporary password (shown once): ${tempPassword}`);
 } catch (e) {

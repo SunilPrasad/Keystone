@@ -1,5 +1,10 @@
 @for (c of cells(); track c.title) {
-  <div class="cell" [class.small]="c.small" [class.neg]="c.tone === 'neg'" [class.pos]="c.tone === 'pos'">
+  <div
+    class="cell"
+    [class.small]="c.small"
+    [class.neg]="c.tone === 'neg'"
+    [class.pos]="c.tone === 'pos'"
+  >
     <h4>{{ c.title }}</h4>
     <div class="big">{{ c.big }}</div>
     <div class="sub">{{ c.sub }}</div>

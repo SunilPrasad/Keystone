@@ -1,6 +1,12 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { MyAccessRepository, MyCompany, MyLogin, MyMembership } from '../data/my-access.repository';
-import { normaliseUsername, passwordProblem, signInAddress, tokenClaims, USERNAME_PATTERN } from './sign-in-rules';
+import {
+  normaliseUsername,
+  passwordProblem,
+  signInAddress,
+  tokenClaims,
+  USERNAME_PATTERN,
+} from './sign-in-rules';
 import { Supabase } from './supabase';
 import { TWO_STEP_REQUIRED } from './two-step';
 
@@ -13,7 +19,8 @@ import { TWO_STEP_REQUIRED } from './two-step';
  * - two-step: an admin who has not done the second sign-in step in this session (D-024)
  * - ready: signed in with a company
  */
-export type SessionState = 'loading' | 'signed-out' | 'set-password' | 'no-access' | 'two-step' | 'ready';
+export type SessionState =
+  'loading' | 'signed-out' | 'set-password' | 'no-access' | 'two-step' | 'ready';
 
 export interface Me {
   userId: string;
@@ -45,9 +52,14 @@ export class Session {
   async signIn(typedUsername: string, password: string): Promise<string | null> {
     const username = normaliseUsername(typedUsername);
     if (!USERNAME_PATTERN.test(username) || !password) return 'Username or password is wrong.';
-    const { error } = await this.auth.signInWithPassword({ email: signInAddress(username), password });
+    const { error } = await this.auth.signInWithPassword({
+      email: signInAddress(username),
+      password,
+    });
     if (error) {
-      return error.status === 429 ? 'Too many attempts. Wait a minute and try again.' : 'Username or password is wrong.';
+      return error.status === 429
+        ? 'Too many attempts. Wait a minute and try again.'
+        : 'Username or password is wrong.';
     }
     await this.reload();
     return null;
@@ -93,7 +105,13 @@ export class Session {
     }
     const userId = session.user.id;
     const claims = tokenClaims(session.access_token);
-    const me: Me = { userId, login: null, company: null, memberships: [], twoStepDone: !TWO_STEP_REQUIRED || claims['aal'] === 'aal2' };
+    const me: Me = {
+      userId,
+      login: null,
+      company: null,
+      memberships: [],
+      twoStepDone: !TWO_STEP_REQUIRED || claims['aal'] === 'aal2',
+    };
     try {
       me.login = await this.access.login(userId);
       if (!me.login || !me.login.active) {
@@ -105,7 +123,10 @@ export class Session {
         me.noAccessReason = 'Your login is not linked to a company yet. Ask an admin of your team.';
         return this.settle(me, 'no-access');
       }
-      [me.company, me.memberships] = await Promise.all([this.access.company(), this.access.memberships(userId)]);
+      [me.company, me.memberships] = await Promise.all([
+        this.access.company(),
+        this.access.memberships(userId),
+      ]);
       if (!me.company) {
         me.noAccessReason = 'Your company could not be read. Sign out and in again.';
         return this.settle(me, 'no-access');

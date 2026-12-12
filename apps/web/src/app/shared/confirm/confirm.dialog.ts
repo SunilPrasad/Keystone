@@ -20,5 +20,7 @@ export class ConfirmDialog {
 }
 
 export function confirmAction(dialog: MatDialog, data: ConfirmData): Promise<boolean> {
-  return firstValueFrom(dialog.open(ConfirmDialog, { data, autoFocus: 'dialog' }).afterClosed()).then((r) => r === true);
+  return firstValueFrom(
+    dialog.open(ConfirmDialog, { data, autoFocus: 'dialog' }).afterClosed(),
+  ).then((r) => r === true);
 }

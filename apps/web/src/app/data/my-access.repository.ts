@@ -43,22 +43,40 @@ export class MyAccessRepository {
       .maybeSingle();
     if (error) throw error;
     return data
-      ? { username: data.username, authMethod: data.auth_method, mustChangePassword: data.must_change_password, active: data.active }
+      ? {
+          username: data.username,
+          authMethod: data.auth_method,
+          mustChangePassword: data.must_change_password,
+          active: data.active,
+        }
       : null;
   }
 
   /** The company named in the token; nothing if the token carries none. */
   async company(): Promise<MyCompany | null> {
-    const { data, error } = await this.db.from('tenants').select('id, code, name, role_names, fy_start_month').maybeSingle();
+    const { data, error } = await this.db
+      .from('tenants')
+      .select('id, code, name, role_names, fy_start_month')
+      .maybeSingle();
     if (error) throw error;
     return data
-      ? { id: data.id, code: data.code, name: data.name, roleNames: data.role_names ?? {}, fyStartMonth: data.fy_start_month ?? 4 }
+      ? {
+          id: data.id,
+          code: data.code,
+          name: data.name,
+          roleNames: data.role_names ?? {},
+          fyStartMonth: data.fy_start_month ?? 4,
+        }
       : null;
   }
 
   async memberships(userId: string): Promise<MyMembership[]> {
     const [members, teams] = await Promise.all([
-      this.db.from('members').select('team_id, name, role, can_write, sees_from').eq('user_id', userId).eq('active', true),
+      this.db
+        .from('members')
+        .select('team_id, name, role, can_write, sees_from')
+        .eq('user_id', userId)
+        .eq('active', true),
       this.db.from('teams').select('id, name'),
     ]);
     if (members.error) throw members.error;
