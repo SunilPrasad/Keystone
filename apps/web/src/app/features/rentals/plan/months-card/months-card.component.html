@@ -1,0 +1,58 @@
+<h3>
+  Months
+  <span class="ks-mini">target line, finance budget, history before deal logging, month lock</span>
+</h3>
+<div class="scroll">
+  <table class="ks-table">
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th class="r">Pod Target</th>
+        <th class="r">Override</th>
+        <th class="r">Target used</th>
+        @if (isAdmin()) {
+          <th class="r">Budget</th>
+        }
+        <th class="r">History</th>
+        <th>Lock</th>
+        @if (isAdmin()) {
+          <th></th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.month) {
+        <tr [class.hl]="row.month === chosenMonth()" [attr.data-month]="row.month">
+          <td>{{ row.month | monthName }}</td>
+          <td class="r">{{ row.podTarget === null ? '—' : (row.podTarget | rupees) }}</td>
+          <td class="r">{{ row.override === null ? '—' : (row.override | rupees) }}</td>
+          <td class="r">{{ row.targetUsed | rupees }}</td>
+          @if (isAdmin()) {
+            <td class="r">{{ row.budget === null ? '—' : (row.budget | rupees) }}</td>
+          }
+          <td class="r">
+            @if (row.isBeforeLogging) {
+              {{ row.historyBrokerage === null ? 'not typed' : (row.historyBrokerage | rupees) }}
+              @if (row.historyRented !== null) {
+                · {{ row.historyRented }} rented
+              }
+            } @else {
+              <span class="ks-mini">deals</span>
+            }
+          </td>
+          <td>{{ row.isLocked ? 'Locked' : '' }}</td>
+          @if (isAdmin()) {
+            <td class="actions">
+              @if (!row.isLocked) {
+                <button mat-button type="button" (click)="edit.emit(row)">Edit</button>
+                <button mat-button type="button" (click)="lock.emit(row)">Lock</button>
+              } @else {
+                <button mat-button type="button" (click)="unlock.emit(row)">Unlock</button>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

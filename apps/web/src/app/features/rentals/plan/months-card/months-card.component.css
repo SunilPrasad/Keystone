@@ -1,0 +1,7 @@
+.scroll {
+  overflow-x: auto;
+}
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}

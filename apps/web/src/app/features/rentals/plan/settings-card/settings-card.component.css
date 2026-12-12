@@ -1,0 +1,17 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.scroll {
+  overflow-x: auto;
+}
+tr.gone td {
+  color: var(--ks-muted);
+}
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}

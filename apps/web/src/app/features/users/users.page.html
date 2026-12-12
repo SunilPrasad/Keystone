@@ -1,0 +1,64 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load the users: {{ error() }}</p>
+}
+<h2 class="ks-h2">Users</h2>
+
+<section class="ks-card">
+  <div class="head">
+    <h3>Access list <span class="ks-mini">one row per person and role</span></h3>
+    <button mat-stroked-button type="button" (click)="add()">Add a person</button>
+  </div>
+  <table class="ks-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Enters data</th>
+        <th>Sees from</th>
+        <th>Signed in</th>
+        <th>Active</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (member of members(); track member.id) {
+        <tr [class.gone]="!member.active" [attr.data-member]="member.id">
+          <td>{{ member.name }}</td>
+          <td>{{ member.email }}</td>
+          <td>{{ roleLabel[member.role] }}</td>
+          <td>{{ member.canWrite ? 'Yes' : '' }}</td>
+          <td>{{ member.seesFrom ? (member.seesFrom | monthName) : 'All' }}</td>
+          <td>{{ member.userId ? 'Yes' : 'Not yet' }}</td>
+          <td>{{ member.active ? 'Yes' : 'No' }}</td>
+          <td class="r">
+            <button mat-button type="button" (click)="change(member)">Change</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="ks-note">
+    Today people sign in with a username login. Creating, resetting and deactivating username logins
+    here, and "Continue with Google" for the emails above, need the login server function: it is
+    written (supabase/functions/manage-login) but not switched on yet.
+  </p>
+</section>
+
+<section class="ks-card">
+  <h3>Login log <span class="ks-mini">the last 100</span></h3>
+  @if (loginLog().length) {
+    <table class="ks-table">
+      <tbody>
+        @for (entry of loginLog(); track entry.id) {
+          <tr>
+            <td class="when">{{ entry.at.slice(0, 16).replace('T', ' ') }}</td>
+            <td>{{ loginLine(entry) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="ks-note">{{ isLoading() ? 'Loading…' : 'Nothing yet.' }}</p>
+  }
+</section>

@@ -1,0 +1,17 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+tr.gone td {
+  color: var(--ks-muted);
+}
+.when {
+  white-space: nowrap;
+  width: 1%;
+}
+.error {
+  color: var(--ks-crit);
+}

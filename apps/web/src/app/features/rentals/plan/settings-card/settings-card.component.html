@@ -1,0 +1,18 @@
+<div class="head">
+  <h3>
+    Team settings <span class="ks-mini">in force in {{ chosenMonth() | monthName }}</span>
+  </h3>
+  @if (isAdmin()) {
+    <button mat-stroked-button type="button" (click)="edit.emit()">Change from this month</button>
+  }
+</div>
+<table class="ks-table">
+  <tbody>
+    @for (line of lines(); track line.label) {
+      <tr>
+        <td>{{ line.label }}</td>
+        <td class="r">{{ line.value }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Benchmarks, DEFAULT_BENCHMARKS, PostingsMonthInput } from '@keystone/rules';
 import { Supabase } from '../core/supabase';
 import { friendlyError, Raw, toRequiredDay } from './convert';
+import { SettingsRepository } from './settings.repository';
 
 /** The team's own counts for a month (RNT-FUN-001). Null = not entered. */
 export interface TeamCounts {
@@ -121,6 +122,7 @@ function toMonth(d: Raw): FunnelMonth {
 @Injectable({ providedIn: 'root' })
 export class FunnelRepository {
   private readonly db = inject(Supabase).client;
+  private readonly settings = inject(SettingsRepository);
 
   /** The month's funnel, or null for those who may not see it. */
   async month(teamId: string, month: string): Promise<FunnelMonth | null> {
@@ -229,20 +231,6 @@ export class FunnelRepository {
       band_low: b.bandLow,
       band_high: b.bandHigh,
     };
-    const { data: existing } = await this.db
-      .from('settings')
-      .select('version')
-      .eq('team_id', teamId)
-      .eq('key', 'rentals.benchmarks')
-      .eq('from_month', fromMonth)
-      .maybeSingle();
-    const { error } = await this.db.rpc('save_setting', {
-      p_team: teamId,
-      p_key: 'rentals.benchmarks',
-      p_from_month: fromMonth,
-      p_value: value,
-      p_expected_version: existing?.version ?? null,
-    });
-    return error ? friendlyError(error.message) : null;
+    return this.settings.save(teamId, 'rentals.benchmarks', fromMonth, value);
   }
 }

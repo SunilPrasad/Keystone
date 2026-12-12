@@ -1,0 +1,135 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load the log: {{ error() }}</p>
+}
+<h2 class="ks-h2">Log</h2>
+
+<section class="ks-card">
+  <h3>Deleted <span class="ks-mini">the last 30 days · an admin can restore them</span></h3>
+  @if (deleted().length) {
+    <table class="ks-table">
+      <thead>
+        <tr>
+          <th>Record</th>
+          <th>Area</th>
+          <th>Deleted</th>
+          <th>By</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (record of deleted(); track record.id) {
+          <tr [attr.data-deleted]="record.id">
+            <td>{{ record.label }}</td>
+            <td>{{ areaLabel(record.tableName) }}</td>
+            <td>{{ record.deletedAt.slice(0, 10) }}</td>
+            <td>{{ deletedBy(record) }}</td>
+            <td class="r">
+              <button mat-button type="button" (click)="restore(record)">Restore</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="ks-note">Nothing deleted in the last 30 days.</p>
+  }
+</section>
+
+<section class="ks-card">
+  <h3>Changes <span class="ks-mini">newest first · 100 a page</span></h3>
+  <div class="filters">
+    <label class="ks-label"
+      >Person
+      <select #person (change)="setFilter({ userId: person.value || null })" aria-label="Person">
+        <option value="">Everyone</option>
+        @for (p of people(); track p.userId) {
+          <option [value]="p.userId" [selected]="p.userId === filter().userId">{{ p.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="ks-label"
+      >Area
+      <select #area (change)="setFilter({ tableName: area.value || null })" aria-label="Area">
+        <option value="">All areas</option>
+        @for (a of areas; track a.value) {
+          <option [value]="a.value" [selected]="a.value === filter().tableName">
+            {{ a.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="ks-label"
+      >From
+      <input
+        #from
+        type="date"
+        [value]="filter().from ?? ''"
+        (change)="setFilter({ from: from.value || null })"
+        aria-label="From"
+      />
+    </label>
+    <label class="ks-label"
+      >To
+      <input
+        #to
+        type="date"
+        [value]="filter().to ?? ''"
+        (change)="setFilter({ to: to.value || null })"
+        aria-label="To"
+      />
+    </label>
+    <button mat-button type="button" (click)="clearFilter()">Clear</button>
+  </div>
+
+  @if (entries().length) {
+    <table class="ks-table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Who</th>
+          <th>Area</th>
+          <th>What</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.id) {
+          <tr [attr.data-entry]="entry.id">
+            <td class="when">{{ entry.at.slice(0, 16).replace('T', ' ') }}</td>
+            <td>{{ who(entry) }}</td>
+            <td>{{ areaLabel(entry.tableName) }}</td>
+            <td>
+              <b>{{ actionText(entry) }}</b> {{ entry.rowLabel }}
+              @if (entry.reason) {
+                <span class="ks-mini">— {{ entry.reason }}</span>
+              }
+              @for (line of changeLines(entry); track line) {
+                <div class="line">{{ line }}</div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="ks-note">{{ isLoading() ? 'Loading…' : 'No changes match.' }}</p>
+  }
+  <div class="pages">
+    <button
+      mat-button
+      type="button"
+      [disabled]="filter().page === 0"
+      (click)="setFilter({ page: filter().page - 1 })"
+    >
+      Newer
+    </button>
+    <span class="ks-mini">page {{ filter().page + 1 }}</span>
+    <button
+      mat-button
+      type="button"
+      [disabled]="!hasMore()"
+      (click)="setFilter({ page: filter().page + 1 })"
+    >
+      Older
+    </button>
+  </div>
+</section>

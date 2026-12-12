@@ -1,0 +1,71 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<form (submit)="save($event)">
+  <mat-dialog-content>
+    @if (data.note) {
+      <p class="ks-note note">{{ data.note }}</p>
+    }
+    <div class="grid">
+      @for (field of data.fields; track field.key) {
+        @switch (field.kind) {
+          @case ('toggle') {
+            <mat-slide-toggle
+              class="wide"
+              [name]="field.key"
+              [checked]="!!typed()[field.key]"
+              [disabled]="!!field.readOnly"
+              (change)="set(field.key, $event.checked)"
+              >{{ field.label }}</mat-slide-toggle
+            >
+          }
+          @case ('choice') {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ field.label }}</mat-label>
+              <mat-select
+                [value]="text(field.key)"
+                [disabled]="!!field.readOnly"
+                (selectionChange)="set(field.key, $event.value)"
+                [attr.data-key]="field.key"
+              >
+                @for (choice of field.choices ?? []; track choice.value) {
+                  <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+                }
+              </mat-select>
+              @if (field.hint) {
+                <mat-hint>{{ field.hint }}</mat-hint>
+              }
+            </mat-form-field>
+          }
+          @default {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ field.label }}</mat-label>
+              <input
+                #input
+                matInput
+                [type]="field.kind === 'date' ? 'date' : 'text'"
+                [attr.inputmode]="
+                  field.kind === 'count' ? 'numeric' : field.kind === 'decimal' ? 'decimal' : null
+                "
+                [name]="field.key"
+                [readonly]="!!field.readOnly"
+                [value]="text(field.key)"
+                (input)="set(field.key, input.value)"
+              />
+              @if (field.hint) {
+                <mat-hint>{{ field.hint }}</mat-hint>
+              }
+            </mat-form-field>
+          }
+        }
+      }
+    </div>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="isSaving()">
+      {{ data.saveLabel ?? 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

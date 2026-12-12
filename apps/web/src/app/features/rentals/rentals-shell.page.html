@@ -30,7 +30,11 @@
       <a routerLink="deals" routerLinkActive="on">Deals</a>
     }
     @if (ctx.canSeePlan()) {
-      <a routerLink="roster" routerLinkActive="on">Plan</a>
+      <a routerLink="plan" routerLinkActive="on">Plan</a>
+    }
+    @if (ctx.isAdmin()) {
+      <a routerLink="log" routerLinkActive="on">Log</a>
+      <a routerLink="users" routerLinkActive="on">Users</a>
     }
   </ng-container>
 </ks-team-header>

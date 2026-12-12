@@ -33,6 +33,8 @@ export interface RosterRow {
   leftOn: string | null;
   inPodPay: boolean;
   canClose: boolean;
+  /** The member (login) this row belongs to, when linked. */
+  memberId: string | null;
   /** Fixed pay by month, newest first; empty when the reader may not see pay. */
   pay: { fromMonth: string; fixed: number }[];
 }
@@ -175,7 +177,7 @@ export class RentalsRepository {
     const [rows, pay] = await Promise.all([
       this.db
         .from('rentals_roster')
-        .select('id, name, designation, seat, joined_on, left_on, in_pod_pay, can_close')
+        .select('id, name, designation, seat, joined_on, left_on, in_pod_pay, can_close, member_id')
         .eq('team_id', teamId)
         .order('joined_on'),
       this.db
@@ -195,6 +197,7 @@ export class RentalsRepository {
       leftOn: toDay(r.left_on),
       inPodPay: r.in_pod_pay,
       canClose: r.can_close,
+      memberId: r.member_id,
       pay: (pay.data ?? [])
         .filter((p) => p.roster_id === r.id)
         .map((p) => ({ fromMonth: toRequiredDay(p.from_month), fixed: Number(p.fixed) })),

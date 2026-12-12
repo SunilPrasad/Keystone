@@ -1,0 +1,47 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load the plan: {{ error() }}</p>
+}
+<h2 class="ks-h2">Plan</h2>
+<p class="ks-lead">
+  {{
+    ctx.isAdmin()
+      ? 'Targets, budget, history, the roster and the team settings. Changes to a locked month are refused.'
+      : 'Read only: an admin changes the plan.'
+  }}
+</p>
+
+<section class="ks-card">
+  <ks-plan-months-card
+    [rows]="monthRows()"
+    [chosenMonth]="ctx.month()"
+    [isAdmin]="ctx.isAdmin()"
+    (edit)="editMonth($event)"
+    (lock)="lockMonth($event)"
+    (unlock)="unlockMonth($event)"
+  />
+</section>
+
+<section class="ks-card">
+  <ks-plan-roster-card
+    [rows]="rosterRows()"
+    [chosenMonth]="ctx.month()"
+    [seesPay]="seesPay()"
+    [isAdmin]="ctx.isAdmin()"
+    (add)="addPerson()"
+    (change)="changePerson($event)"
+    (changePay)="changePay($event)"
+  />
+</section>
+
+@if (settings(); as current) {
+  <section class="ks-card">
+    <ks-plan-settings-card
+      [settings]="current"
+      [chosenMonth]="ctx.month()"
+      [isAdmin]="ctx.isAdmin()"
+      (edit)="editSettings()"
+    />
+  </section>
+} @else if (isLoading()) {
+  <p class="ks-lead">Loading…</p>
+}

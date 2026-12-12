@@ -23,6 +23,7 @@ export const ROSTER: RosterRow[] = [
     leftOn: null,
     inPodPay: true,
     canClose: false,
+    memberId: null,
     pay: [{ fromMonth: '2026-04-01', fixed: 35000 }],
   },
   {
@@ -34,6 +35,7 @@ export const ROSTER: RosterRow[] = [
     leftOn: null,
     inPodPay: true,
     canClose: false,
+    memberId: null,
     pay: [{ fromMonth: '2026-04-01', fixed: 25000 }],
   },
   {
@@ -45,6 +47,7 @@ export const ROSTER: RosterRow[] = [
     leftOn: '2026-08-31',
     inPodPay: true,
     canClose: false,
+    memberId: null,
     pay: [],
   },
 ];

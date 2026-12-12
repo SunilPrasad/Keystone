@@ -24,9 +24,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/rentals/deals/deals.page').then((m) => m.DealsPage),
       },
       {
-        path: 'roster',
-        loadComponent: () =>
-          import('./features/rentals/roster/roster.page').then((m) => m.RosterPage),
+        path: 'plan',
+        loadComponent: () => import('./features/rentals/plan/plan.page').then((m) => m.PlanPage),
+      },
+      {
+        path: 'log',
+        loadComponent: () => import('./features/log/log.page').then((m) => m.LogPage),
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/users/users.page').then((m) => m.UsersPage),
       },
     ],
   },

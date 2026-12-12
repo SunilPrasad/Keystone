@@ -1,0 +1,63 @@
+<div class="head">
+  <h3>
+    Roster
+    <span class="ks-mini"
+      >people not on the team in {{ chosenMonth() | monthName }} are greyed</span
+    >
+  </h3>
+  @if (isAdmin()) {
+    <button mat-stroked-button type="button" (click)="add.emit()">Add a person</button>
+  }
+</div>
+<div class="scroll">
+  <table class="ks-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Designation</th>
+        <th>Pay seat</th>
+        <th>Joined</th>
+        <th>Left</th>
+        <th>Pod Pay</th>
+        <th>Can close</th>
+        <th>Login</th>
+        @if (seesPay()) {
+          <th class="r">Fixed</th>
+        }
+        @if (isAdmin()) {
+          <th></th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of rows(); track item.row.id) {
+        <tr [class.gone]="!item.isOnTeam" [attr.data-roster]="item.row.id">
+          <td>{{ item.row.name }}</td>
+          <td>{{ item.row.designation }}</td>
+          <td>{{ seatLabel[item.row.seat] }}</td>
+          <td>{{ item.row.joinedOn | day }}</td>
+          <td>{{ item.row.leftOn ? (item.row.leftOn | day) : '' }}</td>
+          <td>{{ item.row.inPodPay ? 'Yes' : '' }}</td>
+          <td>{{ item.row.canClose ? 'Yes' : '' }}</td>
+          <td>{{ item.memberName }}</td>
+          @if (seesPay()) {
+            <td class="r">
+              @if (item.fixed; as fixed) {
+                {{ fixed.amount | rupees }}
+                <span class="ks-mini">from {{ fixed.fromMonth | monthName }}</span>
+              } @else {
+                —
+              }
+            </td>
+          }
+          @if (isAdmin()) {
+            <td class="actions">
+              <button mat-button type="button" (click)="change.emit(item.row)">Change</button>
+              <button mat-button type="button" (click)="changePay.emit(item.row)">Pay</button>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
