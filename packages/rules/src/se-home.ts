@@ -117,8 +117,8 @@ export function nextRevenueStep(
   plan: RevenuePlan,
   split = 1,
 ): RevenueStep | null {
-  const at = (level: number) =>
-    Math.round(revenueIncentive(level, levels, plan) / Math.max(1, split));
+  const incentiveAt = (brokerage: number) =>
+    Math.round(revenueIncentive(brokerage, levels, plan) / Math.max(1, split));
   if (value < levels.threshold)
     return { level: 'first', at: levels.threshold, gap: levels.threshold - value, amount: 0 };
   if (value < levels.target)
@@ -126,14 +126,14 @@ export function nextRevenueStep(
       level: 'target',
       at: levels.target,
       gap: levels.target - value,
-      amount: at(levels.target),
+      amount: incentiveAt(levels.target),
     };
   if (value < levels.excellent) {
     return {
       level: 'excellent',
       at: levels.excellent,
       gap: levels.excellent - value,
-      amount: at(levels.excellent),
+      amount: incentiveAt(levels.excellent),
     };
   }
   return null;

@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import { Step } from '@keystone/rules';
+import { DepthGate, Step } from '@keystone/rules';
 import { percent, rate } from '../../../../shared/format';
+import { depthGateText } from '../../depth-words';
 
 /** Each step's conversion against its benchmark, coloured, with the weakest step named and the
  *  depth gate (RNT-FUN-003, RNT-FUN-007). Agent-client counts never enter. */
@@ -13,7 +14,8 @@ export class ConversionGridComponent {
   readonly steps = input.required<Step[]>();
   readonly weakest = input<Step | null>(null);
   readonly depth = input<number | null>(null);
-  readonly gate = input.required<{ open: boolean; text: string }>();
+  readonly gate = input.required<DepthGate>();
+  protected readonly gateText = computed(() => depthGateText(this.gate()));
   readonly depthGate = input.required<number>();
   readonly band = input.required<[number, number]>();
 

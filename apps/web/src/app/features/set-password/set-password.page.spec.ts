@@ -23,12 +23,12 @@ describe('Set your password page (PLT-008)', () => {
     return { fixture, el, q };
   }
 
-  it('states the password rule', async () => {
+  it('PLT-004 states the password rule', async () => {
     const { el } = await render();
     expect(el.textContent).toContain('8 to 72 characters, with at least one digit');
   });
 
-  it('saves both typed passwords and goes on when they are accepted', async () => {
+  it('PLT-004 saves both typed passwords and goes on when they are accepted', async () => {
     const { fixture, q } = await render();
     session.setPassword.mockImplementation(async () => {
       session.state.set('ready');
@@ -43,7 +43,7 @@ describe('Set your password page (PLT-008)', () => {
     expect(navigate).toHaveBeenCalledWith('/');
   });
 
-  it('shows why a password is refused and stays on the page', async () => {
+  it('PLT-004 shows why a password is refused and stays on the page', async () => {
     const { fixture, q } = await render();
     session.setPassword.mockResolvedValue('Include at least one digit.');
     type(q<HTMLInputElement>('input[name=new-password]'), 'nodigits');
@@ -55,7 +55,7 @@ describe('Set your password page (PLT-008)', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('can sign out instead', async () => {
+  it('PLT-004 can sign out instead', async () => {
     const { fixture, q } = await render();
     q<HTMLButtonElement>('button.link').click();
     await fixture.whenStable();

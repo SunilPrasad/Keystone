@@ -5,20 +5,23 @@
 import {
   backSolve,
   Benchmarks,
-  conversion,
   coordinatorShares,
   Counts,
-  depthGate,
-  depthOf,
-  implausible,
   Need,
   Plan,
   PlanStage,
   splitPlan,
-  Step,
-  weakestStep,
   whatItTakes,
 } from './funnel';
+import {
+  conversion,
+  DepthGate,
+  depthGate,
+  depthOf,
+  implausible,
+  Step,
+  weakestStep,
+} from './funnel-conversion';
 
 export interface FunnelCoordinatorInput {
   id: string;
@@ -63,7 +66,7 @@ export interface FunnelPart {
   steps: Step[];
   weakest: Step | null;
   depth: number | null;
-  gate: { open: boolean; text: string };
+  gate: DepthGate;
   /** Running month only. */
   takes: Need[] | null;
 }
@@ -87,11 +90,14 @@ export interface FunnelView {
   unassigned: number;
 }
 
-const sum = (xs: (number | null)[]) =>
-  xs.some((x) => x != null) ? xs.reduce<number>((t, x) => t + (x ?? 0), 0) : null;
+/** The sum of the counts entered; null when none is. */
+const sumEntered = (counts: (number | null)[]) =>
+  counts.some((count) => count != null)
+    ? counts.reduce<number>((total, count) => total + (count ?? 0), 0)
+    : null;
 
-function part(counts: Counts, plan: Plan, i: FunnelInput): FunnelPart {
-  const steps = conversion(counts, i.benchmarks);
+function funnelPart(counts: Counts, plan: Plan, input: FunnelInput): FunnelPart {
+  const steps = conversion(counts, input.benchmarks);
   const depth = depthOf(counts.snt, counts.visited);
   return {
     counts,
@@ -99,40 +105,44 @@ function part(counts: Counts, plan: Plan, i: FunnelInput): FunnelPart {
     steps,
     weakest: weakestStep(steps),
     depth,
-    gate: depthGate(depth, i.depthGate),
-    takes: i.workingDaysLeft == null ? null : whatItTakes(plan, counts, i.workingDaysLeft),
+    gate: depthGate(depth, input.depthGate),
+    takes: input.workingDaysLeft == null ? null : whatItTakes(plan, counts, input.workingDaysLeft),
   };
 }
 
-export function funnelView(i: FunnelInput): FunnelView {
-  const cs = i.coordinators;
+export function funnelView(input: FunnelInput): FunnelView {
+  const coordinators = input.coordinators;
   const counts: Counts = {
-    postings: i.team.postings,
-    leads: i.team.leads,
-    prospects: i.team.prospects,
-    visited: sum(cs.map((c) => c.visited)),
-    snt: sum(cs.map((c) => c.snt)),
-    offers: sum(cs.map((c) => c.offers)),
-    rented: i.rentedOwn,
+    postings: input.team.postings,
+    leads: input.team.leads,
+    prospects: input.team.prospects,
+    visited: sumEntered(coordinators.map((c) => c.visited)),
+    snt: sumEntered(coordinators.map((c) => c.snt)),
+    offers: sumEntered(coordinators.map((c) => c.offers)),
+    rented: input.rentedOwn,
   };
-  const plan = backSolve(i.target, i.netPerDeal, i.benchmarks, i.depthGate);
+  const plan = backSolve(input.target, input.netPerDeal, input.benchmarks, input.depthGate);
   const shares = coordinatorShares(
-    cs.filter((c) => c.active).map((c) => c.id),
-    i.shares,
+    coordinators.filter((c) => c.active).map((c) => c.id),
+    input.shares,
   );
   return {
-    team: { ...part(counts, plan, i), scheduled: i.team.scheduled, flagged: implausible(counts) },
-    agr: {
-      visited: sum(cs.map((c) => c.agrVisited)),
-      snt: sum(cs.map((c) => c.agrSnt)),
-      offers: sum(cs.map((c) => c.agrOffers)),
-      rented: i.agrRented,
+    team: {
+      ...funnelPart(counts, plan, input),
+      scheduled: input.team.scheduled,
+      flagged: implausible(counts),
     },
-    coordinators: cs.map((c) => {
+    agr: {
+      visited: sumEntered(coordinators.map((c) => c.agrVisited)),
+      snt: sumEntered(coordinators.map((c) => c.agrSnt)),
+      offers: sumEntered(coordinators.map((c) => c.agrOffers)),
+      rented: input.agrRented,
+    },
+    coordinators: coordinators.map((c) => {
       const share = shares[c.id] ?? 0;
       const own: Counts = { visited: c.visited, snt: c.snt, offers: c.offers, rented: c.rentedOwn };
       return {
-        ...part(own, splitPlan(plan, share), i),
+        ...funnelPart(own, splitPlan(plan, share), input),
         id: c.id,
         name: c.name,
         active: c.active,
@@ -143,6 +153,6 @@ export function funnelView(i: FunnelInput): FunnelView {
         points: c.points,
       };
     }),
-    unassigned: i.unassigned,
+    unassigned: input.unassigned,
   };
 }

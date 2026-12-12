@@ -15,7 +15,7 @@ describe('You are signed in page (PLT-009)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the person, their company, team and role', async () => {
+  it('PLT-009 shows the person, their company, team and role', async () => {
     const el = await render(lhsAdmin());
     expect(el.textContent).toContain('Sunil Prasad');
     expect(el.textContent).toContain('sunil');
@@ -26,7 +26,7 @@ describe('You are signed in page (PLT-009)', () => {
     expect(row).toContain('Yes');
   });
 
-  it("uses the company's own name for a role", async () => {
+  it("PLT-009 uses the company's own name for a role", async () => {
     const el = await render(
       lhsAdmin({
         memberships: [
@@ -44,12 +44,12 @@ describe('You are signed in page (PLT-009)', () => {
     expect(el.querySelector('tbody tr')?.textContent).toContain('Sales Executive');
   });
 
-  it('warns an admin that admin rights are off without the second step (D-024)', async () => {
+  it('SEC-010 warns an admin that admin rights are off without the second step (D-024)', async () => {
     const el = await render(lhsAdmin({ twoStepDone: false }));
     expect(el.querySelector('.note')?.textContent).toContain('Admin rights are off');
   });
 
-  it('shows no warning once the second step is done, or for someone who is not an admin', async () => {
+  it('SEC-010 shows no warning once the second step is done, or for someone who is not an admin', async () => {
     expect((await render(lhsAdmin({ twoStepDone: true }))).querySelector('.note')).toBeNull();
     TestBed.resetTestingModule();
     const el = await render(

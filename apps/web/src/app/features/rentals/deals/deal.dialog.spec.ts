@@ -39,21 +39,21 @@ describe('Add / change deal (RNT-DEAL-001 to RNT-DEAL-004)', () => {
     return { el, rentals, close, input, submit, fixture };
   }
 
-  it('says what is missing instead of saving', async () => {
+  it('RNT-DEAL-001 says what is missing instead of saving', async () => {
     const { el, rentals, submit } = await render();
     await submit();
     expect(el.querySelector('.error')?.textContent).toContain('Type the property');
     expect(rentals.saveDeal).not.toHaveBeenCalled();
   });
 
-  it('shows net as gross × share while typing (RNT-DEAL-002)', async () => {
+  it('RNT-DEAL-002 shows net as gross × share while typing', async () => {
     const { el, input, fixture } = await render({ deal: deal({ dealType: 'Intake', gross: 0 }) });
     type(input('gross'), '40k');
     await fixture.whenStable();
     expect(el.textContent).toContain('Net ₹20,000');
   });
 
-  it('refuses a move-in before the deal date', async () => {
+  it('RNT-DEAL-005 refuses a move-in before the deal date', async () => {
     const { el, rentals, submit } = await render({
       deal: deal({ dealDate: '2026-12-08', moveIn: '2026-12-05' }),
     });
@@ -62,7 +62,7 @@ describe('Add / change deal (RNT-DEAL-001 to RNT-DEAL-004)', () => {
     expect(rentals.saveDeal).not.toHaveBeenCalled();
   });
 
-  it('saves a complete deal and closes', async () => {
+  it('RNT-DEAL-001 saves a complete deal and closes', async () => {
     const { rentals, close, submit } = await render({ deal: deal() });
     await submit();
     expect(rentals.saveDeal).toHaveBeenCalledWith(
@@ -73,7 +73,7 @@ describe('Add / change deal (RNT-DEAL-001 to RNT-DEAL-004)', () => {
     expect(close).toHaveBeenCalledWith(true);
   });
 
-  it('a collected date makes the deal collected (RNT-DEAL-004)', async () => {
+  it('RNT-DEAL-004 a collected date makes the deal collected', async () => {
     const { rentals, submit } = await render({ deal: deal({ collectedOn: '2026-12-06' }) });
     await submit();
     expect(rentals.saveDeal).toHaveBeenCalledWith(
@@ -83,7 +83,7 @@ describe('Add / change deal (RNT-DEAL-001 to RNT-DEAL-004)', () => {
     );
   });
 
-  it('offers as closers only people on the roster on the deal date', async () => {
+  it('RNT-DEAL-003 offers as closers only people on the roster on the deal date', async () => {
     const { fixture } = await render({ deal: deal() });
     const names = (fixture.componentInstance as unknown as { closers: () => { name: string }[] })
       .closers()
@@ -102,7 +102,7 @@ describe('Add / change deal (RNT-DEAL-001 to RNT-DEAL-004)', () => {
   };
   const nikhil = { ...meera, id: 'c2', name: 'Nikhil More', joinedOn: '2026-11-16' };
 
-  it('one active coordinator: no coordinator box, and none is saved', async () => {
+  it('RNT-DEAL-003 one active coordinator: no coordinator box, and none is saved', async () => {
     const { el, rentals, submit } = await render({
       deal: deal({ dealDate: '2026-10-20', moveIn: '2026-10-25', coordinatorId: 'c1' }),
       roster: [...ROSTER, meera, nikhil],
@@ -116,7 +116,7 @@ describe('Add / change deal (RNT-DEAL-001 to RNT-DEAL-004)', () => {
     );
   });
 
-  it('two coordinators in the month: the box appears', async () => {
+  it('RNT-DEAL-003 two coordinators in the month: the box appears', async () => {
     const { el } = await render({ deal: deal(), roster: [...ROSTER, meera, nikhil] });
     expect(el.querySelector('mat-select[name="coordinator"]')).not.toBeNull();
   });

@@ -23,6 +23,10 @@ export interface ChartWords {
   xTitle: string;
   count: boolean;
   bonus: number;
+  /** One caption per band, lines split by "\n". */
+  captions: string[];
+  /** "₹25k more to Target", or empty. */
+  arrow: string;
 }
 
 /** The "My incentive" graph: the zones behind, the payout steps, the marker and the arrow to the
@@ -39,10 +43,10 @@ export function incentiveChart(g: Curve, w: ChartWords): ChartConfiguration<'sca
         scales: { x },
       } = c;
       ctx.save();
-      for (const b of g.bands) {
+      g.bands.forEach((b, bandIndex) => {
         const x0 = Math.max(ca.left, x.getPixelForValue(b.from));
         const x1 = Math.min(ca.right, x.getPixelForValue(b.to));
-        if (x1 <= x0) continue;
+        if (x1 <= x0) return;
         const v = ZONE_VAR[b.zone];
         ctx.fillStyle = css(c.canvas, `--ks-z-${v}-s`, '#f3f4f6');
         ctx.fillRect(x0, ca.top, x1 - x0, ca.bottom - ca.top);
@@ -63,11 +67,11 @@ export function incentiveChart(g: Curve, w: ChartWords): ChartConfiguration<'sca
           ctx.fillText(ZONE_NAME[b.zone], x0 + 8, ca.top + 15);
         ctx.font = '11px sans-serif';
         ctx.fillStyle = '#5d6b7a';
-        b.caption.split('\n').forEach((line, i) => {
+        (w.captions[bandIndex] ?? '').split('\n').forEach((line, i) => {
           if (line && ctx.measureText(line).width <= room)
             ctx.fillText(line, x0 + 8, ca.top + 30 + i * 14);
         });
-      }
+      });
       ctx.restore();
     },
     afterDatasetsDraw(c) {
@@ -91,9 +95,9 @@ export function incentiveChart(g: Curve, w: ChartWords): ChartConfiguration<'sca
         ctx.fillStyle = LINE;
         ctx.font = '700 12px sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(rupees(s.amount) + (s.name === 'target' ? ' at Target' : ''), px - 9, py - 8);
+        ctx.fillText(rupees(s.amount) + (s.level === 'target' ? ' at Target' : ''), px - 9, py - 8);
       }
-      const tg = g.steps.find((s) => s.name === 'target');
+      const tg = g.steps.find((s) => s.level === 'target');
       if (tg && w.bonus > 0) {
         const note = `includes +${rupees(w.bonus)} bonus at Target`;
         ctx.fillStyle = '#5d6b7a';
@@ -137,7 +141,7 @@ export function incentiveChart(g: Curve, w: ChartWords): ChartConfiguration<'sca
       ctx.font = '12px sans-serif';
       ctx.fillText(l2, bx + bw / 2, by + 32);
       // the arrow to the next step
-      if (g.next && g.arrow) {
+      if (g.next && w.arrow) {
         const ax = x.getPixelForValue(g.next.at),
           ay = y.getPixelForValue(Math.max(0, (y.max as number) * 0.12));
         if (ax > mx + 14) {
@@ -156,8 +160,8 @@ export function incentiveChart(g: Curve, w: ChartWords): ChartConfiguration<'sca
           ctx.font = '700 13px sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText(
-            g.arrow,
-            Math.max(ca.left + 2, Math.min(mx + 10, ca.right - ctx.measureText(g.arrow).width - 2)),
+            w.arrow,
+            Math.max(ca.left + 2, Math.min(mx + 10, ca.right - ctx.measureText(w.arrow).width - 2)),
             ay - 8,
           );
         }

@@ -5,21 +5,21 @@
 
 /** ₹5,25,000 (negative: −₹22,000). */
 export function rupees(amount: number): string {
-  const n = Math.round(amount);
-  const sign = n < 0 ? '−' : '';
-  return `${sign}₹${Math.abs(n).toLocaleString('en-IN')}`;
+  const whole = Math.round(amount);
+  const sign = whole < 0 ? '−' : '';
+  return `${sign}₹${Math.abs(whole).toLocaleString('en-IN')}`;
 }
 
 /** ₹5.25L · ₹25k · ₹1.2Cr · ₹900 (negative: −₹22k). */
 export function rupeesShort(amount: number): string {
-  const n = Math.round(amount);
-  const sign = n < 0 ? '−' : '';
-  const a = Math.abs(n);
-  const trim = (x: number, d: number) => x.toFixed(d).replace(/\.?0+$/, '');
-  if (a >= 1_00_00_000) return `${sign}₹${trim(a / 1_00_00_000, 2)}Cr`;
-  if (a >= 1_00_000) return `${sign}₹${trim(a / 1_00_000, 2)}L`;
-  if (a >= 1_000) return `${sign}₹${trim(a / 1_000, 1)}k`;
-  return `${sign}₹${a}`;
+  const whole = Math.round(amount);
+  const sign = whole < 0 ? '−' : '';
+  const size = Math.abs(whole);
+  const trim = (value: number, decimals: number) => value.toFixed(decimals).replace(/\.?0+$/, '');
+  if (size >= 1_00_00_000) return `${sign}₹${trim(size / 1_00_00_000, 2)}Cr`;
+  if (size >= 1_00_000) return `${sign}₹${trim(size / 1_00_000, 2)}L`;
+  if (size >= 1_000) return `${sign}₹${trim(size / 1_000, 1)}k`;
+  return `${sign}₹${size}`;
 }
 
 /**
@@ -27,12 +27,14 @@ export function rupeesShort(amount: number): string {
  * Returns null when it is not an amount.
  */
 export function parseRupees(typed: string): number | null {
-  const t = typed
+  const cleaned = typed
     .trim()
     .replace(/[₹,\s]/g, '')
     .toLowerCase();
-  const m = /^(\d+(?:\.\d+)?)(k|l|cr)?$/.exec(t);
-  if (!m) return null;
-  const unit = m[2] === 'k' ? 1_000 : m[2] === 'l' ? 1_00_000 : m[2] === 'cr' ? 1_00_00_000 : 1;
-  return Math.round(Number(m[1]) * unit);
+  const match = /^(\d+(?:\.\d+)?)(k|l|cr)?$/.exec(cleaned);
+  if (!match) return null;
+  const [, number, suffix] = match;
+  const unit =
+    suffix === 'k' ? 1_000 : suffix === 'l' ? 1_00_000 : suffix === 'cr' ? 1_00_00_000 : 1;
+  return Math.round(Number(number) * unit);
 }

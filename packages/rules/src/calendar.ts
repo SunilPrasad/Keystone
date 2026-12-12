@@ -10,44 +10,82 @@ export type IsoDate = string;
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 function parts(date: IsoDate): [number, number, number] {
-  const [y, m, d] = date.split('-').map(Number);
-  return [y, m, d];
+  const [year, month, day] = date.split('-').map(Number);
+  return [year, month, day];
 }
 
-function weekday(y: number, m: number, d: number): Weekday {
-  return new Date(Date.UTC(y, m - 1, d)).getUTCDay() as Weekday;
+function weekday(year: number, month: number, day: number): Weekday {
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay() as Weekday;
 }
 
-function daysInMonth(y: number, m: number): number {
-  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
 /** Working days from the 1st to `upToDay` (inclusive) of the month of `date`. */
 function countWorking(
-  y: number,
-  m: number,
+  year: number,
+  month: number,
   upToDay: number,
   weeklyOff: readonly Weekday[],
 ): number {
-  let n = 0;
-  for (let d = 1; d <= upToDay; d++) if (!weeklyOff.includes(weekday(y, m, d))) n++;
-  return n;
+  let count = 0;
+  for (let day = 1; day <= upToDay; day++) {
+    if (!weeklyOff.includes(weekday(year, month, day))) count++;
+  }
+  return count;
 }
 
 /** Working days in the whole month containing `date`. */
 export function workingDaysInMonth(date: IsoDate, weeklyOff: readonly Weekday[]): number {
-  const [y, m] = parts(date);
-  return countWorking(y, m, daysInMonth(y, m), weeklyOff);
+  const [year, month] = parts(date);
+  return countWorking(year, month, daysInMonth(year, month), weeklyOff);
 }
 
 /** Working days from the 1st of the month up to and including `today`. */
 export function workingDaysElapsed(today: IsoDate, weeklyOff: readonly Weekday[]): number {
-  const [y, m, d] = parts(today);
-  return countWorking(y, m, d, weeklyOff);
+  const [year, month, day] = parts(today);
+  return countWorking(year, month, day, weeklyOff);
 }
 
 /** Pace to date = target × working days so far ÷ working days in the month (R-4.7.2). */
 export function paceToDate(target: number, today: IsoDate, weeklyOff: readonly Weekday[]): number {
   const total = workingDaysInMonth(today, weeklyOff);
   return total === 0 ? 0 : (target * workingDaysElapsed(today, weeklyOff)) / total;
+}
+
+/** Working days from `from` to `to` inclusive (same month), skipping the weekly off days. */
+function workingBetween(from: IsoDate, to: IsoDate, weeklyOff: readonly number[]): number {
+  let count = 0;
+  for (let time = Date.parse(from); time <= Date.parse(to); time += 86_400_000) {
+    if (!weeklyOff.includes(new Date(time).getUTCDay())) count++;
+  }
+  return count;
+}
+
+/**
+ * How much of a person's month has gone, by working days (old app scPace): for the running
+ * month, working days from their first day in the month to today ÷ their working days in the
+ * month; 1 for a past month, 0 for a future one. `from` / `to` are their joining and leaving dates.
+ */
+export function paceFraction(
+  month: IsoDate,
+  today: IsoDate,
+  weeklyOff: readonly number[],
+  from: IsoDate | null = null,
+  to: IsoDate | null = null,
+): number {
+  const first = `${month.slice(0, 7)}-01`;
+  const [year, monthNumber] = parts(first);
+  const last = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
+  if (today > last) return 1;
+  if (today < first) return 0;
+  const start = from && from > first ? from : first;
+  const end = to && to < last ? to : last;
+  if (start > end) return 0;
+  const workingInMonth = workingBetween(start, end, weeklyOff);
+  const upTo = today < end ? today : end;
+  return workingInMonth && upTo >= start
+    ? workingBetween(start, upTo, weeklyOff) / workingInMonth
+    : 0;
 }

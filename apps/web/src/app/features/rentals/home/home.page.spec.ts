@@ -71,26 +71,26 @@ describe('Rentals Home, team view (old app layout)', () => {
       (c) => c.querySelector('h4')?.textContent?.trim() === title,
     );
 
-  it('loads the whole financial year, Apr to Mar', async () => {
+  it('RNT-TGT-007 loads the whole financial year, Apr to Mar', async () => {
     const rentals = yearRentals();
     await render(rentals);
     expect(rentals.monthSummary).toHaveBeenCalledTimes(12);
     expect(rentals.monthSummary.mock.calls.map((c) => c[1])).toContain('2027-03-01');
   });
 
-  it('till-date card: target by pace, done and pending, red when behind', async () => {
+  it('RNT-TGT-006 till-date card: target by pace, done and pending, red when behind', async () => {
     const el = await render(yearRentals({ brokerage: 50000 }));
     expect(cell(el, 'MTD target (pace)')?.textContent).toContain('₹1.29L'); // 4,20,000 × 8 ÷ 26
     expect(cell(el, 'MTD pending')?.classList).toContain('neg');
   });
 
-  it('till-date card: green when ahead', async () => {
+  it('RNT-TGT-006 till-date card: green when ahead', async () => {
     const el = await render();
     expect(cell(el, 'MTD pending')?.classList).toContain('pos');
     expect(cell(el, 'MTD pending')?.textContent).toContain('+₹80.8k');
   });
 
-  it("shows the old app's tiles in its order", async () => {
+  it("RNT-TGT-006 shows the old app's tiles in its order", async () => {
     const el = await render();
     const labels = [...el.querySelectorAll('ks-stat-tile h4')].map((h) => h.textContent?.trim());
     expect(labels).toEqual([
@@ -105,32 +105,32 @@ describe('Rentals Home, team view (old app layout)', () => {
     ]);
   });
 
-  it('YTD tile counts closed months only', async () => {
+  it('RNT-TGT-007 YTD tile counts closed months only', async () => {
     const el = await render();
     expect(tile(el, 'YTD vs target')).toContain('₹32L of ₹33.6L through Nov-26');
   });
 
-  it('a past month shows the month variance', async () => {
+  it('RNT-TGT-006 a past month shows the month variance', async () => {
     const el = await render(yearRentals(), '2026-11-01');
     expect(tile(el, 'Month variance')).toContain('−₹20k');
     expect(tile(el, 'MTD pace')).toBe('');
   });
 
-  it('a sales executive sees no budget, Pod Pay or deal mix', async () => {
+  it('RNT-OV-007 a sales executive sees no budget, Pod Pay or deal mix', async () => {
     const el = await render(yearRentals({ podPay: null, levels: null }), '2026-12-01', false);
     expect(tile(el, 'vs finance budget')).toBe('');
     expect(el.textContent).not.toContain('Pod Pay');
     expect(el.querySelector('ks-deal-mix')).toBeNull();
   });
 
-  it('month table: twelve months and an FY total, chosen month highlighted', async () => {
+  it('RNT-TGT-007 month table: twelve months and an FY total, chosen month highlighted', async () => {
     const el = await render();
     const rows = el.querySelectorAll('ks-month-table tbody tr');
     expect(rows.length).toBe(13);
     expect(el.querySelector('ks-month-table tr.hl')?.textContent).toContain('Dec-26');
   });
 
-  it('deal mix: deals by type with net brokerage', async () => {
+  it('RNT-DEAL-002 deal mix: deals by type with net brokerage', async () => {
     const el = await render();
     const text = el.querySelector('ks-deal-mix')?.textContent?.replace(/\s+/g, ' ') ?? '';
     expect(text).toContain('Direct-Portfolio');
@@ -139,7 +139,7 @@ describe('Rentals Home, team view (old app layout)', () => {
   });
 
   // Spec 12 on Home: the depth gate on the Pod zone tile and the coordinator cards
-  it('Pod zone tile shows the depth gate (RNT-FUN-007)', async () => {
+  it('RNT-FUN-007 Pod zone tile shows the depth gate', async () => {
     const funnel = fakeFunnel((m) =>
       funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 20, snt: 104 })] }),
     );
@@ -147,7 +147,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(tile(el, 'Pod zone')).toContain('depth gate open'); // 104 ÷ 20 = 5.2
   });
 
-  it('depth below the gate is a warning only, never "no incentive"', async () => {
+  it('RNT-FUN-007 depth below the gate is a warning only, never "no incentive"', async () => {
     const funnel = fakeFunnel((m) =>
       funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 10, snt: 46 })] }),
     );
@@ -158,7 +158,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(el.querySelector('ks-coordinator-cards')?.textContent).toContain('4.6× warning');
   });
 
-  it('coordinator cards as in the old app: team card, then each coordinator (SRS §3.3)', async () => {
+  it('RNT-FUN-005 coordinator cards as in the old app: team card, then each coordinator (SRS §3.3)', async () => {
     const el = await render();
     expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain(
       'Coordinators — Dec-26',
@@ -180,7 +180,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(cards[2]).toContain('4 more offers (0.2/day)'); // plan 14, done 10, 18 working days left
   });
 
-  it('a coordinator sees only their own card, no team card and no unassigned flag', async () => {
+  it('RNT-FUN-002 a coordinator sees only their own card, no team card and no unassigned flag', async () => {
     const funnel = fakeFunnel((m) =>
       funnelMonth({
         month: m,
@@ -219,12 +219,12 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(el.querySelector('ks-coordinator-cards .flag')).toBeNull();
   });
 
-  it('a past month shows the month plan, not expected by today', async () => {
+  it('RNT-FUN-006 a past month shows the month plan, not expected by today', async () => {
     const el = await render(yearRentals(), '2026-11-01');
     expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain('month plan');
   });
 
-  it('flags deals with no coordinator for admins', async () => {
+  it('RNT-FUN-002 flags deals with no coordinator for admins', async () => {
     const funnel = fakeFunnel((m) => funnelMonth({ month: m, unassigned: 2 }));
     const el = await render(yearRentals(), '2026-12-01', true, funnel);
     expect(el.querySelector('ks-coordinator-cards .flag')?.textContent).toContain(
@@ -232,7 +232,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     );
   });
 
-  it('a sales executive gets no funnel and no coordinator cards', async () => {
+  it('RNT-OV-007 a sales executive gets no funnel and no coordinator cards', async () => {
     const funnel = fakeFunnel();
     const el = await render(
       yearRentals({ podPay: null, levels: null }),
@@ -263,7 +263,7 @@ describe('Rentals Home, team view (old app layout)', () => {
       ...over,
     });
 
-  it('My incentive: a manager with nothing closed yet, as in the old app', async () => {
+  it('RNT-INC-006 My incentive: a manager with nothing closed yet, as in the old app', async () => {
     const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
     const card = el.querySelector('ks-my-incentive');
     expect(txt(card?.querySelector('.eyebrow'))).toBe('My incentive · Dec-26 · Priya');
@@ -282,7 +282,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(order).toEqual(['ks-my-incentive', 'ks-where-stands', 'ks-till-date-card']);
   });
 
-  it('My incentive: an executive past Target; Pod Pay hidden leaves no fixed figure', async () => {
+  it('RNT-INC-005 My incentive: an executive past Target; Pod Pay hidden leaves no fixed figure', async () => {
     const ravi = incentivePerson({ mine: true, value: 200000 });
     let el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(), withPeople(ravi));
     expect(txt(el.querySelector('ks-my-incentive .headline'))).toBe(
@@ -300,7 +300,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(txt(el.querySelector('ks-my-incentive .foot'))).not.toContain('75,000');
   });
 
-  it('My incentive: depth below the gate is a warning chip, incentive still paid', async () => {
+  it('RNT-INC-004 My incentive: depth below the gate is a warning chip, incentive still paid', async () => {
     const el = await render(
       yearRentals(),
       '2026-12-01',
@@ -313,7 +313,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     );
   });
 
-  it('My incentive: a coordinator with no target x; only an admin may set it', async () => {
+  it('RNT-INC-003 My incentive: a coordinator with no target x; only an admin may set it', async () => {
     const meera = incentivePerson({ rosterId: 'c1', name: 'Meera', seat: 'coordinator', value: 3 });
     let el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(meera));
     expect(txt(el.querySelector('ks-my-incentive .flag'))).toContain(
@@ -335,7 +335,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     ).toBe(false);
   });
 
-  it('My incentive: a coordinator on x = 12 with 9 points', async () => {
+  it('RNT-INC-003 My incentive: a coordinator on x = 12 with 9 points', async () => {
     const el = await render(
       yearRentals(),
       '2026-12-01',
@@ -357,7 +357,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     );
   });
 
-  it('My incentive: an admin picks whose incentive to see', async () => {
+  it('RNT-INC-005 My incentive: an admin picks whose incentive to see', async () => {
     const el = await render(
       yearRentals(),
       '2026-12-01',
@@ -368,7 +368,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(el.querySelector('ks-my-incentive mat-select')).not.toBeNull();
   });
 
-  it('a closer not in Pod Pay has no incentive plan (D-022)', async () => {
+  it('RNT-INC-002 a closer not in Pod Pay has no incentive plan (D-022)', async () => {
     const el = await render(
       yearRentals(),
       '2026-12-01',
@@ -380,7 +380,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(el.querySelector('ks-my-incentive ks-chart')).toBeNull();
   });
 
-  it('Where X stands: nothing typed yet, plan from the own Target level (old screenshot)', async () => {
+  it('RNT-HOME-001 Where X stands: nothing typed yet, plan from the own Target level (old screenshot)', async () => {
     const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
     const ws = el.querySelector('ks-where-stands')!;
     expect(txt(ws.querySelector('h2'))).toBe('Where Priya stands');
@@ -399,7 +399,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(txt(ws.querySelector('button'))).toBe('Enter my day-end counts');
   });
 
-  it('Where X stands: counts against expected by today', async () => {
+  it('RNT-HOME-001 Where X stands: counts against expected by today', async () => {
     const el = await render(
       yearRentals(),
       '2026-12-01',
@@ -425,7 +425,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(t('hot')?.classList).toContain('warn');
   });
 
-  it('Do next (SRS §3.4 part 1): the largest shortfall first, two more after it', async () => {
+  it('RNT-HOME-003 Do next (SRS §3.4 part 1): the largest shortfall first, two more after it', async () => {
     const el = await render(
       yearRentals(),
       '2026-12-01',
@@ -451,7 +451,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(txt(next)).toContain('Also: add 2 hot prospects · send 2 more offers');
   });
 
-  it('Money (SRS §3.4 part 3): target to date, booked and the gap in deals', async () => {
+  it('RNT-HOME-004 Money (SRS §3.4 part 3): target to date, booked and the gap in deals', async () => {
     const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
     const money = tileText(el.querySelector('ks-where-stands [data-money]'));
     expect(money).toContain('Target to date ₹1,61,538 month target ₹5,25,000');
@@ -459,12 +459,12 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(money).toContain('Vs pace −₹1,61,538 ≈ 9 deals');
   });
 
-  it('Do next is hidden for a past month', async () => {
+  it('RNT-HOME-003 Do next is hidden for a past month', async () => {
     const el = await render(yearRentals(), '2026-11-01', true, fakeFunnel(), withPeople(priya()));
     expect(el.querySelector('ks-where-stands [data-do-next]')).toBeNull();
   });
 
-  it('Where X stands: an admin enters counts for someone; show & tells need a visit', async () => {
+  it('RNT-HOME-002 Where X stands: an admin enters counts for someone; show & tells need a visit', async () => {
     const inc = withPeople(incentivePerson({ mine: false }));
     const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), inc);
     const btn = el.querySelector('ks-where-stands button') as HTMLButtonElement;
@@ -497,7 +497,7 @@ describe('Rentals Home, team view (old app layout)', () => {
     await vi.waitFor(() => expect(inc.month).toHaveBeenCalledTimes(2)); // reloaded after saving
   });
 
-  it('a coordinator gets no Where X stands', async () => {
+  it('RNT-HOME-001 a coordinator gets no Where X stands', async () => {
     const el = await render(
       yearRentals(),
       '2026-12-01',

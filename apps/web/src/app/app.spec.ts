@@ -16,20 +16,20 @@ describe('App shell: top bar (PLT-008)', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('shows Keystone and nothing about a person when signed out', async () => {
+  it('PLT-009 shows Keystone and nothing about a person when signed out', async () => {
     const { el } = await render();
     expect(el.querySelector('.brand')?.textContent).toContain('Keystone');
     expect(el.querySelector('.sign-out')).toBeNull();
   });
 
-  it('shows company, team and who is signed in, with Sign out', async () => {
+  it('PLT-009 shows company, team and who is signed in, with Sign out', async () => {
     const { el } = await render(fakeSession('ready', lhsAdmin()));
     expect(el.querySelector('.where')?.textContent).toContain('LHS · Rentals');
     expect(el.querySelector('.who')?.textContent).toContain('Sunil Prasad');
     expect(el.querySelector('.sign-out')).toBeTruthy();
   });
 
-  it('signs out from the top bar and goes to Sign in', async () => {
+  it('PLT-008 signs out from the top bar and goes to Sign in', async () => {
     const session = fakeSession('ready', lhsAdmin());
     const { fixture, el } = await render(session);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

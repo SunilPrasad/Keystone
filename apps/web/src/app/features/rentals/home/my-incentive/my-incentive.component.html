@@ -30,7 +30,7 @@
       <p class="flag">{{ v.message }}</p>
     } @else if (v.curve) {
       <div class="line1">
-        <p class="headline">{{ v.curve.headline }}</p>
+        <p class="headline">{{ v.words!.headline }}</p>
         <div class="chips">
           @if (v.zone) {
             <span class="chip zone" [attr.data-zone]="v.zone">{{ zoneText(v.zone) }}</span>
@@ -42,9 +42,9 @@
       </div>
       <p class="ks-mini sub">{{ v.sub }}</p>
       @if (chart(); as c) {
-        <ks-chart class="graph" [config]="c" [label]="v.curve.headline" />
+        <ks-chart class="graph" [config]="c" [label]="v.words!.headline" />
       }
-      <p class="ks-mini foot">{{ v.curve.footer }}</p>
+      <p class="ks-mini foot">{{ v.words!.footer }}</p>
     }
   </section>
 }

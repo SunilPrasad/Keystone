@@ -21,25 +21,25 @@ describe('page guard: each page only in its own state', () => {
     return result instanceof UrlTree ? result.toString() : result;
   }
 
-  it('lets a person on to the page for their state', async () => {
+  it('PLT-009 lets a person on to the page for their state', async () => {
     expect(await check('ready', 'ready')).toBe(true);
     expect(await check('signed-out', 'signed-out')).toBe(true);
   });
 
-  it('sends a signed-out person to Sign in', async () => {
+  it('PLT-009 sends a signed-out person to Sign in', async () => {
     expect(await check('ready', 'signed-out')).toBe('/sign-in');
   });
 
-  it('keeps a new or reset login on Set your password until it is saved', async () => {
+  it('PLT-004 keeps a new or reset login on Set your password until it is saved', async () => {
     expect(await check('ready', 'set-password')).toBe('/set-password');
     expect(await check('no-access', 'set-password')).toBe('/set-password');
   });
 
-  it('sends someone without a company to No access', async () => {
+  it('PLT-009 sends someone without a company to No access', async () => {
     expect(await check('ready', 'no-access')).toBe('/no-access');
   });
 
-  it('sends a signed-in person away from Sign in to their page', async () => {
+  it('PLT-009 sends a signed-in person away from Sign in to their page', async () => {
     expect(await check('signed-out', 'ready')).toBe('/');
   });
 });

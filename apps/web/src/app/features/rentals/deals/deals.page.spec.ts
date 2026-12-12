@@ -23,7 +23,7 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
     return { el: fixture.nativeElement as HTMLElement, rentals, fixture };
   }
 
-  it("lists the month's deals with the closer's name, in rupees", async () => {
+  it("RNT-DEAL-008 lists the month's deals with the closer's name, in rupees", async () => {
     const { el } = await render(lhsAdmin({ twoStepDone: true }));
     const row = el.querySelector('tbody tr')?.textContent ?? '';
     expect(row).toContain('2BHK Wakad – Flat 101');
@@ -31,7 +31,7 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
     expect(row).toContain('₹30,000');
   });
 
-  it('adds up net, collected and still to collect', async () => {
+  it('RNT-DEAL-008 adds up net, collected and still to collect', async () => {
     const rentals = fakeRentals([
       deal(),
       deal({ id: 'd2', net: 20000, status: 'collected', collectedOn: '2026-12-05' }),
@@ -45,13 +45,13 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
     expect(tiles).toContain('Still to collect ₹30,000');
   });
 
-  it('marks an Open deal as Delayed when move-in is near and paperwork is not done (RNT-DEAL-005)', async () => {
+  it('RNT-DEAL-005 marks an Open deal as Delayed when move-in is near and paperwork is not done', async () => {
     const rentals = fakeRentals([deal({ moveIn: '2026-12-12', paperworkDone: null })]);
     const { el } = await render(lhsAdmin({ twoStepDone: true }), rentals);
     expect(el.querySelector('.pill.late')?.textContent).toContain('Delayed');
   });
 
-  it('shows Open deals carried from earlier months', async () => {
+  it('RNT-DEAL-006 shows Open deals carried from earlier months', async () => {
     const rentals = fakeRentals(
       [],
       [deal({ id: 'old', property: 'Old flat', dealDate: '2026-11-20' })],
@@ -61,13 +61,13 @@ describe('Deals tab (RNT-DEAL-006, RNT-DEAL-008)', () => {
     expect(el.textContent).toContain('Old flat');
   });
 
-  it('offers Add, Change and Delete to those who may enter data', async () => {
+  it('RNT-DEAL-007 offers Add, Change and Delete to those who may enter data', async () => {
     const { el } = await render(lhsAdmin({ twoStepDone: true }));
     expect(el.querySelector('button.add')).not.toBeNull();
     expect(el.textContent).toContain('Change');
   });
 
-  it('offers no changes to a coordinator without "can enter data"', async () => {
+  it('RNT-DEAL-007 offers no changes to a coordinator without "can enter data"', async () => {
     const { el } = await render(
       lhsAdmin({
         memberships: [

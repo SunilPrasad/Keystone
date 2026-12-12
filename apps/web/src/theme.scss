@@ -5,14 +5,33 @@
 
 html {
   color-scheme: light;
-  @include mat.theme((
-    color: (primary: mat.$blue-palette, tertiary: mat.$cyan-palette),
-    typography: (
-      plain-family: (Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif),
-      brand-family: (Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif),
-    ),
-    density: -2,
-  ));
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$blue-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: (
+        plain-family: (
+          Inter,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif,
+        ),
+        brand-family: (
+          Inter,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif,
+        ),
+      ),
+      density: -2,
+    )
+  );
 
   // Material's colours mapped onto the Keystone tokens.
   --mat-sys-primary: var(--ks-navy);
@@ -32,10 +51,12 @@ html {
   --mat-sys-corner-medium: var(--ks-radius);
 
   // Buttons: 8px corners like the old app instead of Material's pills.
-  @include mat.button-overrides((
-    filled-container-shape: var(--ks-radius-sm),
-    outlined-container-shape: var(--ks-radius-sm),
-    text-container-shape: var(--ks-radius-sm),
-    protected-container-shape: var(--ks-radius-sm),
-  ));
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--ks-radius-sm),
+      outlined-container-shape: var(--ks-radius-sm),
+      text-container-shape: var(--ks-radius-sm),
+      protected-container-shape: var(--ks-radius-sm),
+    )
+  );
 }

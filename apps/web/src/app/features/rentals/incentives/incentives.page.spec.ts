@@ -40,7 +40,7 @@ describe('Incentives tab (SRS §3.9, RNT-INC-005)', () => {
     expect(el.querySelector('[data-person="se1"]')?.textContent).toContain('No target x set');
   });
 
-  it('totals the incentives of everyone shown', async () => {
+  it('RNT-INC-007 totals the incentives of everyone shown', async () => {
     const el = await render([
       incentivePerson({ value: 175000 }),
       incentivePerson({ rosterId: 'se2', value: 250000 }),

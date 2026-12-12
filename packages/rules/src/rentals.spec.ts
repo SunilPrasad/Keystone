@@ -12,21 +12,21 @@ import {
 } from './rentals';
 
 describe('Rentals rules', () => {
-  it('still needed and deals (RNT-TGT-007)', () => {
+  it('RNT-TGT-007 still needed and deals', () => {
     expect(stillNeeded(420000, 300000, 20000)).toEqual({ amount: 120000, deals: 6 });
     expect(stillNeeded(420000, 500000, 20000)).toEqual({ amount: 0, deals: 0 });
   });
 
-  it('working days left after today', () => {
+  it('RNT-TGT-007 working days left after today', () => {
     expect(workingDaysLeft('2026-12-10', [2])).toBe(18); // 26 − 8
   });
 
-  it('net = gross × share (RNT-DEAL-002)', () => {
+  it('RNT-DEAL-002 net = gross × share', () => {
     expect(netOf(40000, 0.5)).toBe(20000);
     expect(netOf(40000, 0.6)).toBe(24000);
   });
 
-  it('delayed deals (RNT-DEAL-005)', () => {
+  it('RNT-DEAL-005 delayed deals', () => {
     const open = { status: 'open' as const, maintenanceDone: '2026-12-01', paperworkDone: null };
     expect(isDelayed({ ...open, moveIn: '2026-12-12' }, '2026-12-10', 3)).toBe(true); // 2 days, paperwork not done
     expect(isDelayed({ ...open, moveIn: '2026-12-20' }, '2026-12-10', 3)).toBe(false);
@@ -38,7 +38,7 @@ describe('Rentals rules', () => {
     );
   });
 
-  it('financial-year months', () => {
+  it('PLT-019 financial-year months', () => {
     expect(financialYearMonths('2026-12-01', 4, '2026-12-01')).toHaveLength(9); // Apr–Dec
     expect(financialYearMonths('2027-02-01', 4, '2027-02-01').at(-1)).toBe('2027-02-01');
     expect(financialYearMonths('2027-02-01', 4, '2027-02-01')[0]).toBe('2026-04-01');

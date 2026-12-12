@@ -25,7 +25,7 @@ describe('Form dialog (NFR-06, PLT-018)', () => {
     return { el, close, save, submit, fixture };
   }
 
-  it('NFR-06 reads amounts typed as 25k or 1.2L', async () => {
+  it('PLT-018 NFR-06 reads amounts typed as 25k or 1.2L', async () => {
     const { el, save, close, submit } = await render({
       fields: [{ key: 'fixed', label: 'Fixed', kind: 'money', value: null }],
     });
@@ -46,7 +46,7 @@ describe('Form dialog (NFR-06, PLT-018)', () => {
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('Rented: whole numbers only');
   });
 
-  it('a required field left blank is refused', async () => {
+  it('PLT-020 a required field left blank is refused', async () => {
     const { el, save, submit, fixture } = await render({
       fields: [{ key: 'name', label: 'Name', kind: 'text', value: null, required: true }],
     });
@@ -56,7 +56,7 @@ describe('Form dialog (NFR-06, PLT-018)', () => {
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('Name: fill this in.');
   });
 
-  it('shows the error the save returns and stays open', async () => {
+  it('PLT-020 shows the error the save returns and stays open', async () => {
     const { el, close, submit, fixture } = await render({
       fields: [],
       save: async () => 'Dec-2026 is locked. Ask an admin to unlock it.',

@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { COORDINATOR_PLAN, POD_PLAN } from './testing/plans';
 import { CountPlan, RevenuePlan } from './incentive';
 import { personIncentive, PersonIncentiveInput } from './person-incentive';
 
-const SE: RevenuePlan = {
-  r1: 0.05,
-  r2: 0.1,
-  r3: 0.15,
-  bonus: 5000,
-  multiples: { threshold: 5, target: 7, excellent: 10 },
-};
-const SC: CountPlan = { t: 0.7, excl: 1.5, r1: 500, bonus: 5000, r2: 1000, r3: 1500 };
 const input = (over: Partial<PersonIncentiveInput>): PersonIncentiveInput => ({
   kind: 'revenue',
   value: 0,
@@ -17,8 +10,8 @@ const input = (over: Partial<PersonIncentiveInput>): PersonIncentiveInput => ({
   x: null,
   base: 25000,
   managers: 1,
-  revenuePlan: SE,
-  countPlan: SC,
+  revenuePlan: POD_PLAN,
+  countPlan: COORDINATOR_PLAN,
   ...over,
 });
 

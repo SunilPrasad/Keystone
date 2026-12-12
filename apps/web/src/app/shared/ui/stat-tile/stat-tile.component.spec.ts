@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StatTileComponent } from './stat-tile.component';
 
 describe('Stat tile (shared)', () => {
-  it('shows heading, value and detail, coloured by tone', async () => {
+  it('PLT-018 shows heading, value and detail, coloured by tone', async () => {
     const fixture = TestBed.createComponent(StatTileComponent);
     fixture.componentRef.setInput('label', 'Pod zone');
     fixture.componentRef.setInput('value', 'Good');

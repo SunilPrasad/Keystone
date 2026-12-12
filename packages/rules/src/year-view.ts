@@ -46,89 +46,96 @@ export function yearView(
   today: IsoDate,
   weeklyOff: readonly Weekday[],
 ): YearView {
-  const running = `${today.slice(0, 7)}-01`;
-  const mi = Math.max(
+  const runningMonth = `${today.slice(0, 7)}-01`;
+  const chosenIndex = Math.max(
     0,
     months.findIndex((m) => m.month === chosen),
   );
-  let closedIdx = -1;
-  months.forEach((m, i) => {
-    if (m.month < running) closedIdx = i;
-  });
+  /** The last month before the running one; -1 when none is closed yet. */
+  const closedIndex = months.filter((m) => m.month < runningMonth).length - 1;
+  const closedMonths = months.slice(0, closedIndex + 1);
+  const closedUpToChosen = months.slice(0, Math.min(closedIndex, chosenIndex) + 1);
+  const upToChosen = months.slice(0, chosenIndex + 1);
+  const fyTarget = totalOf(months, 'target');
+  const closedBrokerage = totalOf(closedMonths, 'brokerage');
+  const lastThree = closedMonths.filter((m) => m.hasData).slice(-3);
+  const runRate = lastThree.length ? totalOf(lastThree, 'brokerage') / lastThree.length : 0;
+  const remaining = months.length - 1 - closedIndex;
 
-  const cumActual: (number | null)[] = [];
-  const cumTarget: number[] = [];
-  let cA = 0,
-    cT = 0,
-    ytdA = 0,
-    ytdT = 0;
-  months.forEach((m, i) => {
-    cT += m.target;
-    cumTarget.push(cT);
-    if (i <= mi) {
-      cA += m.brokerage;
-      cumActual.push(cA);
-      if (i <= closedIdx) {
-        ytdA += m.brokerage;
-        ytdT += m.target;
-      }
-    } else cumActual.push(null);
-  });
-
-  const closedAll = months.slice(0, closedIdx + 1);
-  const ytdActualAll = closedAll.reduce((t, m) => t + m.brokerage, 0);
-  const last3 = closedAll.filter((m) => m.hasData).slice(-3);
-  const runRate = last3.length ? last3.reduce((t, m) => t + m.brokerage, 0) / last3.length : 0;
-  const remaining = months.length - 1 - closedIdx;
-  const fyTarget = cT;
-
-  const m = months[mi];
-  const isRunning = m.month === running;
-  const day = isRunning ? today : lastDay(m.month);
-  const workingDone = workingDaysElapsed(day, weeklyOff);
-  const workingTotal = workingDaysInMonth(m.month, weeklyOff);
-  const monthTarget =
-    isRunning && workingTotal ? (m.target * workingDone) / workingTotal : m.target;
-
-  const upTo = months.slice(0, mi + 1);
-  const tillTarget = upTo.reduce((t, x) => t + x.target, 0) - m.target + monthTarget;
+  const chosenMonth = months[chosenIndex];
+  const isRunning = chosenMonth.month === runningMonth;
+  const monthToDate = monthFigure(
+    chosenMonth,
+    isRunning ? today : lastDay(chosenMonth.month),
+    isRunning,
+    weeklyOff,
+  );
 
   return {
-    chosen: mi,
+    chosen: chosenIndex,
     isRunning,
-    month: {
-      label: isRunning ? 'MTD' : 'Month',
-      target: monthTarget,
-      done: m.brokerage,
-      workingDone,
-      workingTotal,
-    },
+    month: { label: isRunning ? 'MTD' : 'Month', done: chosenMonth.brokerage, ...monthToDate },
     tillDate: {
-      target: tillTarget,
-      done: upTo.reduce((t, x) => t + x.brokerage, 0),
+      target: totalOf(upToChosen, 'target') - chosenMonth.target + monthToDate.target,
+      done: totalOf(upToChosen, 'brokerage'),
       from: months[0].month,
-      to: m.month,
+      to: chosenMonth.month,
       runningToDate: isRunning,
     },
     closed: {
-      brokerage: ytdA,
-      target: ytdT,
-      through: closedIdx >= 0 ? months[Math.min(closedIdx, mi)].month : null,
+      brokerage: totalOf(closedUpToChosen, 'brokerage'),
+      target: totalOf(closedUpToChosen, 'target'),
+      through: closedIndex >= 0 ? months[Math.min(closedIndex, chosenIndex)].month : null,
     },
     fyTarget,
     remaining,
     runRate,
-    runRateMonths: last3.length,
-    requiredRunRate: remaining > 0 ? (fyTarget - ytdActualAll) / remaining : 0,
-    fyLanding: ytdActualAll + runRate * remaining,
-    cumulative: { actual: cumActual, target: cumTarget },
+    runRateMonths: lastThree.length,
+    requiredRunRate: remaining > 0 ? (fyTarget - closedBrokerage) / remaining : 0,
+    fyLanding: closedBrokerage + runRate * remaining,
+    cumulative: cumulativeLines(months, chosenIndex),
   };
 }
 
+function totalOf(months: readonly MonthFigures[], figure: 'target' | 'brokerage'): number {
+  return months.reduce((total, m) => total + m[figure], 0);
+}
+
+/** The month's target to date (running month: by working days gone) and its working days. */
+function monthFigure(
+  month: MonthFigures,
+  upToDay: IsoDate,
+  isRunning: boolean,
+  weeklyOff: readonly Weekday[],
+) {
+  const workingDone = workingDaysElapsed(upToDay, weeklyOff);
+  const workingTotal = workingDaysInMonth(month.month, weeklyOff);
+  const target =
+    isRunning && workingTotal ? (month.target * workingDone) / workingTotal : month.target;
+  return { target, workingDone, workingTotal };
+}
+
+/** Cumulative target for the whole year; cumulative brokerage up to the chosen month. */
+function cumulativeLines(months: readonly MonthFigures[], chosenIndex: number) {
+  let targetSoFar = 0;
+  let brokerageSoFar = 0;
+  const target: number[] = [];
+  const actual: (number | null)[] = [];
+  months.forEach((m, index) => {
+    targetSoFar += m.target;
+    target.push(targetSoFar);
+    if (index <= chosenIndex) {
+      brokerageSoFar += m.brokerage;
+      actual.push(brokerageSoFar);
+    } else actual.push(null);
+  });
+  return { actual, target };
+}
+
 function lastDay(month: IsoDate): IsoDate {
-  const [y, m] = month.split('-').map(Number);
-  const d = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return `${month.slice(0, 8)}${String(d).padStart(2, '0')}`;
+  const [year, monthNumber] = month.split('-').map(Number);
+  const days = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  return `${month.slice(0, 8)}${String(days).padStart(2, '0')}`;
 }
 
 /** The team against the finance budget (RNT-TGT-007), for admins who may see the budget. */

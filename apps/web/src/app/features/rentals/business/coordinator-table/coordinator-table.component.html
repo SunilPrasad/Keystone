@@ -38,7 +38,7 @@
           </td>
           <td class="r">{{ c.agr.rented | count }}</td>
           <td class="r">{{ c.points | count }}</td>
-          <td class="r" [class.ks-neg]="!c.gate.open">{{ c.depthText }}</td>
+          <td class="r" [class.ks-neg]="!c.gate.isOpen">{{ c.depthText }}</td>
           <td>{{ c.weakText }}</td>
           <td class="ks-mini">{{ c.takeText || '—' }}</td>
           <td class="r">

@@ -53,27 +53,27 @@ const input = {
 };
 
 describe('funnel view (spec 12)', () => {
-  it("team visited, S&T and offers are the coordinators' sum (RNT-FUN-001)", () => {
+  it("RNT-FUN-001 team visited, S&T and offers are the coordinators' sum", () => {
     const v = funnelView(input);
     expect(v.team.counts).toMatchObject({ visited: 36, snt: 174, offers: 28, rented: 9 });
     expect(v.agr).toEqual({ visited: 4, snt: null, offers: null, rented: 2 });
   });
 
-  it('flags counts out of order without refusing them', () => {
+  it('RNT-FUN-001 flags counts out of order without refusing them', () => {
     expect([...funnelView(input).team.flagged].sort()).toEqual(['leads', 'prospects']);
   });
 
-  it('each coordinator gets their share of the plan, equal when none set', () => {
+  it('RNT-FUN-005 each coordinator gets their share of the plan, equal when none set', () => {
     const v = funnelView(input);
     expect(v.coordinators.map((c) => c.plan.offers)).toEqual([18, 18]);
     const set = funnelView({ ...input, shares: { meera: 60, nikhil: 40 } });
     expect(set.coordinators.map((c) => c.share)).toEqual([0.6, 0.4]);
   });
 
-  it('depth and gate per coordinator; what it takes in the running month only', () => {
+  it('RNT-FUN-007 depth and gate per coordinator; what it takes in the running month only', () => {
     const v = funnelView(input);
     expect(v.coordinators[0].depth).toBeCloseTo(5.2);
-    expect(v.coordinators[1].gate.open).toBe(false);
+    expect(v.coordinators[1].gate.isOpen).toBe(false);
     expect(v.team.takes!.find((n) => n.stage === 'offers')).toEqual({
       stage: 'offers',
       need: 8,
@@ -82,7 +82,7 @@ describe('funnel view (spec 12)', () => {
     expect(funnelView({ ...input, workingDaysLeft: null }).team.takes).toBeNull();
   });
 
-  it('an inactive coordinator with counts gets no plan share', () => {
+  it('RNT-FUN-005 an inactive coordinator with counts gets no plan share', () => {
     const v = funnelView({
       ...input,
       coordinators: [...input.coordinators, coord('old', { active: false, visited: 2 })],

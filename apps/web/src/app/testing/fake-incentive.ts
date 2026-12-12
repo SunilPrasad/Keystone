@@ -2,14 +2,14 @@ import { DEFAULT_BENCHMARKS } from '@keystone/rules';
 import { vi } from 'vitest';
 import { IncentiveMonth, IncentivePerson, IncentiveRepository } from '../data/incentive.repository';
 
-const REVENUE = {
+export const REVENUE_PLAN = {
   r1: 0.05,
   r2: 0.1,
   r3: 0.15,
   bonus: 5000,
   multiples: { threshold: 5, target: 7, excellent: 10 },
 };
-const COUNT = {
+export const COUNT_PLAN = {
   t: 0.7,
   excl: 1.5,
   r1: 500,
@@ -31,8 +31,8 @@ export function incentivePerson(over: Partial<IncentivePerson> = {}): IncentiveP
     leftOn: null,
     share: 1,
     kind: seat === 'coordinator' ? 'count' : seat === 'manager' ? 'pod' : 'revenue',
-    revenuePlan: seat === 'coordinator' ? null : REVENUE,
-    countPlan: seat === 'coordinator' ? COUNT : null,
+    revenuePlan: seat === 'coordinator' ? null : REVENUE_PLAN,
+    countPlan: seat === 'coordinator' ? COUNT_PLAN : null,
     depthGate: 5,
     base: seat === 'coordinator' ? null : 25000,
     fixed: seat === 'coordinator' ? null : 25000,

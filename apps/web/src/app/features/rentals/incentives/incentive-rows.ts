@@ -13,6 +13,7 @@ import {
   Zone,
 } from '@keystone/rules';
 import { IncentivePerson } from '../../../data/incentive.repository';
+import { depthWithGateText } from '../depth-words';
 
 export interface IncentiveRow {
   person: IncentivePerson;
@@ -51,9 +52,7 @@ export function incentiveRow(person: IncentivePerson): IncentiveRow {
     plan:
       PLAN[person.kind] +
       (person.kind === 'pod' && person.managers > 1 ? ` ÷ ${person.managers}` : ''),
-    depth: gate
-      ? { isOpen: gate.open, text: `${Math.round(depth! * 10) / 10}× · ${gate.text}` }
-      : null,
+    depth: gate ? { isOpen: gate.isOpen, text: depthWithGateText(depth!, gate) } : null,
   };
   if (!result.hasFigure) {
     return {

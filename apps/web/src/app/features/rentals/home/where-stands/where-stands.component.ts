@@ -4,21 +4,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import {
   Benchmarks,
-  closerPlan,
-  closerTiles,
   paceFraction,
   rupeesShort,
   Weekday,
+  WEEKDAY_NAMES,
   workingDaysElapsed,
   workingDaysInMonth,
 } from '@keystone/rules';
 import { IncentivePerson } from '../../../../data/incentive.repository';
 import { Deal } from '../../../../data/rentals.repository';
 import { DayPipe, monthLabel, RupeesPipe } from '../../../../shared/format';
-import { closerDoNext, closerMoney, CloserMonthInput } from './closer-home';
+import { closerDoNext, closerMoney, CloserMonthInput, closerStandingOf } from './closer-home';
 import { doNextWords } from './do-next-words';
-
-const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+import { standTiles } from './stand-tiles';
 
 /** "Where <person> stands" on Home (spec 17; SRS §3.4 part 2, old app closer_stand_app.js): a
  *  Sales Executive's or Manager's own activity and pipeline against the month plan worked back
@@ -75,7 +73,7 @@ export class WhereStandsComponent {
     if (this.running()) {
       parts.push(
         `working day ${workingDaysElapsed(this.today(), off)} of ${workingDaysInMonth(this.today(), off)}` +
-          (off.length ? ` (${off.map((d) => DAY[d]).join(', ')} off)` : ''),
+          (off.length ? ` (${off.map((d) => WEEKDAY_NAMES[d]).join(', ')} off)` : ''),
       );
     }
     return parts.join(' · ');
@@ -103,13 +101,19 @@ export class WhereStandsComponent {
     };
   });
 
+  private readonly standing = computed(() => {
+    const input = this.monthInput();
+    return input ? closerStandingOf(input) : null;
+  });
+
   /** SRS §3.4 part 1: the one thing to do next (running month only). */
   protected readonly doNext = computed(() => {
     const input = this.monthInput();
-    if (!input || !input.target) return null;
+    const standing = this.standing();
+    if (!input || !standing || !input.target) return null;
     const counts = input.person.counts;
     return doNextWords(
-      closerDoNext(input),
+      closerDoNext(input, standing),
       counts?.hotProspects ?? null,
       counts?.activeOffers ?? null,
     );
@@ -122,21 +126,10 @@ export class WhereStandsComponent {
   });
 
   protected readonly tiles = computed(() => {
-    const p = this.person();
-    if (!p) return [];
-    const gate = p.depthGate;
-    const plan = closerPlan(this.target(), this.netPerDeal(), this.benchmarks(), gate);
-    const fraction = this.fraction();
-    return closerTiles({
-      counts: p.counts,
-      plan,
-      depthGate: gate,
-      minimums: this.minimums(),
-      deals: p.deals,
-      podDeals: p.seat === 'manager' ? p.podDeals : undefined,
-      fraction,
-      running: this.running(),
-    });
+    const person = this.person();
+    const standing = this.standing();
+    if (!person || !standing) return [];
+    return standTiles(standing, this.running(), person.seat === 'manager' ? person.podDeals : null);
   });
 
   protected readonly canEnter = computed(() => {

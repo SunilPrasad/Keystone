@@ -5,10 +5,10 @@
  */
 import {
   closerPlan,
-  depthOf,
+  closerStanding,
+  CloserStanding,
   doNext,
   DoNext,
-  expectedBy,
   MoneyPace,
   moneyPace,
   nextRevenueStep,
@@ -35,25 +35,32 @@ export interface CloserMoney extends MoneyPace {
   collected: { collected: number; waiting: number } | null;
 }
 
-export function closerDoNext(input: CloserMonthInput): DoNext {
-  const { person, target, fraction } = input;
+/** The six figures of "Where X stands", against the plan from the person's own Target level. */
+export function closerStandingOf(input: CloserMonthInput): CloserStanding {
+  const { person, target } = input;
   const plan = closerPlan(target, input.netPerDeal, input.benchmarks, person.depthGate);
-  const counts = person.counts;
-  const pace = (done: number | null, monthTarget: number) => ({
-    done,
-    expected: expectedBy(monthTarget, fraction),
-    target: monthTarget,
+  return closerStanding({
+    counts: person.counts,
+    plan: target ? plan : { visited: 0, offers: 0, deals: 0 },
+    depthGate: person.depthGate,
+    minimums: input.minimums,
+    deals: person.deals,
+    fraction: input.fraction,
   });
+}
+
+export function closerDoNext(input: CloserMonthInput, standing: CloserStanding): DoNext {
+  const { person } = input;
   const isRevenue = (person.kind === 'pod' || person.kind === 'revenue') && !!person.revenuePlan;
   const levels = isRevenue && person.base ? revenueLevels(person.base, person.revenuePlan!) : null;
   return doNext({
     isRunningMonth: input.isRunningMonth,
-    visits: pace(counts?.visited ?? null, target ? plan.visited : 0),
-    offers: pace(counts?.offers ?? null, target ? plan.offers : 0),
-    deals: pace(person.deals, target ? plan.deals : 0),
-    hotProspects: { now: counts?.hotProspects ?? null, minimum: input.minimums.hotProspects },
-    activeOffers: { now: counts?.activeOffers ?? null, minimum: input.minimums.activeOffers },
-    depth: { value: depthOf(counts?.snt ?? null, counts?.visited ?? null), gate: person.depthGate },
+    visits: standing.visited,
+    offers: standing.offers,
+    deals: standing.deals,
+    hotProspects: standing.hotProspects,
+    activeOffers: standing.activeOffers,
+    depth: { value: standing.depth.value, gate: standing.depth.gate },
     nextStep:
       levels && person.value !== null
         ? nextRevenueStep(

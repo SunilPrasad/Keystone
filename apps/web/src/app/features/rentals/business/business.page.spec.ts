@@ -46,12 +46,12 @@ describe('Business tab (spec 12)', () => {
     text(el.querySelector(`ks-count-cards [data-stage="${stage}"]`));
   const buttons = (el: HTMLElement) => [...el.querySelectorAll('button')].map((b) => text(b));
 
-  it('loads the financial year up to the running month', async () => {
+  it('RNT-FUN-011 loads the financial year up to the running month', async () => {
     const { funnel } = await render();
     expect(funnel.month).toHaveBeenCalledTimes(9); // Apr–Dec
   });
 
-  it('count cards: plan worked back from the target, with the gap (RNT-FUN-004)', async () => {
+  it('RNT-FUN-004 count cards: plan worked back from the target, with the gap', async () => {
     const { el } = await render();
     expect(kpi(el, 'offers')).toContain('plan 36'); // ₹5,25,000 → 27 deals → 36 offers
     expect(kpi(el, 'leads')).toContain('plan 225');
@@ -59,7 +59,7 @@ describe('Business tab (spec 12)', () => {
     expect(kpi(el, 'scheduled')).toContain('counted, not planned');
   });
 
-  it('flags counts out of order without refusing them (RNT-FUN-001)', async () => {
+  it('RNT-FUN-001 flags counts out of order without refusing them', async () => {
     const funnel = fakeFunnel((m) =>
       funnelMonth({
         month: m,
@@ -79,7 +79,7 @@ describe('Business tab (spec 12)', () => {
     expect(kpi(el, 'postings')).not.toContain('Check these numbers');
   });
 
-  it('conversion grid: 76 of 200 leads is 38%, amber, and the weakest step is named (RNT-FUN-003)', async () => {
+  it('RNT-FUN-003 conversion grid: 76 of 200 leads is 38%, amber, and the weakest step is named', async () => {
     const { el } = await render();
     const row = el.querySelector('ks-conversion-grid [data-step="leads"]');
     expect(text(row)).toContain('38%');
@@ -87,12 +87,12 @@ describe('Business tab (spec 12)', () => {
     expect(text(el.querySelector('ks-conversion-grid .weak'))).toContain('Weakest step:');
   });
 
-  it('agent clients are shown apart (RNT-FUN-003)', async () => {
+  it('RNT-FUN-003 agent clients are shown apart', async () => {
     const { el } = await render();
     expect(text(el.querySelector('.agr'))).toContain('AGR visited4'); // 3 + 1
   });
 
-  it('a coordinator sees every row, and only their own has "Enter my counts" (RNT-FUN-011)', async () => {
+  it('RNT-FUN-011 a coordinator sees every row, and only their own has "Enter my counts"', async () => {
     const funnel = fakeFunnel((m) =>
       funnelMonth({
         month: m,
@@ -111,7 +111,7 @@ describe('Business tab (spec 12)', () => {
     expect(buttons(el)).not.toContain('Benchmarks');
   });
 
-  it('a coordinator without "can enter data" gets no forms', async () => {
+  it('PLT-005 a coordinator without "can enter data" gets no forms', async () => {
     const funnel = fakeFunnel((m) =>
       funnelMonth({ month: m, coordinators: [coordinatorMonth({ mine: true })] }),
     );
@@ -120,7 +120,7 @@ describe('Business tab (spec 12)', () => {
     expect(buttons(el)).not.toContain('Enter my counts');
   });
 
-  it("an admin may enter anyone's counts, edit benchmarks and split the plan", async () => {
+  it("RNT-FUN-008 an admin may enter anyone's counts, edit benchmarks and split the plan", async () => {
     const { el } = await render('admin');
     expect(buttons(el).filter((b) => b === 'Enter counts').length).toBe(2);
     expect(buttons(el)).toEqual(
@@ -128,7 +128,7 @@ describe('Business tab (spec 12)', () => {
     );
   });
 
-  it('flags deals with no coordinator (RNT-FUN-002)', async () => {
+  it('RNT-FUN-002 flags deals with no coordinator', async () => {
     const { el } = await render(
       'admin',
       fakeFunnel((m) => funnelMonth({ month: m, unassigned: 1 })),
@@ -138,7 +138,7 @@ describe('Business tab (spec 12)', () => {
     );
   });
 
-  it("an executive sees no team count or other person's figure (RNT-FUN-011)", async () => {
+  it("RNT-FUN-011 an executive sees no team count or other person's figure", async () => {
     const { el } = await render(
       'executive',
       fakeFunnel(() => null),
@@ -148,7 +148,7 @@ describe('Business tab (spec 12)', () => {
     expect(el.querySelector('ks-coordinator-table')).toBeNull();
   });
 
-  it('team counts: whole numbers only, then saved through the repository', async () => {
+  it('RNT-FUN-001 team counts: whole numbers only, then saved through the repository', async () => {
     const { el, fixture, funnel } = await render('manager');
     (
       [...el.querySelectorAll('button')].find((b) => text(b) === 'Team counts') as HTMLButtonElement
@@ -184,7 +184,7 @@ describe('Business tab (spec 12)', () => {
       await fixture.whenStable();
     };
 
-    it('one team balance: 60 − 15 = 45, + 20 − 18 = 47, − 28 = 19; at the planned 29 a month it lasts 0.7 months, low', async () => {
+    it('RNT-FUN-009 one team balance: 60 − 15 = 45, + 20 − 18 = 47, − 28 = 19; at the planned 29 a month it lasts 0.7 months, low', async () => {
       const { el } = await render();
       const rows = [...card(el)!.querySelectorAll('tbody tr')].map(cells);
       expect(rows).toEqual(['Oct-26 60 0 15 45', 'Nov-26 45 20 18 47', 'Dec-26 47 0 28 19']);
@@ -195,7 +195,7 @@ describe('Business tab (spec 12)', () => {
       expect(tile(el, 'pace')).toContain('29 a month');
     });
 
-    it('a month with no postings entered shows a dash and is counted as 0', async () => {
+    it('RNT-FUN-009 a month with no postings entered shows a dash and is counted as 0', async () => {
       const p = postingsMonths({
         months: [
           { month: '2026-11-01', opening: 60, added: 0, used: 18 },
@@ -207,7 +207,7 @@ describe('Business tab (spec 12)', () => {
       expect(text(card(el))).toContain('Postings not entered for Dec-26, so counted as 0 used');
     });
 
-    it('not started: says how to start; the form asks for the opening and saves it', async () => {
+    it('RNT-FUN-009 not started: says how to start; the form asks for the opening and saves it', async () => {
       const funnel = fakeFunnel(undefined, postingsMonths({ start: null, months: [] }));
       const { el, fixture } = await render('manager', funnel);
       expect(text(card(el))).toContain('No postings balance yet');
@@ -225,7 +225,7 @@ describe('Business tab (spec 12)', () => {
       expect(funnel.savePostingsBalance).toHaveBeenCalledWith('team1', '2026-12-01', 60, null);
     });
 
-    it('after the start month only "Added" is typed; the opening carries forward', async () => {
+    it('RNT-FUN-009 after the start month only "Added" is typed; the opening carries forward', async () => {
       const funnel = fakeFunnel();
       const { el, fixture } = await render('coordinator', funnel);
       (
@@ -242,7 +242,7 @@ describe('Business tab (spec 12)', () => {
       expect(funnel.savePostingsBalance).toHaveBeenCalledWith('team1', '2026-12-01', null, 25);
     });
 
-    it('no "Postings balance" button without "can enter data"', async () => {
+    it('RNT-FUN-009 no "Postings balance" button without "can enter data"', async () => {
       const { el } = await render('coordinator', fakeFunnel(), false);
       expect(card(el)).not.toBeNull();
       expect([...card(el)!.querySelectorAll('button')].length).toBe(0);

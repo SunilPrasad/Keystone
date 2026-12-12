@@ -9,7 +9,7 @@ import { fakeSession, lhsAdmin } from '../../../testing/fake-session';
 import { HelpPage } from './help.page';
 
 describe('Help tab (SRS §3.14)', () => {
-  it('states the pay terms from the plans in force, and the team settings', async () => {
+  it('RNT-HOME-005 states the pay terms from the plans in force, and the team settings', async () => {
     const people = [
       incentivePerson({ seat: 'manager', rosterId: 'm1' }),
       incentivePerson(),

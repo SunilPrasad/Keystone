@@ -2,7 +2,7 @@
 
 Status of this file: **draft** (12-Dec-2026). RNT-HOME-001 and RNT-HOME-002 are built (the owner asked to build them before the spec was agreed). RNT-HOME-003 to RNT-HOME-005 were written and built on 12-Dec-2026 while the owner was away, to be agreed. Still open: the executive's own Business table and own-brokerage graph, "needed per month", and whether an executive keeps the team view below their own figures.
 
-The Home screen for each role. The team view (till-date card, tiles, charts, month table, deal mix) is spec 11, and the coordinator cards are spec 12. This first part covers "Where X stands" for Sales Executives and managers. Still to come: the Sales Executive's "Do next" line, the Money block and graphs (SRS §3.4 parts 1 and 3), the Sales Executive's Business tab, and whether an executive keeps the team view below their own figures.
+The Home screen for each role. The team view (till-date card, tiles, charts, month table, deal mix) is spec 11, and the coordinator cards are spec 12. This file covers "Where X stands" for Sales Executives and managers, with its "Do next" line and Money block, and the Help tab. Still to come: the own-brokerage graph (SRS §3.4 part 3), the Sales Executive's Business tab, and whether an executive keeps the team view below their own figures.
 
 Source: `docs/source/Rentals_Requirements_10Dec26_v2.md` ("the SRS") §3.4, R-4.2.4, R-4.7.3, AC-7.2; old app `closer_stand.js`, `closer_stand_app.js`. Decisions D-020. Settings: CFG-006, CFG-009.
 

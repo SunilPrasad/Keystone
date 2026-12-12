@@ -55,17 +55,17 @@ export function financialYearMonths(
   fyStartMonth: number,
   upTo: IsoDate,
 ): IsoDate[] {
-  const [y, m] = month.split('-').map(Number);
-  const startYear = m >= fyStartMonth ? y : y - 1;
-  const out: IsoDate[] = [];
+  const [year, monthNumber] = month.split('-').map(Number);
+  const startYear = monthNumber >= fyStartMonth ? year : year - 1;
+  const months: IsoDate[] = [];
   for (let i = 0; i < 12; i++) {
-    const mm = ((fyStartMonth - 1 + i) % 12) + 1;
-    const yy = startYear + Math.floor((fyStartMonth - 1 + i) / 12);
-    const key = `${yy}-${String(mm).padStart(2, '0')}-01`;
-    if (key > upTo) break;
-    out.push(key);
+    const nthMonth = ((fyStartMonth - 1 + i) % 12) + 1;
+    const nthYear = startYear + Math.floor((fyStartMonth - 1 + i) / 12);
+    const first = `${nthYear}-${String(nthMonth).padStart(2, '0')}-01`;
+    if (first > upTo) break;
+    months.push(first);
   }
-  return out;
+  return months;
 }
 
 /** The dates a person is on the roster: joined, and left (null while still on it). */
@@ -76,10 +76,10 @@ export interface RosterDates {
 
 /** The first and last day of the month containing `day`. */
 export function monthBounds(day: IsoDate): { first: IsoDate; last: IsoDate } {
-  const [y, m] = day.split('-').map(Number);
-  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const mm = String(m).padStart(2, '0');
-  return { first: `${y}-${mm}-01`, last: `${y}-${mm}-${String(lastDay).padStart(2, '0')}` };
+  const [year, monthNumber] = day.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const month = `${year}-${String(monthNumber).padStart(2, '0')}`;
+  return { first: `${month}-01`, last: `${month}-${String(lastDay).padStart(2, '0')}` };
 }
 
 /** On the roster on that day (RNT-OV-004). */

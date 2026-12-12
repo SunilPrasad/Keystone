@@ -5,7 +5,7 @@ import { fakeSession, lhsAdmin } from '../../testing/fake-session';
 import { NoAccessPage } from './no-access.page';
 
 describe('No access page', () => {
-  it('says why the person has no access and offers Sign out', async () => {
+  it('PLT-009 says why the person has no access and offers Sign out', async () => {
     const me = lhsAdmin({
       company: null,
       memberships: [],

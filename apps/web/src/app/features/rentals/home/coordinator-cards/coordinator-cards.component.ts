@@ -181,7 +181,7 @@ export class CoordinatorCardsComponent {
       depth:
         p.depth == null
           ? { cls: 'none', text: '— no visits yet' }
-          : p.gate.open
+          : p.gate.isOpen
             ? { cls: 'ok', text: `${p.depth.toFixed(1)}× on target` }
             : { cls: 'warn', text: `${p.depth.toFixed(1)}× warning` },
       own,

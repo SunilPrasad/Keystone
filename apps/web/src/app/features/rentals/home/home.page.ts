@@ -26,6 +26,7 @@ import { MyIncentiveComponent } from './my-incentive/my-incentive.component';
 import { TeamChartsComponent } from './team-charts/team-charts.component';
 import { TeamTile, teamTiles } from './team-tiles';
 import { WhereStandsComponent } from './where-stands/where-stands.component';
+import { depthGateText } from '../depth-words';
 
 /** Everything Home shows for one team and month, loaded together. */
 interface HomeData {
@@ -145,13 +146,14 @@ export class HomePage {
     const summary = this.summary();
     const view = this.view();
     if (!summary || !view) return [];
+    const gate = this.funnelView()?.team.gate;
     return teamTiles({
       summary,
       yearView: view,
       months: this.year(),
       budgetByMonth: this.budgets(),
       runningMonth: this.upTo(),
-      depthText: this.funnelView()?.team.gate.text ?? '',
+      depthText: gate ? depthGateText(gate) : '',
     });
   });
 
