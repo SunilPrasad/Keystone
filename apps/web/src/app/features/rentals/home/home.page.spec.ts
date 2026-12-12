@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
+import { FunnelRepository } from '../../../data/funnel.repository';
 import { RentalsRepository } from '../../../data/rentals.repository';
 import { fakeSession, lhsAdmin } from '../../../testing/fake-session';
 import { deal, fakeRentals, summary } from '../../../testing/fake-rentals';
+import { coordinatorMonth, fakeFunnel, funnelMonth } from '../../../testing/fake-funnel';
 import { HomePage } from './home.page';
 
 /** Brokerage by month for the fake: Apr–Nov ₹4,00,000 each, Dec ₹2,10,000. */
@@ -15,12 +17,13 @@ function yearRentals(over: Parameters<typeof summary>[0] = {}) {
 }
 
 describe('Rentals Home, team view (old app layout)', () => {
-  async function render(rentals = yearRentals(), month = '2026-12-01', admin = true) {
+  async function render(rentals = yearRentals(), month = '2026-12-01', admin = true, funnel = fakeFunnel()) {
     const me = admin ? lhsAdmin({ twoStepDone: true })
       : lhsAdmin({ memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'R', role: 'executive', canWrite: false, seesFrom: null }] });
     TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [{ provide: Session, useValue: fakeSession('ready', me) }, { provide: RentalsRepository, useValue: rentals }],
+      providers: [{ provide: Session, useValue: fakeSession('ready', me) }, { provide: RentalsRepository, useValue: rentals },
+        { provide: FunnelRepository, useValue: funnel }],
     });
     const ctx = TestBed.inject(TeamContext);
     ctx.setToday('2026-12-10');
@@ -91,5 +94,75 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(text).toContain('Direct-Portfolio');
     expect(text).toContain('Intake');
     expect(text).toContain('₹45k');
+  });
+
+  // Spec 12 on Home: the depth gate on the Pod zone tile and the coordinator cards
+  it('Pod zone tile shows the depth gate (RNT-FUN-007)', async () => {
+    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 20, snt: 104 })] }));
+    const el = await render(yearRentals(), '2026-12-01', true, funnel);
+    expect(tile(el, 'Pod zone')).toContain('depth gate open'); // 104 ÷ 20 = 5.2
+  });
+
+  it('depth below the gate is a warning only, never "no incentive"', async () => {
+    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [coordinatorMonth({ visited: 10, snt: 46 })] }));
+    const el = await render(yearRentals(), '2026-12-01', true, funnel);
+    expect(tile(el, 'Pod zone')).toContain('depth below 5 — warning only, incentive paid');
+    expect(tile(el, 'Pod zone')).not.toMatch(/no incentive/i);
+    expect(el.querySelector('ks-coordinator-cards')?.textContent).not.toMatch(/no incentive/i);
+    expect(el.querySelector('ks-coordinator-cards')?.textContent).toContain('4.6× warning');
+  });
+
+  it('coordinator cards as in the old app: team card, then each coordinator (SRS §3.3)', async () => {
+    const el = await render();
+    expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain('Coordinators — Dec-26');
+    expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain('expected by working day 8 of 26');
+    const cards = [...el.querySelectorAll('ks-coordinator-cards article')].map((c) => c.textContent?.replace(/\s+/g, ' ') ?? '');
+    expect(cards.length).toBe(3);
+    expect(cards[0]).toContain('Team — all coordinators');
+    expect(cards[0]).toContain('Postings'); // the team card has all seven stages
+    expect(cards[1]).toContain('Meera Joshi · 50% of plan');
+    expect(cards[1]).toContain('Offers18 / 4'); // plan 14 × 8 of 26 working days = 4 expected by today
+    expect(cards[1]).toContain('5.2× on target');
+    expect(cards[1]).toContain('Weakest step:');
+    expect(cards[2]).toContain('4.4× warning'); // 70 ÷ 16
+    expect(cards[2]).toContain('4 more offers (0.2/day)'); // plan 14, done 10, 18 working days left
+  });
+
+  it('a coordinator sees only their own card, no team card and no unassigned flag', async () => {
+    const funnel = fakeFunnel((m) => funnelMonth({ month: m, unassigned: 1, coordinators: [
+      coordinatorMonth({ mine: true }), coordinatorMonth({ rosterId: 'c2', name: 'Nikhil More' })] }));
+    const me = { teamId: 'team1', teamName: 'Rentals', name: 'Meera', role: 'coordinator' as const, canWrite: true, seesFrom: null };
+    TestBed.configureTestingModule({
+      imports: [HomePage],
+      providers: [{ provide: Session, useValue: fakeSession('ready', lhsAdmin({ memberships: [me] })) },
+        { provide: RentalsRepository, useValue: yearRentals() }, { provide: FunnelRepository, useValue: funnel }],
+    });
+    TestBed.inject(TeamContext).setToday('2026-12-10');
+    TestBed.inject(TeamContext).month.set('2026-12-01');
+    const fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const cards = el.querySelectorAll('ks-coordinator-cards article');
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('(you)');
+    expect(el.querySelector('ks-coordinator-cards .flag')).toBeNull();
+  });
+
+  it('a past month shows the month plan, not expected by today', async () => {
+    const el = await render(yearRentals(), '2026-11-01');
+    expect(el.querySelector('ks-coordinator-cards h3')?.textContent).toContain('month plan');
+  });
+
+  it('flags deals with no coordinator for admins', async () => {
+    const funnel = fakeFunnel((m) => funnelMonth({ month: m, unassigned: 2 }));
+    const el = await render(yearRentals(), '2026-12-01', true, funnel);
+    expect(el.querySelector('ks-coordinator-cards .flag')?.textContent).toContain('2 deals have no coordinator named');
+  });
+
+  it('a sales executive gets no funnel and no coordinator cards', async () => {
+    const funnel = fakeFunnel();
+    const el = await render(yearRentals({ podPay: null, levels: null }), '2026-12-01', false, funnel);
+    expect(funnel.month).not.toHaveBeenCalled();
+    expect(el.querySelector('ks-coordinator-cards')).toBeNull();
   });
 });

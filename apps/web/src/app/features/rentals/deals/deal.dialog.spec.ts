@@ -68,4 +68,20 @@ describe('Add / change deal (RNT-DEAL-001 to RNT-DEAL-004)', () => {
     const names = (fixture.componentInstance as unknown as { closers: () => { name: string }[] }).closers().map((r) => r.name);
     expect(names).toEqual(['Asha Kulkarni', 'Ravi Deshmukh']);
   });
+
+  // RNT-DEAL-003: the coordinator box only with two or more coordinators in the deal's month
+  const meera = { ...ROSTER[0], id: 'c1', name: 'Meera Joshi', seat: 'coordinator' as const, inPodPay: false, pay: [] };
+  const nikhil = { ...meera, id: 'c2', name: 'Nikhil More', joinedOn: '2026-11-16' };
+
+  it('one active coordinator: no coordinator box, and none is saved', async () => {
+    const { el, rentals, submit } = await render({ deal: deal({ dealDate: '2026-10-20', moveIn: '2026-10-25', coordinatorId: 'c1' }), roster: [...ROSTER, meera, nikhil] });
+    expect(el.querySelector('mat-select[name="coordinator"]')).toBeNull();
+    await submit();
+    expect(rentals.saveDeal).toHaveBeenCalledWith('team1', 'd1', expect.objectContaining({ coordinatorId: null }));
+  });
+
+  it('two coordinators in the month: the box appears', async () => {
+    const { el } = await render({ deal: deal(), roster: [...ROSTER, meera, nikhil] });
+    expect(el.querySelector('mat-select[name="coordinator"]')).not.toBeNull();
+  });
 });

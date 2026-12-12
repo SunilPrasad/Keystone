@@ -43,3 +43,21 @@ export class MonthNamePipe implements PipeTransform {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** 0.384 → 38%; null → —. */
+export function percent(v: number | null | undefined, digits = 0): string {
+  return v == null ? '—' : `${(v * 100).toFixed(digits)}%`;
+}
+
+/** A conversion rate: a percentage, or "8.0×" for leads per posting. */
+export function rate(v: number | null | undefined, times = false): string {
+  return v == null ? '—' : times ? `${v.toFixed(1)}×` : percent(v);
+}
+
+/** A count that may be missing: null → —. */
+@Pipe({ name: 'count' })
+export class CountPipe implements PipeTransform {
+  transform(v: number | null | undefined): string {
+    return v == null ? '—' : v.toLocaleString('en-IN');
+  }
+}

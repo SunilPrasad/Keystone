@@ -2,20 +2,23 @@ import { Component, computed, effect, inject, PendingTasks, signal } from '@angu
 import { financialYearMonths, rupeesShort, stillNeeded, Weekday, yearView, ZONE_LABEL } from '@keystone/rules';
 import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
-import { Deal, MonthSummary, RentalsRepository } from '../../../data/rentals.repository';
+import { FunnelMonth, FunnelRepository } from '../../../data/funnel.repository';
+import { Deal, MonthSummary, RentalsRepository, RosterRow } from '../../../data/rentals.repository';
 import { monthLabel, RupeesPipe } from '../../../shared/format';
 import { TillDateCardComponent, TillDateFigures } from '../../../shared/ui/till-date-card/till-date-card.component';
 import { StatTileComponent } from '../../../shared/ui/stat-tile/stat-tile.component';
 import { DealMixComponent } from './deal-mix/deal-mix.component';
 import { MonthTableComponent } from './month-table/month-table.component';
 import { TeamChartsComponent } from './team-charts/team-charts.component';
+import { CoordinatorCardsComponent } from './coordinator-cards/coordinator-cards.component';
+import { viewOfFunnel } from '../rentals-funnel';
 
 interface Tile { label: string; value: string; detail: string; tone: 'pos' | 'neg' | ''; zone?: boolean }
 
 /** Rentals Home, team view, laid out like the old app's Home (RNT-TGT-001 to RNT-TGT-007):
- *  the till-date card, the tiles, the two charts, the month table and the deal mix. */
+ *  the till-date card, the tiles, the coordinator cards, the two charts, the month table and the deal mix. */
 @Component({
-  imports: [TillDateCardComponent, StatTileComponent, TeamChartsComponent, MonthTableComponent, DealMixComponent, RupeesPipe],
+  imports: [TillDateCardComponent, StatTileComponent, TeamChartsComponent, MonthTableComponent, DealMixComponent, CoordinatorCardsComponent, RupeesPipe],
   selector: 'ks-rentals-home',
   templateUrl: './home.page.html',
   styleUrl: './home.page.css',
@@ -23,6 +26,7 @@ interface Tile { label: string; value: string; detail: string; tone: 'pos' | 'ne
 export class HomePage {
   protected readonly ctx = inject(TeamContext);
   private readonly rentals = inject(RentalsRepository);
+  private readonly funnelRepo = inject(FunnelRepository);
   private readonly session = inject(Session);
   private readonly tasks = inject(PendingTasks);
 
@@ -30,6 +34,9 @@ export class HomePage {
   protected readonly year = signal<MonthSummary[]>([]);
   protected readonly budgets = signal<Map<string, number> | null>(null);
   protected readonly deals = signal<Deal[]>([]);
+  /** The chosen month's funnel; null for those who may not see it (executives). */
+  protected readonly funnel = signal<FunnelMonth | null>(null);
+  protected readonly roster = signal<RosterRow[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly loading = signal(true);
 
@@ -60,6 +67,19 @@ export class HomePage {
     };
   });
 
+  protected readonly funnelView = computed(() => {
+    const f = this.funnel();
+    const s = this.summary();
+    return f && s ? viewOfFunnel(f, s, this.ctx.runningMonth(), this.ctx.today()) : null;
+  });
+  /** Who is only a coordinator here: they see only their own card, no team card and no
+   *  unassigned flag (old app scBoardHtml); admins and managers see every card. */
+  protected readonly onlyCoordinator = computed(() =>
+    this.ctx.roles().has('coordinator') && !this.ctx.isAdmin() && !this.ctx.roles().has('manager'));
+  protected readonly cardIds = computed(() =>
+    (this.funnelView()?.coordinators ?? []).filter((c) => (c.active || c.hasCounts) && (!this.onlyCoordinator() || c.mine)).map((c) => c.id));
+  protected readonly rosterDates = computed(() => new Map(this.roster().map((r) => [r.id, { joinedOn: r.joinedOn, leftOn: r.leftOn }])));
+
   protected readonly tiles = computed<Tile[]>(() => {
     const s = this.summary();
     const v = this.view();
@@ -70,7 +90,7 @@ export class HomePage {
     const gap = s.brokerage - v.month.target;
     const tiles: Tile[] = [
       { label: `${m} deal-done brokerage`, value: RL(s.brokerage), detail: `vs target ${RL(s.target)} · ${s.target ? Math.round((s.brokerage / s.target) * 100) + '%' : '—'}`, tone: s.brokerage >= s.target ? 'pos' : '' },
-      { label: 'Pod zone', value: s.zone ? ZONE_LABEL[s.zone] : '—', detail: s.targetReached ? 'target reached' : '', tone: '', zone: true },
+      { label: 'Pod zone', value: s.zone ? ZONE_LABEL[s.zone] : '—', detail: this.funnelView()?.team.gate.text ?? '', tone: '', zone: true },
       v.isRunning
         ? { label: 'MTD pace', value: RL(gap), detail: `${RL(s.target)} for the month · expected by working day ${v.month.workingDone} of ${v.month.workingTotal}`, tone: gap >= 0 ? 'pos' : 'neg' }
         : { label: 'Month variance', value: RL(gap), detail: 'actual − target', tone: gap >= 0 ? 'pos' : 'neg' },
@@ -117,14 +137,18 @@ export class HomePage {
     try {
       const fy = this.session.me()?.company?.fyStartMonth ?? 4;
       const keys = financialYearMonths(month, fy, '9999-12-01');
-      const [year, budgets, deals] = await Promise.all([
+      const [year, budgets, deals, funnel, roster] = await Promise.all([
         Promise.all(keys.map((k) => this.rentals.monthSummary(team, k))),
         admin ? this.rentals.budgets(team) : Promise.resolve(null),
         this.ctx.canSeeDeals() ? this.rentals.deals(team, month).then((d) => d.month) : Promise.resolve([]),
+        this.ctx.canSeeDeals() ? this.funnelRepo.month(team, month) : Promise.resolve(null),
+        this.ctx.canSeeDeals() ? this.rentals.roster(team) : Promise.resolve([]),
       ]);
       this.year.set(year.filter((s): s is MonthSummary => !!s));
       this.budgets.set(budgets);
       this.deals.set(deals);
+      this.funnel.set(funnel);
+      this.roster.set(roster);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : String(e));
     } finally {

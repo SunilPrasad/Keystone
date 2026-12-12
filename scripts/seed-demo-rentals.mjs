@@ -3,7 +3,7 @@
 //   node scripts/seed-demo-rentals.mjs --company lhs [--reset]
 //
 // Creates: the team's Rentals settings (LHS defaults), a sample roster with fixed pay, typed
-// history for Apr–Oct 2026, a finance budget, and sample deals for Nov-2026 up to today. Names are made up.
+// history for Apr–Oct 2026, a finance budget, sample deals for Nov-2026 up to today, and funnel counts. Names are made up.
 // --reset first removes the team's existing Rentals data (deals, roster, months, settings).
 // Refuses to run against any project other than the test project (D-026, D-027).
 import { readFileSync } from 'node:fs';
@@ -51,7 +51,27 @@ const settings = {
   'rentals.manager_sees_all_deals': { on: true },
   'rentals.manager_sees_salary_totals': { on: true },
   'rentals.manager_sees_individual_pay': { on: false },
+  'rentals.benchmarks': { postings_leads: 8, lead_prospect: 0.4, prospect_visited: 0.4, snt_offer: 0.2, offer_deal: 0.75, band_low: 4, band_high: 6 },
+  'rentals.coordinator_plan': {
+    depth_gate: 5, agent_types: ['Release'],
+    points: { 'Direct-Portfolio': 2, 'Direct-Open Market': 2, Intake: 1, Release: 1, Service: 1 },
+  },
+  'rentals.se_minimums': { active_offers: 2, hot_prospects: 10 },
 };
+
+// Funnel counts (spec 12). Team: month, postings, leads, prospects, visits scheduled.
+const teamCounts = [
+  ['2026-04-01', 26, 205, 78, 52], ['2026-05-01', 27, 214, 84, 55], ['2026-06-01', 25, 196, 72, 49],
+  ['2026-07-01', 28, 221, 88, 58], ['2026-08-01', 29, 230, 91, 60], ['2026-09-01', 28, 226, 93, 61],
+  ['2026-10-01', 27, 212, 80, 54], ['2026-11-01', 30, 236, 95, 63], ['2026-12-01', 12, 96, 37, 24],
+];
+// Coordinators (roster index): month, visited, S&T, offers, AGR visited, AGR S&T, AGR offers.
+const coordinatorCounts = [
+  [3, '2026-04-01', 31, 158, 25, 3, 7, 2], [3, '2026-05-01', 33, 170, 27, 4, 8, 2], [3, '2026-06-01', 29, 141, 23, 2, 5, 1],
+  [3, '2026-07-01', 35, 182, 29, 4, 9, 3], [3, '2026-08-01', 36, 186, 30, 5, 10, 3], [3, '2026-09-01', 37, 192, 31, 4, 9, 2],
+  [3, '2026-10-01', 32, 150, 26, 3, 6, 2], [3, '2026-11-01', 30, 156, 26, 3, 7, 2], [4, '2026-11-01', 9, 41, 6, 1, 2, 0],
+  [3, '2026-12-01', 12, 64, 11, 2, 4, 1], [4, '2026-12-01', 7, 31, 5, 1, 1, 0],
+];
 
 // name, designation, seat, joined, left, in Pod Pay, pay [from, fixed]...
 const roster = [
@@ -107,7 +127,8 @@ try {
   if (has && !reset) throw new Error('This team already has Rentals data. Run with --reset to replace it.');
   if (reset) {
     await db.query(`delete from public.month_locks where team_id = $1`, [team.id]);
-    for (const t of ['rentals_deals', 'rentals_roster_pay', 'rentals_months', 'rentals_budgets', 'rentals_roster']) {
+    for (const t of ['rentals_deals', 'rentals_team_counts', 'rentals_coordinator_counts', 'rentals_closer_counts',
+                     'rentals_coordinator_shares', 'rentals_roster_pay', 'rentals_months', 'rentals_budgets', 'rentals_roster']) {
       await db.query(`delete from public.${t} where team_id = $1`, [team.id]);
     }
     await db.query(`delete from public.settings where team_id = $1 and key like 'rentals.%'`, [team.id]);
@@ -142,6 +163,16 @@ try {
       [...T, `${y}-${String(m).padStart(2, '0')}-01`, m >= 10 || m <= 3 ? 550000 : 500000]);
   }
 
+  for (const [month, postings, leads, prospects, scheduled] of teamCounts) {
+    // Not marked verified: only a signed-in admin can do that (RNT-FUN-001).
+    await db.query(`insert into public.rentals_team_counts (tenant_id, team_id, month, postings, leads, prospects, scheduled)
+                    values ($1,$2,$3,$4,$5,$6,$7)`, [...T, month, postings, leads, prospects, scheduled]);
+  }
+  for (const [ix, month, visited, snt, offers, agrVisited, agrSnt, agrOffers] of coordinatorCounts) {
+    await db.query(`insert into public.rentals_coordinator_counts (tenant_id, team_id, roster_id, month, visited, snt, offers, agr_visited, agr_snt, agr_offers)
+                    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [...T, ids[ix], month, visited, snt, offers, agrVisited, agrSnt, agrOffers]);
+  }
+
   const shareOf = (type) => settings['rentals.deal_types'].find((t) => t.name === type).share;
   const today = new Date().toISOString().slice(0, 10);
   let n = 0;
@@ -152,7 +183,8 @@ try {
       const add = (d, k) => new Date(Date.parse(d) + k * 86400000).toISOString().slice(0, 10);
       const collected = collectedAfter == null ? null : add(date, collectedAfter);
       const moveIn = add(date, 3 + (n % 9));
-      const coordinator = date >= '2026-11-16' ? ids[3 + (n % 2)] : ids[3];
+      // One December deal names no coordinator, so the "unassigned" flag shows (RNT-FUN-002).
+      const coordinator = date === '2026-12-09' ? null : date >= '2026-11-16' ? ids[3 + (n % 2)] : ids[3];
       await db.query(
         `insert into public.rentals_deals (tenant_id, team_id, property, renter, deal_type, closer_id, coordinator_id,
            gross, share, deal_date, collected_on, move_in, maintenance_done, paperwork_done, zoho_ref)
@@ -164,7 +196,8 @@ try {
     }
   }
   await db.query('commit');
-  console.log(`Sample data added to "${company}" Rentals: ${roster.length} roster rows, ${history.length} history months, ${n} deals.`);
+  console.log(`Sample data added to "${company}" Rentals: ${roster.length} roster rows, ${history.length} history months, ${n} deals, `
+    + `${teamCounts.length} months of team counts, ${coordinatorCounts.length} coordinator months.`);
 } catch (e) {
   await db.query('rollback');
   console.error('Nothing was changed:', e.message);

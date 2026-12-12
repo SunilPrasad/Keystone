@@ -1,0 +1,64 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load the funnel: {{ error() }}</p>
+}
+@if (view(); as v) {
+  <div class="head">
+    <div>
+      <h2 class="ks-h2">Business — renter funnel, {{ label(ctx.month()) }}</h2>
+      <p class="ks-lead">
+        Plan = target {{ summary()!.target | rupees }} worked back through the benchmarks, at {{ summary()!.planningNetPerDeal | rupees }} a deal
+        @if (current()!.team.verified) { · <span class="ok">verified</span> }
+      </p>
+    </div>
+    <div class="actions">
+      @if (ctx.canWrite()) {
+        <button mat-flat-button type="button" (click)="teamCounts()">Team counts</button>
+      }
+      @if (ctx.isAdmin()) {
+        <button mat-stroked-button type="button" (click)="benchmarks()">Benchmarks</button>
+      }
+      @if (canSplit()) {
+        <button mat-stroked-button type="button" (click)="split()">Plan split</button>
+      }
+    </div>
+  </div>
+
+  <ks-count-cards [view]="v" />
+
+  <div class="ks-cols">
+    <section class="ks-card">
+      <h3>Conversion against benchmarks</h3>
+      <ks-conversion-grid [steps]="v.team.steps" [weakest]="v.team.weakest" [depth]="v.team.depth" [gate]="v.team.gate"
+                          [depthGate]="current()!.depthGate" [band]="band()" />
+    </section>
+    <section class="ks-card">
+      <h3>Agent clients <span class="ks-mini">renters brought by outside agents · kept apart from own counts</span></h3>
+      <div class="agr">
+        <ks-stat-tile label="AGR visited" [value]="v.agr.visited | count" />
+        <ks-stat-tile label="AGR S&T" [value]="v.agr.snt | count" />
+        <ks-stat-tile label="AGR offers" [value]="v.agr.offers | count" />
+        <ks-stat-tile label="AGR rented" [value]="v.agr.rented | count" detail="agent-type deals" />
+      </div>
+    </section>
+  </div>
+
+  <section class="ks-card">
+    <h3>Coordinators — {{ label(ctx.month()) }}
+      <span class="ks-mini">{{ isRunning() ? 'what it takes = the rest of the plan per working day left' : 'month plan' }}</span>
+    </h3>
+    <ks-coordinator-table [coordinators]="v.coordinators" [unassigned]="v.unassigned" [editable]="editable()" (enter)="coordinatorCounts($event)" />
+  </section>
+
+  <div class="ks-cols">
+    <section class="ks-card">
+      <h3>Compare months</h3>
+      <ks-month-compare [rows]="rows()" [chosen]="ctx.month()" />
+    </section>
+    <section class="ks-card">
+      <h3>Depth by month <span class="ks-mini">S&amp;T showings per visited renter</span></h3>
+      <ks-funnel-history [rows]="rows()" [chosen]="ctx.month()" [depthGate]="current()!.depthGate" [band]="band()" />
+    </section>
+  </div>
+} @else if (!loading()) {
+  <p class="ks-lead">Nothing to show for this month.</p>
+}

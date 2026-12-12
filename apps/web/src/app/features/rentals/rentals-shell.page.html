@@ -17,6 +17,7 @@
   <ng-container tabs>
     <a routerLink="home" routerLinkActive="on">Home</a>
     @if (ctx.canSeeDeals()) {
+      <a routerLink="business" routerLinkActive="on">Business</a>
       <a routerLink="deals" routerLinkActive="on">Deals</a>
     }
     @if (ctx.canSeePlan()) {

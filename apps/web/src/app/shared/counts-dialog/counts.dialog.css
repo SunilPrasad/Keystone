@@ -1,0 +1,4 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 12px; }
+.group { grid-column: 1 / -1; margin: 6px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--ks-muted); }
+.note { margin: 0 0 12px; }
+.error { color: var(--ks-crit); margin: 10px 0 0; }

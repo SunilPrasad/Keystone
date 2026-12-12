@@ -10,6 +10,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'home' },
       { path: 'home', loadComponent: () => import('./features/rentals/home/home.page').then((m) => m.HomePage) },
+      { path: 'business', loadComponent: () => import('./features/rentals/business/business.page').then((m) => m.BusinessPage) },
       { path: 'deals', loadComponent: () => import('./features/rentals/deals/deals.page').then((m) => m.DealsPage) },
       { path: 'roster', loadComponent: () => import('./features/rentals/roster/roster.page').then((m) => m.RosterPage) },
     ],

@@ -1,0 +1,125 @@
+import { TestBed } from '@angular/core/testing';
+import { Session } from '../../../core/session';
+import { TeamContext } from '../../../core/team-context';
+import { FunnelRepository } from '../../../data/funnel.repository';
+import { RentalsRepository } from '../../../data/rentals.repository';
+import { coordinatorMonth, fakeFunnel, funnelMonth } from '../../../testing/fake-funnel';
+import { fakeRentals, summary } from '../../../testing/fake-rentals';
+import { fakeSession, lhsAdmin, type } from '../../../testing/fake-session';
+import { BusinessPage } from './business.page';
+
+type Role = 'admin' | 'manager' | 'coordinator' | 'executive';
+
+describe('Business tab (spec 12)', () => {
+  async function render(role: Role = 'admin', funnel = fakeFunnel(), canWrite = true) {
+    const me = lhsAdmin({ memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'P', role, canWrite, seesFrom: null }] });
+    const rentals = fakeRentals();
+    rentals.monthSummary.mockImplementation(async (_t, month) => summary({ month, target: 525000 }));
+    TestBed.configureTestingModule({
+      imports: [BusinessPage],
+      providers: [
+        { provide: Session, useValue: fakeSession('ready', me) },
+        { provide: RentalsRepository, useValue: rentals },
+        { provide: FunnelRepository, useValue: funnel },
+      ],
+    });
+    const ctx = TestBed.inject(TeamContext);
+    ctx.setToday('2026-12-10');
+    ctx.month.set('2026-12-01');
+    const fixture = TestBed.createComponent(BusinessPage);
+    await fixture.whenStable();
+    return { el: fixture.nativeElement as HTMLElement, fixture, funnel };
+  }
+  const text = (e: Element | null | undefined) => e?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const kpi = (el: HTMLElement, stage: string) => text(el.querySelector(`ks-count-cards [data-stage="${stage}"]`));
+  const buttons = (el: HTMLElement) => [...el.querySelectorAll('button')].map((b) => text(b));
+
+  it('loads the financial year up to the running month', async () => {
+    const { funnel } = await render();
+    expect(funnel.month).toHaveBeenCalledTimes(9); // Apr–Dec
+  });
+
+  it('count cards: plan worked back from the target, with the gap (RNT-FUN-004)', async () => {
+    const { el } = await render();
+    expect(kpi(el, 'offers')).toContain('plan 36'); // ₹5,25,000 → 27 deals → 36 offers
+    expect(kpi(el, 'leads')).toContain('plan 225');
+    expect(kpi(el, 'visited')).toContain('36'); // 20 + 16: the coordinators' sum
+    expect(kpi(el, 'scheduled')).toContain('counted, not planned');
+  });
+
+  it('flags counts out of order without refusing them (RNT-FUN-001)', async () => {
+    const funnel = fakeFunnel((m) => funnelMonth({ month: m, team: { postings: 20, leads: 30, prospects: 45, scheduled: 10, verified: false, entered: true } }));
+    const { el } = await render('admin', funnel);
+    expect(kpi(el, 'leads')).toContain('Check these numbers');
+    expect(kpi(el, 'prospects')).toContain('Check these numbers');
+    expect(kpi(el, 'postings')).not.toContain('Check these numbers');
+  });
+
+  it('conversion grid: 76 of 200 leads is 38%, amber, and the weakest step is named (RNT-FUN-003)', async () => {
+    const { el } = await render();
+    const row = el.querySelector('ks-conversion-grid [data-step="leads"]');
+    expect(text(row)).toContain('38%');
+    expect(row?.querySelector('.cell')?.classList).toContain('amber');
+    expect(text(el.querySelector('ks-conversion-grid .weak'))).toContain('Weakest step:');
+  });
+
+  it('agent clients are shown apart (RNT-FUN-003)', async () => {
+    const { el } = await render();
+    expect(text(el.querySelector('.agr'))).toContain('AGR visited4'); // 3 + 1
+  });
+
+  it('a coordinator sees every row, and only their own has "Enter my counts" (RNT-FUN-011)', async () => {
+    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [
+      coordinatorMonth({ mine: true }), coordinatorMonth({ rosterId: 'c2', name: 'Nikhil More' }),
+    ] }));
+    const { el } = await render('coordinator', funnel);
+    const rows = el.querySelectorAll('ks-coordinator-table tbody tr');
+    expect(rows.length).toBe(2);
+    expect(text(rows[0])).toContain('Enter my counts');
+    expect(text(rows[1])).not.toContain('Enter');
+    expect(buttons(el)).toContain('Team counts');
+    expect(buttons(el)).not.toContain('Benchmarks');
+  });
+
+  it('a coordinator without "can enter data" gets no forms', async () => {
+    const funnel = fakeFunnel((m) => funnelMonth({ month: m, coordinators: [coordinatorMonth({ mine: true })] }));
+    const { el } = await render('coordinator', funnel, false);
+    expect(buttons(el)).not.toContain('Team counts');
+    expect(buttons(el)).not.toContain('Enter my counts');
+  });
+
+  it('an admin may enter anyone\'s counts, edit benchmarks and split the plan', async () => {
+    const { el } = await render('admin');
+    expect(buttons(el).filter((b) => b === 'Enter counts').length).toBe(2);
+    expect(buttons(el)).toEqual(expect.arrayContaining(['Team counts', 'Benchmarks', 'Plan split']));
+  });
+
+  it('flags deals with no coordinator (RNT-FUN-002)', async () => {
+    const { el } = await render('admin', fakeFunnel((m) => funnelMonth({ month: m, unassigned: 1 })));
+    expect(text(el.querySelector('ks-coordinator-table .flag'))).toContain('1 deal has no coordinator named');
+  });
+
+  it('an executive sees no team count or other person\'s figure (RNT-FUN-011)', async () => {
+    const { el } = await render('executive', fakeFunnel(() => null), false);
+    expect(el.querySelector('ks-count-cards')).toBeNull();
+    expect(el.querySelector('ks-coordinator-table')).toBeNull();
+  });
+
+  it('team counts: whole numbers only, then saved through the repository', async () => {
+    const { el, fixture, funnel } = await render('manager');
+    ([...el.querySelectorAll('button')].find((b) => text(b) === 'Team counts') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    const dialog = document.querySelector('ks-counts-dialog')!;
+    const leads = dialog.querySelector('input[name="leads"]') as HTMLInputElement;
+    type(leads, '2.5');
+    (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(text(dialog.querySelector('[role="alert"]'))).toContain('whole numbers only');
+    expect(funnel.saveTeamCounts).not.toHaveBeenCalled();
+    expect(dialog.textContent).not.toContain('Verified by an admin'); // only admins verify
+    type(leads, '210');
+    (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(funnel.saveTeamCounts).toHaveBeenCalledWith('team1', '2026-12-01', expect.objectContaining({ leads: 210, postings: 28 }));
+  });
+});

@@ -1,0 +1,3 @@
+.you { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--ks-teal); background: var(--ks-teal-soft); border-radius: 6px; padding: 1px 6px; }
+.flag { margin: 10px 0 0; font-size: 13px; color: var(--ks-warn); background: var(--ks-warn-soft); border-radius: var(--ks-radius-sm); padding: 8px 10px; }
+button { white-space: nowrap; }

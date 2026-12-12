@@ -46,15 +46,17 @@
         }
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>Coordinator (optional)</mat-label>
-      <mat-select name="coordinator" [value]="coordinatorId()" (valueChange)="coordinatorId.set($event)">
-        <mat-option [value]="null">—</mat-option>
-        @for (r of coordinators(); track r.id) {
-          <mat-option [value]="r.id">{{ r.name }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+    @if (showCoordinator()) {
+      <mat-form-field appearance="outline">
+        <mat-label>Coordinator (optional)</mat-label>
+        <mat-select name="coordinator" [value]="coordinatorId()" (valueChange)="coordinatorId.set($event)">
+          <mat-option [value]="null">—</mat-option>
+          @for (r of coordinators(); track r.id) {
+            <mat-option [value]="r.id">{{ r.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
 
     <mat-form-field appearance="outline">
       <mat-label>Maintenance done</mat-label>

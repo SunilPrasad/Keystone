@@ -3,3 +3,5 @@ export * from './calendar';
 export * from './money';
 export * from './rentals';
 export * from './year-view';
+export * from './funnel';
+export * from './funnel-view';

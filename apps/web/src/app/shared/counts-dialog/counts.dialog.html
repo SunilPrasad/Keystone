@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<form (submit)="save($event)">
+  <mat-dialog-content>
+    @if (data.note) {
+      <p class="ks-note note">{{ data.note }}</p>
+    }
+    <div class="grid">
+      @for (f of data.fields; track f.key) {
+        @if (f.group) {
+          <h3 class="group">{{ f.group }}</h3>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>{{ f.label }}</mat-label>
+          <input #i matInput inputmode="numeric" [name]="f.key" [value]="text()[f.key]" (input)="set(f.key, i.value)" />
+        </mat-form-field>
+      }
+    </div>
+    @if (data.verified != null) {
+      <mat-slide-toggle [checked]="verified()" (change)="verified.set($event.checked)">Verified by an admin</mat-slide-toggle>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">Save</button>
+  </mat-dialog-actions>
+</form>

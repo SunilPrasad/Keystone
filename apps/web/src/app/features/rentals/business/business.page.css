@@ -1,0 +1,5 @@
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ok { color: var(--ks-good); font-weight: 600; }
+.agr { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.error { color: var(--ks-crit); }

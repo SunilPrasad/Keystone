@@ -1,0 +1,30 @@
+:host { display: block; margin-bottom: 18px; }
+.sec { margin: 6px 0 10px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ccard { background: var(--ks-card); border: 1px solid var(--ks-line); border-radius: var(--ks-radius); padding: 14px 16px; margin-bottom: 12px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 15px; }
+.chips { display: flex; gap: 8px; }
+.chip { border-radius: var(--ks-radius-sm); padding: 4px 10px; text-align: center; min-width: 92px; }
+.ch { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; opacity: .85; }
+.cp { font-size: 14px; font-weight: 700; }
+.chip.pts { background: #eef0ff; color: #3730a3; }
+.chip.ok { background: #e6f4f1; color: #0f5e55; }
+.chip.warn { background: #fff4d6; color: #8a5a00; }
+.chip.none { background: #f3f4f6; color: #4b5563; }
+.band { border: 1px solid var(--ks-line2); border-radius: var(--ks-radius-sm); padding: 8px 10px; min-width: 0; }
+.band.own { background: var(--ks-blue-soft); margin-bottom: 10px; }
+.bh { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--ks-muted); margin-bottom: 6px; }
+.tiles { display: grid; gap: 6px; }
+.tiles.four { grid-template-columns: repeat(4, 1fr); }
+.tile { background: var(--ks-card); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+.tl { font-size: 11.5px; color: var(--ks-muted); }
+.tv { font-size: 18px; font-weight: 700; color: var(--ks-navy); }
+.tv small { font-size: 12px; font-weight: 400; color: var(--ks-muted); }
+.tv.bad { color: var(--ks-crit); }
+.tv.good { color: var(--ks-good); }
+.tv.ag { color: #6a3fa0; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.band.agr { background: #f6f1fb; }
+.tk { font-size: 13px; margin-top: 3px; }
+.tk.b { font-weight: 600; }
+.flag { margin: 0 0 18px; font-size: 13px; color: var(--ks-warn); background: var(--ks-warn-soft); border-radius: var(--ks-radius-sm); padding: 8px 10px; }
+@media (max-width: 760px) { .row { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, 1fr) !important; } }

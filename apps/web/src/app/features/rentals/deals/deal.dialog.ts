@@ -61,6 +61,15 @@ export class DealDialog {
     this.data.roster.filter((r) => this.onRoster(r) && (r.seat !== 'none' || r.canClose)));
   protected readonly coordinators = computed(() =>
     this.data.roster.filter((r) => this.onRoster(r) && r.seat === 'coordinator'));
+  /** The coordinator box appears only when two or more coordinators are active in the deal's
+   *  month; with one, every deal counts to them (RNT-DEAL-003, RNT-FUN-002). */
+  protected readonly showCoordinator = computed(() => {
+    const first = `${this.dealDate().slice(0, 7)}-01`;
+    const [y, m] = first.split('-').map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+    return this.data.roster.filter((r) =>
+      r.seat === 'coordinator' && r.joinedOn <= last && (!r.leftOn || r.leftOn >= first)).length > 1;
+  });
 
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
@@ -75,7 +84,7 @@ export class DealDialog {
       renter: this.renter() || null,
       dealType: t.name,
       closerId: this.closerId(),
-      coordinatorId: this.coordinatorId() || null,
+      coordinatorId: this.showCoordinator() ? this.coordinatorId() || null : null,
       gross: this.gross()!,
       share: t.share,
       dealDate: this.dealDate(),

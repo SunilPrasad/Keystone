@@ -21,6 +21,13 @@
     }
   </div>
 
+  @if (funnelView(); as fv) {
+    @if (cardIds().length) {
+      <ks-coordinator-cards [view]="fv" [show]="cardIds()" [showTeam]="!onlyCoordinator()" [showUnassigned]="!onlyCoordinator()"
+                            [month]="ctx.month()" [today]="ctx.today()" [weeklyOff]="s.weeklyOff" [dates]="rosterDates()" />
+    }
+  }
+
   @if (view(); as v) {
     <ks-team-charts [months]="year()" [cumActual]="v.cumulative.actual" [cumTarget]="v.cumulative.target" [upTo]="upTo()" [note]="cumNote()" />
   }
