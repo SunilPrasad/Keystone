@@ -27,4 +27,14 @@ describe('Log wording (PLT-013)', () => {
   it('PLT-013 an addition is one line, without its fields', () => {
     expect(changeLines(auditEntry({ action: 'insert', changes: { net: 1 } }))).toEqual([]);
   });
+
+  it('RNT-OV-008 a renter name change says "changed" and shows neither name', () => {
+    const entry = auditEntry({ changes: { renter: 'changed' } });
+    expect(changeLines(entry)).toEqual(['Renter: changed']);
+  });
+
+  it('PLT-013 a changed closer or Emp reads "changed", not an id', () => {
+    const entry = auditEntry({ changes: { closer_id: ['r1', 'r2'] } });
+    expect(changeLines(entry)).toEqual(['Closer: changed']);
+  });
 });

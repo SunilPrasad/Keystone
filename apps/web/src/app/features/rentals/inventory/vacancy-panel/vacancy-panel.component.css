@@ -1,0 +1,45 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.clock {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ks-line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.box.late {
+  border-color: var(--ks-crit);
+  background: var(--ks-crit-soft);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.gap {
+  flex: 1;
+}
+.danger {
+  color: var(--ks-crit);
+}
+.when {
+  white-space: nowrap;
+  width: 1%;
+}
+.actions {
+  white-space: nowrap;
+}
+h4 {
+  margin: 14px 0 4px;
+}

@@ -13,7 +13,7 @@
 | `11-rentals-targets.md` | Pod Pay, target line, zones, pace | agreed |
 | `12-rentals-funnel.md` | Business tab, back-solve, depth, benchmarks, postings balance | agreed |
 | `13-rentals-deals.md` | Deals, status, move-in | agreed |
-| `14-rentals-inventory.md` | Vacancies, clock, landlord contact, activity log | planned |
+| `14-rentals-inventory.md` | Vacancies, clock, landlord contact, activity log | draft |
 | `15-rentals-sourcing.md` | Sourcing counts | planned |
 | `16-rentals-incentives.md` | Slabs, coordinator ladder, register, Payable, Payroll | draft (first part built) |
 | `17-rentals-home.md` | Home screens for each role | draft (first part built) |

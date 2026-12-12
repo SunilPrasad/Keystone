@@ -1,0 +1,90 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load the inventory: {{ error() }}</p>
+}
+<div class="top">
+  <h2 class="ks-h2">Inventory</h2>
+  <div class="scope" role="group" aria-label="Whose vacancies">
+    <button type="button" [class.on]="scope() === 'my'" (click)="setScope('my')">My</button>
+    <button type="button" [class.on]="scope() === 'team'" (click)="setScope('team')">Team</button>
+  </div>
+  @if (ctx.canWrite()) {
+    <button mat-flat-button type="button" class="add" (click)="addVacancy()">Add a vacancy</button>
+  }
+</div>
+
+@let counts = tiles();
+<div class="ks-tiles">
+  <ks-stat-tile
+    label="Open vacancies"
+    [value]="'' + counts.open"
+    [detail]="counts.notYetVacant + ' not yet vacant'"
+  />
+  <ks-stat-tile [label]="'Green ' + bandRanges().green" [value]="'' + counts.byBand.green" />
+  <ks-stat-tile [label]="'Yellow ' + bandRanges().yellow" [value]="'' + counts.byBand.yellow" />
+  <ks-stat-tile
+    [label]="'Red ' + bandRanges().red"
+    [value]="'' + counts.byBand.red"
+    detail="release to agents allowed"
+  />
+  <ks-stat-tile
+    [label]="'Black ' + bandRanges().black"
+    [value]="'' + counts.byBand.black"
+    detail="signup at risk"
+    [tone]="counts.byBand.black ? 'neg' : ''"
+  />
+  <ks-stat-tile
+    label="Escalations due"
+    [value]="'' + counts.escalationsDue"
+    [tone]="counts.escalationsDue ? 'neg' : ''"
+  />
+  <ks-stat-tile
+    label="Landlord contact overdue"
+    [value]="'' + counts.contactOverdue"
+    [tone]="counts.contactOverdue ? 'neg' : ''"
+  />
+  <ks-stat-tile
+    label="Posting stale"
+    [value]="'' + counts.postingStale"
+    [tone]="counts.postingStale ? 'neg' : ''"
+  />
+</div>
+
+@if (selected(); as view) {
+  <section class="ks-card">
+    <ks-vacancy-panel
+      [view]="view"
+      [canChange]="ctx.canWrite()"
+      [canChangeEntry]="canChangeEntry"
+      [names]="names()"
+      (log)="log($event)"
+      (changeEntry)="changeEntry($event)"
+      (deleteEntry)="deleteEntry($event)"
+      (change)="changeVacancy()"
+      (remove)="deleteVacancy()"
+      (close)="selectedId.set(null)"
+    />
+  </section>
+}
+
+<section class="ks-card">
+  <h3>Open <span class="ks-mini">most days vacant first · pick a row to log work</span></h3>
+  <ks-vacancy-list
+    [rows]="openRows()"
+    [nowMs]="nowMs()"
+    [selectedId]="selectedId()"
+    [empty]="isLoading() ? 'Loading…' : 'No open vacancies entered.'"
+    (pick)="pick($event)"
+  />
+</section>
+
+<section class="ks-card">
+  <h3>Rented <span class="ks-mini">newest first</span></h3>
+  <ks-vacancy-list
+    [rows]="rentedRows()"
+    [isRented]="true"
+    [nowMs]="nowMs()"
+    [selectedId]="selectedId()"
+    [empty]="isLoading() ? 'Loading…' : 'None yet.'"
+    (pick)="pick($event)"
+  />
+</section>

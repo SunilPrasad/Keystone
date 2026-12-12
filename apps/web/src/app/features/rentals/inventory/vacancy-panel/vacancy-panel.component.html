@@ -1,0 +1,103 @@
+@let row = view();
+<div class="head">
+  <h3>
+    {{ row.vacancy.ivNo }} · {{ row.vacancy.property }}
+    @if (row.vacancy.landlord) {
+      <span class="ks-mini">landlord {{ row.vacancy.landlord }}</span>
+    }
+  </h3>
+  <button mat-button type="button" (click)="close.emit()">Close</button>
+</div>
+
+<div class="clock">
+  <div class="box">
+    <span class="ks-mini">Notice</span>
+    {{ row.vacancy.noticeFromRenter ? (row.vacancy.noticeFromRenter | day) : '—' }}
+  </div>
+  <div class="box"><span class="ks-mini">Vacant from</span>{{ row.vacancy.vacantFrom | day }}</div>
+  <div class="box" [class.late]="row.clock.isPresentableLate">
+    <span class="ks-mini">Presentable by</span>{{ row.clock.presentableBy | day }}
+    @if (row.vacancy.presentableOn) {
+      <span class="ks-mini">done {{ row.vacancy.presentableOn | day }}</span>
+    }
+  </div>
+  <div class="box" [class.late]="row.clock.isEscalationDue">
+    <span class="ks-mini">Escalate by</span>{{ row.clock.escalateBy | day }}
+  </div>
+</div>
+<p class="ks-note">
+  {{ row.daysVacant }} days vacant
+  @if (row.vacancy.expectedRent !== null) {
+    · expected rent {{ row.vacancy.expectedRent | rupees }} a month
+  }
+  @if (row.vacancy.released) {
+    · released to outside agents
+  } @else if (row.clock.isReleaseHinted) {
+    · release to agents allowed
+  }
+</p>
+
+<h4>Plan</h4>
+@if (row.vacancy.planText || row.vacancy.planOwner || row.vacancy.planNextAction) {
+  <p>
+    {{ row.vacancy.planText }}
+    @if (row.vacancy.planOwner) {
+      <span class="ks-mini">— {{ row.vacancy.planOwner }}</span>
+    }
+    @if (row.vacancy.planNextAction) {
+      <span class="ks-mini">· next action {{ row.vacancy.planNextAction | day }}</span>
+    }
+  </p>
+} @else {
+  <p class="ks-note">No plan yet.</p>
+}
+
+<div class="buttons">
+  @for (button of logButtons; track button.kind) {
+    <button mat-stroked-button type="button" (click)="log.emit(button.kind)">
+      {{ button.label }}
+    </button>
+  }
+  @if (canChange()) {
+    <span class="gap"></span>
+    <button mat-button type="button" (click)="change.emit()">Change</button>
+    <button mat-button type="button" class="danger" (click)="remove.emit()">Delete</button>
+  }
+</div>
+
+<h4>Log</h4>
+@if (row.entries.length) {
+  <table class="ks-table">
+    <tbody>
+      @for (entry of row.entries; track entry.id) {
+        <tr [attr.data-entry]="entry.id">
+          <td class="when">{{ when(entry) }}</td>
+          <td>
+            <b>{{ activityLabel[entry.kind] }}</b>
+            @if (entry.portals.length) {
+              on {{ entry.portals.join(', ') }}
+            }
+            @if (entry.renterName) {
+              · {{ entry.renterName }}
+            }
+            @if (entry.offerRent !== null) {
+              · {{ entry.offerRent | rupees }} a month
+            }
+            @if (entry.summary) {
+              — {{ entry.summary }}
+            }
+            <span class="ks-mini">{{ entry.createdBy ? names().get(entry.createdBy) : '' }}</span>
+          </td>
+          <td class="r actions">
+            @if (canChangeEntry()(entry)) {
+              <button mat-button type="button" (click)="changeEntry.emit(entry)">Change</button>
+              <button mat-button type="button" (click)="deleteEntry.emit(entry)">Delete</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <p class="ks-note">Nothing logged yet.</p>
+}

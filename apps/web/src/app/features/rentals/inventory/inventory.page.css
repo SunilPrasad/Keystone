@@ -1,0 +1,29 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.top .add {
+  margin-left: auto;
+}
+.scope {
+  display: inline-flex;
+  border: 1px solid var(--ks-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.scope button {
+  border: 0;
+  background: var(--ks-card);
+  padding: 6px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+.scope button.on {
+  background: var(--ks-navy);
+  color: #fff;
+}
+.error {
+  color: var(--ks-crit);
+}

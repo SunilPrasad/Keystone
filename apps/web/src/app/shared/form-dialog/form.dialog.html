@@ -17,6 +17,24 @@
               >{{ field.label }}</mat-slide-toggle
             >
           }
+          @case ('choices') {
+            <mat-form-field appearance="outline" class="wide">
+              <mat-label>{{ field.label }}</mat-label>
+              <mat-select
+                multiple
+                [value]="typed()[field.key]"
+                (selectionChange)="set(field.key, $event.value)"
+                [attr.data-key]="field.key"
+              >
+                @for (choice of field.choices ?? []; track choice.value) {
+                  <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+                }
+              </mat-select>
+              @if (field.hint) {
+                <mat-hint>{{ field.hint }}</mat-hint>
+              }
+            </mat-form-field>
+          }
           @case ('choice') {
             <mat-form-field appearance="outline">
               <mat-label>{{ field.label }}</mat-label>
@@ -41,7 +59,13 @@
               <input
                 #input
                 matInput
-                [type]="field.kind === 'date' ? 'date' : 'text'"
+                [type]="
+                  field.kind === 'date'
+                    ? 'date'
+                    : field.kind === 'datetime'
+                      ? 'datetime-local'
+                      : 'text'
+                "
                 [attr.inputmode]="
                   field.kind === 'count' ? 'numeric' : field.kind === 'decimal' ? 'decimal' : null
                 "

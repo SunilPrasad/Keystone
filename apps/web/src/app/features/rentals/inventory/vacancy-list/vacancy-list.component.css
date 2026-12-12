@@ -1,0 +1,37 @@
+.scroll {
+  overflow-x: auto;
+}
+.pickable {
+  cursor: pointer;
+}
+.pickable.on td {
+  background: var(--ks-blue-soft);
+}
+.work {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.late {
+  color: var(--ks-crit);
+  font-weight: 600;
+}
+.band {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  border: 1px solid currentColor;
+}
+.band[data-band='green'] {
+  color: var(--ks-good);
+}
+.band[data-band='yellow'] {
+  color: var(--ks-warn);
+}
+.band[data-band='red'] {
+  color: var(--ks-crit);
+}
+.band[data-band='black'] {
+  color: var(--ks-ink);
+  font-weight: 600;
+}

@@ -9,3 +9,4 @@ export * from './incentive';
 export * from './closer-stand';
 export * from './postings';
 export * from './team-settings';
+export * from './inventory';

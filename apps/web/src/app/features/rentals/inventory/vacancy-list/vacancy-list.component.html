@@ -1,0 +1,58 @@
+@if (rows().length) {
+  <div class="scroll">
+    <table class="ks-table">
+      <thead>
+        <tr>
+          <th class="r">S. No</th>
+          <th>IV</th>
+          <th>Property</th>
+          <th>Source</th>
+          <th class="r">Days vacant</th>
+          <th>{{ isRented() ? 'Rented on' : 'Band' }}</th>
+          <th>Work done</th>
+          <th>Emp</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.vacancy.id; let index = $index) {
+          <tr
+            class="pickable"
+            [class.on]="row.vacancy.id === selectedId()"
+            [attr.data-vacancy]="row.vacancy.id"
+            tabindex="0"
+            (click)="pick.emit(row)"
+            (keydown.enter)="pick.emit(row)"
+          >
+            <td class="r">{{ index + 1 }}</td>
+            <td>{{ row.vacancy.ivNo }}</td>
+            <td>{{ row.vacancy.property }}</td>
+            <td>{{ row.vacancy.source }}</td>
+            <td class="r">{{ row.daysVacant }}</td>
+            <td>
+              @if (isRented()) {
+                {{ row.vacancy.rentedOn | day }}
+              } @else if (row.band) {
+                <span class="band" [attr.data-band]="row.band">{{ bandLabel[row.band] }}</span>
+              }
+            </td>
+            <td class="work">
+              <span [class.late]="row.work.isContactOverdue"
+                >Landlord {{ sinceText(row.work.lastContact, nowMs()) }}</span
+              >
+              ·
+              <span [class.late]="row.work.isPostingStale"
+                >Posted {{ sinceText(row.work.lastPosting, nowMs()) }} ({{
+                  row.work.postings
+                }})</span
+              >
+              · {{ row.work.visits }} visits · {{ row.work.offers }} offers
+            </td>
+            <td>{{ row.empName }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="ks-note">{{ empty() }}</p>
+}

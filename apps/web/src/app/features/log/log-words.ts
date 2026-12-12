@@ -15,6 +15,8 @@ export const AREA_LABEL: Record<string, string> = {
   rentals_coordinator_shares: 'Plan split',
   rentals_coordinator_targets: 'Coordinator target x',
   rentals_postings_balance: 'Postings balance',
+  rentals_vacancies: 'Inventory',
+  rentals_vacancy_activity: 'Inventory log',
   rentals_roster: 'Roster',
   rentals_roster_pay: 'Fixed pay',
   rentals_months: 'Targets and history',
@@ -65,6 +67,25 @@ const FIELD_LABEL: Record<string, string> = {
   opening: 'Opening',
   added: 'Added',
   x: 'Target x',
+  iv_no: 'IV number',
+  landlord: 'Landlord',
+  source: 'Source',
+  notice_from_renter: 'Notice from renter',
+  vacant_from: 'Vacant from',
+  presentable_on: 'Presentable on',
+  rented_on: 'Rented on',
+  expected_rent: 'Expected rent',
+  released: 'Released to outside agents',
+  emp_roster_id: 'Emp',
+  plan_text: 'Plan',
+  plan_owner: 'Plan owner',
+  plan_next_action: 'Next action',
+  kind: 'Kind',
+  occurred_at: 'When',
+  summary: 'Summary',
+  portals: 'Portals',
+  renter_name: "Renter's name",
+  offer_rent: 'Offered rent',
 };
 
 /** Fields holding rupees. */
@@ -75,6 +96,8 @@ const MONEY_FIELDS = new Set([
   'target_override',
   'history_brokerage',
   'amount',
+  'expected_rent',
+  'offer_rent',
 ]);
 
 /** Fields never shown (bookkeeping, or ids with no meaning to a person). */
@@ -86,8 +109,12 @@ const HIDDEN_FIELDS = new Set([
   'created_by',
   'deleted_by',
   'roster_id',
+  'vacancy_id',
   'user_id',
 ]);
+
+/** Links to a person, shown as "changed" (the id means nothing to a reader). */
+const LINK_FIELDS = new Set(['emp_roster_id', 'member_id', 'closer_id', 'coordinator_id']);
 
 export function areaLabel(tableName: string): string {
   return AREA_LABEL[tableName] ?? tableName;
@@ -132,7 +159,9 @@ export function changeLines(entry: AuditEntry): string[] {
   return Object.entries(entry.changes)
     .filter(([field]) => !HIDDEN_FIELDS.has(field) && field !== 'deleted_at')
     .map(([field, pair]) => {
-      const [before, after] = Array.isArray(pair) ? pair : [undefined, pair];
-      return `${FIELD_LABEL[field] ?? field}: ${valueText(field, before)} → ${valueText(field, after)}`;
+      const label = FIELD_LABEL[field] ?? field;
+      // A private name is recorded only as "changed", never its values (RNT-OV-008).
+      if (!Array.isArray(pair) || LINK_FIELDS.has(field)) return `${label}: changed`;
+      return `${label}: ${valueText(field, pair[0])} → ${valueText(field, pair[1])}`;
     });
 }

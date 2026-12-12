@@ -32,6 +32,16 @@ const CHECK_MESSAGES: [RegExp, string][] = [
   [/invalid input syntax for type integer/, 'Whole numbers only (0, 1, 2 …).'],
   [/move_in_not_before_deal/, 'The move-in date cannot be before the deal date.'],
   [/status_matches_collected/, 'Status and collected date do not agree.'],
+  [/notice_only_mv/, 'Only an MV vacancy (an outgoing renter) has a notice date.'],
+  [/posting_has_portals/, 'Tick the portal(s) it was posted on.'],
+  [/summary_needed/, 'Write a one-line summary.'],
+  [/renter_on_visit_offer/, "A renter's name goes only on a visit or an offer."],
+  [/rent_on_offer/, 'Offered rent goes only on an offer.'],
+  [/iv_no_check/, 'IV number: up to 40 characters.'],
+  [/property_check/, 'Property: up to 120 characters.'],
+  [/summary_check/, 'Summary: up to 200 characters.'],
+  [/plan_text_check/, 'Plan: up to 300 characters.'],
+  [/(landlord|renter_name|plan_owner)_check/, 'Names: up to 80 characters.'],
   [/_check"/, 'A number is not allowed here: use whole numbers, 0 or more.'],
 ];
 

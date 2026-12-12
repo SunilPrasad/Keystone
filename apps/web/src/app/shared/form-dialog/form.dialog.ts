@@ -18,8 +18,9 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { parseRupees } from '@keystone/rules';
 import { firstValueFrom } from 'rxjs';
 
-export type FieldKind = 'text' | 'money' | 'count' | 'decimal' | 'date' | 'choice' | 'toggle';
-export type FieldValue = string | number | boolean | null;
+export type FieldKind =
+  'text' | 'money' | 'count' | 'decimal' | 'date' | 'datetime' | 'choice' | 'choices' | 'toggle';
+export type FieldValue = string | number | boolean | string[] | null;
 
 export interface FormField {
   key: string;
@@ -28,7 +29,7 @@ export interface FormField {
   value: FieldValue;
   /** Must not be left blank. */
   required?: boolean;
-  /** The choices of a 'choice' field: value and the words shown. */
+  /** The choices of a 'choice' or 'choices' (several may be picked) field. */
   choices?: { value: string; label: string }[];
   /** A short line under the field. */
   hint?: string;
@@ -43,6 +44,15 @@ export interface FormDialogData {
   saveLabel?: string;
   /** Saves the checked values; returns an error to show, or null. */
   save: (values: Record<string, FieldValue>) => Promise<string | null>;
+}
+
+/** What a field holds while the form is open. */
+type Typed = string | boolean | string[];
+
+function startValue(field: FormField): Typed {
+  if (field.kind === 'toggle') return !!field.value;
+  if (field.kind === 'choices') return Array.isArray(field.value) ? field.value : [];
+  return field.value === null ? '' : String(field.value);
 }
 
 @Component({
@@ -63,18 +73,13 @@ export class FormDialog {
   private readonly ref = inject(MatDialogRef<FormDialog>);
 
   /** What is typed or picked, by field key. Toggles hold booleans, everything else text. */
-  protected readonly typed = signal<Record<string, string | boolean>>(
-    Object.fromEntries(
-      this.data.fields.map((f) => [
-        f.key,
-        f.kind === 'toggle' ? !!f.value : f.value === null ? '' : String(f.value),
-      ]),
-    ),
+  protected readonly typed = signal<Record<string, Typed>>(
+    Object.fromEntries(this.data.fields.map((f) => [f.key, startValue(f)])),
   );
   protected readonly error = signal<string | null>(null);
   protected readonly isSaving = signal(false);
 
-  protected set(key: string, value: string | boolean): void {
+  protected set(key: string, value: Typed): void {
     this.typed.update((all) => ({ ...all, [key]: value }));
   }
 
@@ -102,11 +107,14 @@ export class FormDialog {
 }
 
 /** The value of one field, or what is wrong with it. */
-function checkField(
-  field: FormField,
-  raw: string | boolean | undefined,
-): FieldValue | { problem: string } {
+function checkField(field: FormField, raw: Typed | undefined): FieldValue | { problem: string } {
   if (field.kind === 'toggle') return !!raw;
+  if (field.kind === 'choices') {
+    const picked = Array.isArray(raw) ? raw : [];
+    return field.required && !picked.length
+      ? { problem: `${field.label}: pick at least one.` }
+      : picked;
+  }
   const text = String(raw ?? '').trim();
   if (!text) return field.required ? { problem: `${field.label}: fill this in.` } : null;
   switch (field.kind) {

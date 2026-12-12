@@ -142,7 +142,7 @@ Status: agreed · see 14 Rentals inventory
 | Band limits Green / Yellow / Red (Black above) | 15 / 30 / 45 days | increasing |
 | Presentable by | Day 33 | 1–90 |
 | Escalate at | Day 48 | after Presentable |
-| Release to outside agents from | Red band | a band |
+| "Release to agents allowed" hint from | Red band | a band; a hint only, nothing is refused (D-033) |
 | Landlord contact gap Black / Red / Yellow / Green | 48 / 72 / 120 / 168 hours | 1–720 h |
 | Posting is stale after | 7 days | 1–60 |
 | Move-in ready window (delayed deals) | 3 days | 0–30 |
