@@ -1,0 +1,11 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load your figures: {{ error() }}</p>
+}
+<h2 class="ks-h2">My business</h2>
+<p class="ks-lead">Your own target, brokerage and deals, month by month this financial year.</p>
+@if (months().length) {
+  <ks-closer-year-table [months]="months()" [runningMonth]="ctx.runningMonth()" />
+  <ks-closer-year-chart [months]="months()" [runningMonth]="ctx.runningMonth()" />
+} @else if (!isLoading()) {
+  <p class="ks-lead">You are not on the roster this financial year, so there are no figures yet.</p>
+}

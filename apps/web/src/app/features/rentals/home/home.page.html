@@ -23,6 +23,8 @@
         [minimums]="inc.minimums"
         [isAdmin]="ctx.isAdmin()"
         [deals]="deals()"
+        [year]="incentiveYear()"
+        [runningMonth]="ctx.runningMonth()"
         (enter)="enterCounts($event)"
       />
     }

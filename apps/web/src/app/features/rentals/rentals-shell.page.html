@@ -28,6 +28,9 @@
     @if (ctx.canSeeDeals()) {
       <a routerLink="business" routerLinkActive="on">Business</a>
       <a routerLink="deals" routerLinkActive="on">Deals</a>
+    } @else {
+      <!-- An executive's Business tab is their own figures by month (RNT-OV-006, RNT-HOME-007). -->
+      <a routerLink="my-business" routerLinkActive="on">Business</a>
     }
     <a routerLink="inventory" routerLinkActive="on">Inventory</a>
     <a routerLink="sourcing" routerLinkActive="on">Sourcing</a>

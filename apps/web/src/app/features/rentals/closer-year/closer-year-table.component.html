@@ -1,0 +1,78 @@
+<div class="ks-card" data-closer-table>
+  <h3>Month by month</h3>
+  @if (needed().perMonth !== null) {
+    <p class="ks-mini" data-needed>
+      Year target {{ needed().fyTarget | rupeesShort }} · booked so far
+      {{ needed().booked | rupeesShort }} · needs {{ needed().perMonth! | rupeesShort }} a month for
+      the {{ needed().monthsLeft }} {{ needed().monthsLeft === 1 ? 'month' : 'months' }} left
+    </p>
+  }
+  <div class="ks-scroll">
+    <table class="ks-table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          @if (showsFixed()) {
+            <th class="r">Fixed</th>
+          }
+          <th class="r">Target</th>
+          <th class="r">Booked</th>
+          <th class="r">Collected</th>
+          <th class="r">Variance</th>
+          <th class="r">%</th>
+          <th class="r">Deals</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.month) {
+          <tr [class.hl]="row.month === runningMonth()">
+            <td>{{ row.month | monthName }}</td>
+            @if (showsFixed()) {
+              <td class="r">{{ row.fixed === null ? '—' : (row.fixed | rupeesShort) }}</td>
+            }
+            <td class="r">{{ row.target | rupeesShort }}</td>
+            <td class="r">{{ row.booked === null ? '—' : (row.booked | rupeesShort) }}</td>
+            <td class="r">{{ row.collected === null ? '—' : (row.collected | rupeesShort) }}</td>
+            <td
+              class="r"
+              [class.ks-neg]="(row.variance ?? 0) < 0"
+              [class.ks-pos]="(row.variance ?? 0) > 0"
+            >
+              {{ row.variance === null ? '—' : (row.variance | rupeesShort) }}
+            </td>
+            <td class="r">{{ row.percentOfTarget === null ? '—' : row.percentOfTarget + '%' }}</td>
+            <td class="r">{{ row.deals ?? '—' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8">No months on the roster this financial year.</td>
+          </tr>
+        }
+      </tbody>
+      @if (rows().length) {
+        <tfoot>
+          <tr>
+            <th>Year so far</th>
+            @if (showsFixed()) {
+              <th></th>
+            }
+            <th class="r">{{ totals().target | rupeesShort }}</th>
+            <th class="r">{{ totals().booked | rupeesShort }}</th>
+            <th class="r">{{ totals().collected | rupeesShort }}</th>
+            <th
+              class="r"
+              [class.ks-neg]="totals().variance < 0"
+              [class.ks-pos]="totals().variance > 0"
+            >
+              {{ totals().variance | rupeesShort }}
+            </th>
+            <th class="r">
+              {{ totals().percentOfTarget === null ? '—' : totals().percentOfTarget + '%' }}
+            </th>
+            <th class="r">{{ totals().deals }}</th>
+          </tr>
+        </tfoot>
+      }
+    </table>
+  </div>
+</div>

@@ -1,8 +1,8 @@
 # 17 Rentals Home
 
-Status of this file: **draft** (12-Dec-2026). RNT-HOME-001 and RNT-HOME-002 are built (the owner asked to build them before the spec was agreed). RNT-HOME-003 to RNT-HOME-005 were written and built on 12-Dec-2026 while the owner was away, to be agreed. Still open: the executive's own Business table and own-brokerage graph, "needed per month", and whether an executive keeps the team view below their own figures.
+Status of this file: **draft** (12-Dec-2026). RNT-HOME-001 and RNT-HOME-002 are built (the owner asked to build them before the spec was agreed). RNT-HOME-003 to RNT-HOME-007 were written and built on 12-Dec-2026, to be agreed. Still open: whether an executive keeps the team view below their own figures.
 
-The Home screen for each role. The team view (till-date card, tiles, charts, month table, deal mix) is spec 11, and the coordinator cards are spec 12. This file covers "Where X stands" for Sales Executives and managers, with its "Do next" line and Money block, and the Help tab. Still to come: the own-brokerage graph (SRS §3.4 part 3), the Sales Executive's Business tab, and whether an executive keeps the team view below their own figures.
+The Home screen for each role. The team view (till-date card, tiles, charts, month table, deal mix) is spec 11, and the coordinator cards are spec 12. This file covers "Where X stands" for Sales Executives and managers, with its "Do next" line, Money block and own-brokerage graph, the Sales Executive's Business tab, and the Help tab.
 
 Source: `docs/source/Rentals_Requirements_10Dec26_v2.md` ("the SRS") §3.4, R-4.2.4, R-4.7.3, AC-7.2; old app `closer_stand.js`, `closer_stand_app.js`. Decisions D-020. Settings: CFG-006, CFG-009.
 
@@ -62,13 +62,35 @@ Under the tiles of "Where X stands":
 - **Booked** = own net brokerage (a manager: the pod's), with its % of pace.
 - **Vs pace** = booked − target to date; when behind, "≈ N deals" at the person's average deal, or the planning net per deal when they have none.
 - **Collected** and still to collect on the deals counted, shown only when the viewer can read every one of them.
+- **Needed per month** (running month only) = (the year's target − booked so far this year) ÷ the months left after this one, over the months the person is on the roster (old app `neededPerMonth`). Not shown in the year's last month.
 
 **Acceptance**
 - Given ₹2.02L target to date and ₹1.8L booked, then 89% of pace (SRS worked example).
 - Given a manager on ₹5.25L target on working day 8 of 26 with nothing booked, then Target to date ₹1,61,538, Vs pace −₹1,61,538, ≈ 9 deals at ₹20,000.
+- Given an executive who joined in November on ₹2.1L a month with ₹1.8L booked by the end of November, then the year target is ₹10.5L and they need ₹2.18L a month for the 4 months left (old app example).
 
 ### RNT-HOME-005 Help
 Status: draft · built · Source: SRS §3.14 · Decisions: D-018, D-020, D-022, D-032
 
 The Help tab, for admins (RNT-OV-006; it stays removed for managers and coordinators, D-018): pay terms for each seat in words from the plans in force (never a rate written into the page), the target line and pace with the team's weekly off, planning net per deal and envelope, the four zones and the Target bonus (D-032), depth as a warning only (D-020), the coordinator view and own counts, and "What to enter, and when".
+
+### RNT-HOME-006 Own brokerage graph
+Status: draft · built · Source: SRS §3.4 part 3 ("Graphs")
+
+- Under "Where X stands": the person's own brokerage by month (a manager's: the pod's) as bars, against their Target level as a dashed line, from the month they joined to the year's end. Months not started have no bar.
+- Drawn like the team's month-by-month chart (same colours and legend), so the two read alike.
+- Not shown when the person has no Target level.
+
+**Acceptance**
+- Given a manager with a Target level, then the graph shows under the card; given no Target level, then it does not.
+
+### RNT-HOME-007 The Sales Executive's Business tab
+Status: draft · built · Source: SRS §3.4 "Business tab", RNT-FUN-011, RNT-OV-006
+
+- An executive's tab bar has **Business**; it shows only their own figures (never the team's or anyone else's): one row per month from joining to the year's end with fixed (when they may see it), target, booked, collected, variance, % of target and deals, and a "Year so far" total over the months started. A month not started shows only its fixed and target.
+- Above the table, "needed per month" (RNT-HOME-004); below it, the graph (RNT-HOME-006).
+- Deals are read only for months that have started.
+
+**Acceptance**
+- Given an executive on ₹25,000 fixed (Target ₹1.75L) who joined in November and closed one ₹30,000 deal there, collected, on 10-Dec-2026: then five rows Nov–Mar; Nov reads ₹1.75L target, ₹30k booked, ₹30k collected, −₹1.45L, 17%, 1 deal; Jan shows only fixed and target; the year so far is ₹3.5L target, ₹30k booked, 9%; and they need ₹2.82L a month for the 3 months left.
 

@@ -459,6 +459,18 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(money).toContain('Vs pace −₹1,61,538 ≈ 9 deals');
   });
 
+  it('RNT-HOME-004 needed per month, and RNT-HOME-006 the own graph under the card', async () => {
+    // Priya's Target level is ₹5.25L every month: ₹63L for the year, nothing booked, Jan–Mar left
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
+    expect(tileText(el.querySelector('ks-where-stands [data-needed]'))).toBe(
+      'Needed per month ₹21,00,000 for the 3 months left · year target ₹63,00,000',
+    );
+    expect(el.querySelector('ks-where-stands ks-closer-year-chart')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const past = await render(yearRentals(), '2026-11-01', true, fakeFunnel(), withPeople(priya()));
+    expect(past.querySelector('ks-where-stands [data-needed]')).toBeNull();
+  });
+
   it('RNT-HOME-003 Do next is hidden for a past month', async () => {
     const el = await render(yearRentals(), '2026-11-01', true, fakeFunnel(), withPeople(priya()));
     expect(el.querySelector('ks-where-stands [data-do-next]')).toBeNull();
@@ -494,7 +506,9 @@ describe('Rentals Home, team view (old app layout)', () => {
       activeOffers: null,
       hotProspects: null,
     });
-    await vi.waitFor(() => expect(inc.month).toHaveBeenCalledTimes(2)); // reloaded after saving
+    // reloaded after saving: the chosen month's figures are asked for a second time
+    const decemberLoads = () => inc.month.mock.calls.filter((call) => call[1] === '2026-12-01');
+    await vi.waitFor(() => expect(decemberLoads()).toHaveLength(2));
   });
 
   it('RNT-HOME-001 a coordinator gets no Where X stands', async () => {

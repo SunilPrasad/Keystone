@@ -4,6 +4,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import {
   Benchmarks,
+  neededPerMonth,
   paceFraction,
   rupeesShort,
   Weekday,
@@ -17,12 +18,21 @@ import { DayPipe, monthLabel, RupeesPipe } from '../../../../shared/format';
 import { closerDoNext, closerMoney, CloserMonthInput, closerStandingOf } from './closer-home';
 import { doNextWords } from './do-next-words';
 import { standTiles } from './stand-tiles';
+import { closerTarget, LoadedMonth, personYear } from '../../closer-year/closer-figures';
+import { CloserYearChartComponent } from '../../closer-year/closer-year-chart.component';
 
 /** "Where <person> stands" on Home (spec 17; SRS §3.4 part 2, old app closer_stand_app.js): a
  *  Sales Executive's or Manager's own activity and pipeline against the month plan worked back
  *  from their own Target level. */
 @Component({
-  imports: [MatFormFieldModule, MatSelectModule, MatButtonModule, DayPipe, RupeesPipe],
+  imports: [
+    MatFormFieldModule,
+    MatSelectModule,
+    MatButtonModule,
+    DayPipe,
+    RupeesPipe,
+    CloserYearChartComponent,
+  ],
   selector: 'ks-where-stands',
   templateUrl: './where-stands.component.html',
   styleUrl: './where-stands.component.css',
@@ -40,6 +50,9 @@ export class WhereStandsComponent {
   readonly isAdmin = input(false);
   /** The month's deals the viewer can read (for Collected). */
   readonly deals = input<readonly Deal[]>([]);
+  /** Every month of the year, for "needed per month" and the graph (RNT-HOME-004, -006). */
+  readonly year = input<readonly LoadedMonth[]>([]);
+  readonly runningMonth = input('');
   readonly enter = output<IncentivePerson>();
 
   protected readonly chosenId = linkedSignal<readonly IncentivePerson[], string | null>({
@@ -59,9 +72,8 @@ export class WhereStandsComponent {
 
   /** The person's own Target level: Target multiple × their fixed pay, or × Pod Pay for a manager. */
   protected readonly target = computed(() => {
-    const p = this.person();
-    if (!p || (p.kind !== 'pod' && p.kind !== 'revenue') || !p.base || !p.revenuePlan) return 0;
-    return p.revenuePlan.multiples.target * p.base;
+    const person = this.person();
+    return person ? closerTarget(person) : 0;
   });
 
   protected readonly lead = computed(() => {
@@ -130,6 +142,19 @@ export class WhereStandsComponent {
     const standing = this.standing();
     if (!person || !standing) return [];
     return standTiles(standing, this.running(), person.seat === 'manager' ? person.podDeals : null);
+  });
+
+  /** The person's months this financial year, from when they joined. */
+  protected readonly personMonths = computed(() => {
+    const person = this.person();
+    return person ? personYear(this.year(), person.rosterId) : [];
+  });
+
+  /** RNT-HOME-004: in the running month, what each month left must bring. */
+  protected readonly needed = computed(() => {
+    if (!this.running() || !this.target()) return null;
+    const needed = neededPerMonth(this.personMonths(), this.runningMonth());
+    return needed.perMonth === null ? null : needed;
   });
 
   protected readonly canEnter = computed(() => {

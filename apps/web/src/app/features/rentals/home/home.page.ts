@@ -23,6 +23,7 @@ import { DealMixComponent } from './deal-mix/deal-mix.component';
 import { openCloserCounts, openTargetX } from './home-forms';
 import { MonthTableComponent } from './month-table/month-table.component';
 import { MyIncentiveComponent } from './my-incentive/my-incentive.component';
+import { LoadedMonth } from '../closer-year/closer-figures';
 import { TeamChartsComponent } from './team-charts/team-charts.component';
 import { TeamTile, teamTiles } from './team-tiles';
 import { WhereStandsComponent } from './where-stands/where-stands.component';
@@ -40,6 +41,8 @@ interface HomeData {
   roster: RosterRow[];
   /** Incentive figures for the people the viewer may see (specs 16, 17). */
   incentive: IncentiveMonth | null;
+  /** The same for every month of the year, for "needed per month" and the graph (spec 17). */
+  incentiveYear: LoadedMonth[];
 }
 
 /**
@@ -91,6 +94,7 @@ export class HomePage {
   protected readonly budgets = computed(() => this.data.value()?.budgetByMonth ?? null);
   protected readonly deals = computed(() => this.data.value()?.deals ?? []);
   protected readonly incentive = computed(() => this.data.value()?.incentive ?? null);
+  protected readonly incentiveYear = computed(() => this.data.value()?.incentiveYear ?? []);
   private readonly funnel = computed(() => this.data.value()?.funnel ?? null);
   private readonly roster = computed(() => this.data.value()?.roster ?? []);
 
@@ -227,14 +231,14 @@ export class HomePage {
   ): Promise<HomeData> {
     const fyStartMonth = this.session.me()?.company?.fyStartMonth ?? 4;
     const yearMonths = financialYearMonths(month, fyStartMonth, '9999-12-01');
-    const [year, budgetByMonth, deals, funnel, roster, incentive] = await Promise.all([
+    const [year, budgetByMonth, deals, funnel, roster, incentiveYear] = await Promise.all([
       Promise.all(yearMonths.map((m) => this.rentals.monthSummary(teamId, m))),
       isAdmin ? this.rentals.budgets(teamId) : null,
       // Everyone loads the deals they may read: an executive gets their own (for Money).
       this.rentals.deals(teamId, month).then((d) => d.month),
       canSeeDeals ? this.funnels.month(teamId, month) : null,
       canSeeDeals ? this.rentals.roster(teamId) : [],
-      this.incentives.month(teamId, month),
+      Promise.all(yearMonths.map((m) => this.incentives.month(teamId, m))),
     ]);
     return {
       year: year.filter((s): s is MonthSummary => !!s),
@@ -242,7 +246,12 @@ export class HomePage {
       deals,
       funnel,
       roster,
-      incentive,
+      incentive: incentiveYear[yearMonths.indexOf(month)] ?? null,
+      incentiveYear: yearMonths.map((m, index) => ({
+        month: m,
+        incentive: incentiveYear[index],
+        deals: null,
+      })),
     };
   }
 }

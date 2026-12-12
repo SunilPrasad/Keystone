@@ -15,6 +15,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/rentals/home/home.page').then((m) => m.HomePage),
       },
       {
+        path: 'my-business',
+        loadComponent: () =>
+          import('./features/rentals/my-business/my-business.page').then((m) => m.MyBusinessPage),
+      },
+      {
         path: 'business',
         loadComponent: () =>
           import('./features/rentals/business/business.page').then((m) => m.BusinessPage),

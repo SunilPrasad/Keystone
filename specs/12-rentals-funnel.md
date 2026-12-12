@@ -170,7 +170,7 @@ For the chosen month:
 - **Month compare**: two months side by side.
 - **Depth chart** and a **history table** of counts by month.
 - Forms: *Team counts*, *Enter my counts* (coordinator) and the postings balance, each shown only to those who may save it.
-- An executive's Business tab shows only their own figures by month (spec 17).
+- An executive's Business tab shows only their own figures by month (RNT-HOME-007).
 
 **Acceptance**
 - Given a coordinator opens Business, then they see the team's cards and every coordinator's row, and only their own row has *Enter my counts*.

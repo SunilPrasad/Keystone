@@ -15,3 +15,4 @@ export * from './inventory';
 export * from './person-incentive';
 export * from './sourcing';
 export * from './se-home';
+export * from './closer-year';

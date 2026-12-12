@@ -94,6 +94,16 @@
               </div>
             }
           </div>
+          @if (needed(); as n) {
+            <div class="t" data-needed>
+              <h4>Needed per month</h4>
+              <div class="big">{{ n.perMonth! | rupees }}</div>
+              <div class="ln">
+                for the {{ n.monthsLeft }} {{ n.monthsLeft === 1 ? 'month' : 'months' }} left · year
+                target {{ n.fyTarget | rupees }}
+              </div>
+            </div>
+          }
           @if (m.collected; as c) {
             <div class="t" [class.warn]="c.waiting > 0" [class.ok]="c.waiting === 0">
               <h4>Collected</h4>
@@ -103,6 +113,13 @@
           }
         </div>
       </div>
+    }
+    @if (personMonths().length && target()) {
+      <ks-closer-year-chart
+        [months]="personMonths()"
+        [runningMonth]="runningMonth()"
+        [whose]="p.mine ? 'your' : p.name + '’s'"
+      />
     }
   </section>
 }
