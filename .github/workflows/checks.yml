@@ -63,9 +63,6 @@ jobs:
           path: apps/web/dist/keystone-web/browser
       - name: Deploy to Cloudflare
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: apps/web
-          command: deploy
+        # Wrangler 4 reads the token and account from the environment above.
+        working-directory: apps/web
+        run: npx --yes wrangler@4 deploy
