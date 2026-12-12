@@ -1,6 +1,6 @@
 # 13 Rentals deals
 
-Status of this file: **draft**, for the owner's approval.
+Status of this file: **agreed** (owner, 12-Dec-2026).
 
 A deal is one renting done by the team: the one per-record list in Rentals. This file covers what a deal holds, how type, share and net work, the closer and coordinator, collection and move-in, who may see and change deals, and the Deals tab.
 
@@ -9,7 +9,7 @@ Source: `docs/source/Rentals_Requirements_10Dec26_v2.md` ("the SRS") §3.6, §4.
 ---
 
 ### RNT-DEAL-001 What a deal holds
-Status: draft · Source: SRS §3.6 deal form, §5.4 · Decisions: D-031 · Old bugs: B-10, B-17
+Status: agreed · Source: SRS §3.6 deal form, §5.4 · Decisions: D-031 · Old bugs: B-10, B-17
 
 | Field | Rule |
 |---|---|
@@ -35,7 +35,7 @@ Status: draft · Source: SRS §3.6 deal form, §5.4 · Decisions: D-031 · Old b
 - Given the deal form, then it has no "Assisted by" field.
 
 ### RNT-DEAL-002 Type, share and net
-Status: draft · Source: SRS R-4.6.5, AC-8.1 · Settings: CFG-007
+Status: agreed · Source: SRS R-4.6.5, AC-8.1 · Settings: CFG-007
 
 - Choosing a type fills its **default share** (LHS: Direct-Portfolio and Direct-Open Market 100%, Intake and Release 50%, Service 0%). The share can then be changed, 0–100%.
 - **Service** always has gross ₹0 and share 0%.
@@ -48,7 +48,7 @@ Status: draft · Source: SRS R-4.6.5, AC-8.1 · Settings: CFG-007
 - Given a Release deal linked to a vacancy 10 days vacant, then it is accepted.
 
 ### RNT-DEAL-003 Closer and coordinator
-Status: draft · Source: SRS §3.6, R-4.5.1, R-4.6.6 · Decisions: D-016, D-022
+Status: agreed · Source: SRS §3.6, R-4.5.1, R-4.6.6 · Decisions: D-016, D-022
 
 - The **closer** is picked from the team's roster rows that are **on the roster on the deal-done date** and are a Manager, Sales Executive or Coordinator seat, or are marked "can close". The database checks the closer is on this team's roster.
 - The closer's net counts to their own revenue measure (Sales Executive) and always to the pod's brokerage. A "can close" closer outside Pod Pay earns no revenue incentive from it (D-022).
@@ -59,7 +59,7 @@ Status: draft · Source: SRS §3.6, R-4.5.1, R-4.6.6 · Decisions: D-016, D-022
 - Given one active coordinator in December, then the deal form shows no coordinator box.
 
 ### RNT-DEAL-004 Status and collection
-Status: draft · Source: SRS R-4.6.1, AC-8.4
+Status: agreed · Source: SRS R-4.6.1, AC-8.4
 
 - Status is **Open** or **Brokerage collected**, and it always agrees with the collected date:
   - choosing *Brokerage collected* with no date fills today (company time zone);
@@ -72,7 +72,7 @@ Status: draft · Source: SRS R-4.6.1, AC-8.4
 - Given a call that saves status Open with a collected date, then the database stores Brokerage collected.
 
 ### RNT-DEAL-005 Move-in and delayed deals
-Status: draft · Source: SRS R-4.6.2, R-4.6.3, AC-8.2, AC-8.3 · Old bug: B-21
+Status: agreed · Source: SRS R-4.6.2, R-4.6.3, AC-8.2, AC-8.3 · Old bug: B-21
 
 - **Move-in date is required** on a new deal.
 - Move-in may be any date on or after the deal-done date, **including a past date**, so a deal logged late, after the renter moved in, can be saved (the old app refused it).
@@ -85,7 +85,7 @@ Status: draft · Source: SRS R-4.6.2, R-4.6.3, AC-8.2, AC-8.3 · Old bug: B-21
 - Given an Open deal with move-in in 2 days and paperwork not done, then it is delayed.
 
 ### RNT-DEAL-006 Open deals carried forward
-Status: draft · Source: SRS R-4.6.4, AC-8.5
+Status: agreed · Source: SRS R-4.6.4, AC-8.5
 
 - The running month's Deals tab also lists deals from earlier months that are still Open (brokerage not collected), oldest first, each with its own month.
 - They count in the "Open — not yet collected" figure; they never change the running month's brokerage, which counts only deals booked in it.
@@ -94,7 +94,7 @@ Status: draft · Source: SRS R-4.6.4, AC-8.5
 - Given an October deal still Open, when December is viewed, then it is listed under "from earlier months" and included in the Open figure, and December's brokerage does not include it.
 
 ### RNT-DEAL-007 Who may see and change deals
-Status: draft · Source: SRS §2.4, AC-1.3, AC-1.4, AC-8.6 · Decisions: D-013 · Old bugs: B-03, B-07
+Status: agreed · Source: SRS §2.4, AC-1.3, AC-1.4, AC-8.6 · Decisions: D-013 · Old bugs: B-03, B-07
 
 - **See:** as RNT-OV-007: admins all; managers and coordinators all while "Manager sees all deals" is on (default), otherwise the deals where they are closer or coordinator; executives only the deals they closed. Everyone only within their visible months (PLT-006).
 - **Add and edit:** admins, and managers and coordinators with "can enter data". Executives never.
@@ -110,7 +110,7 @@ Status: draft · Source: SRS §2.4, AC-1.3, AC-1.4, AC-8.6 · Decisions: D-013 �
 - Given November is locked, when a manager edits a November deal, then the database refuses it.
 
 ### RNT-DEAL-008 The Deals tab
-Status: draft · Source: SRS §3.6
+Status: agreed · Source: SRS §3.6
 
 For the chosen month:
 
