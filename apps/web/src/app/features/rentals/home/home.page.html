@@ -2,6 +2,18 @@
   <p class="error" role="alert">Could not load the month: {{ error() }}</p>
 }
 @if (summary(); as s) {
+  @if (incentive(); as inc) {
+    @if (inc.people.length) {
+      <ks-my-incentive [people]="inc.people" [month]="ctx.month()" [running]="ctx.month() === ctx.runningMonth()"
+                       [canSetX]="ctx.isAdmin()" (setX)="setX($event)" />
+    }
+    @if (closers().length) {
+      <ks-where-stands [people]="closers()" [month]="ctx.month()" [today]="ctx.today()" [weeklyOff]="s.weeklyOff"
+                       [benchmarks]="inc.benchmarks" [netPerDeal]="inc.planningNetPerDeal" [minimums]="inc.minimums"
+                       [isAdmin]="ctx.isAdmin()" (enter)="enterCounts($event)" />
+    }
+  }
+
   <div class="head">
     <h2 class="ks-h2">Where the rentals team stands</h2>
     <p class="ks-lead lead">
@@ -24,7 +36,7 @@
   @if (funnelView(); as fv) {
     @if (cardIds().length) {
       <ks-coordinator-cards [view]="fv" [show]="cardIds()" [showTeam]="!onlyCoordinator()" [showUnassigned]="!onlyCoordinator()"
-                            [month]="ctx.month()" [today]="ctx.today()" [weeklyOff]="s.weeklyOff" [dates]="rosterDates()" />
+                            [month]="ctx.month()" [today]="ctx.today()" [weeklyOff]="s.weeklyOff" [dates]="rosterDates()" [targets]="coordinatorTargets()" />
     }
   }
 

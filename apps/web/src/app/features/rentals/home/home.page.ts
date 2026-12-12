@@ -1,8 +1,11 @@
 import { Component, computed, effect, inject, PendingTasks, signal } from '@angular/core';
-import { financialYearMonths, rupeesShort, stillNeeded, Weekday, yearView, ZONE_LABEL } from '@keystone/rules';
+import { MatDialog } from '@angular/material/dialog';
+import { countLevels, financialYearMonths, rupeesShort, stillNeeded, Weekday, yearView, ZONE_LABEL } from '@keystone/rules';
 import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
 import { FunnelMonth, FunnelRepository } from '../../../data/funnel.repository';
+import { IncentiveMonth, IncentivePerson, IncentiveRepository } from '../../../data/incentive.repository';
+import { openCounts } from '../../../shared/counts-dialog/counts.dialog';
 import { Deal, MonthSummary, RentalsRepository, RosterRow } from '../../../data/rentals.repository';
 import { monthLabel, RupeesPipe } from '../../../shared/format';
 import { TillDateCardComponent, TillDateFigures } from '../../../shared/ui/till-date-card/till-date-card.component';
@@ -12,13 +15,15 @@ import { MonthTableComponent } from './month-table/month-table.component';
 import { TeamChartsComponent } from './team-charts/team-charts.component';
 import { CoordinatorCardsComponent } from './coordinator-cards/coordinator-cards.component';
 import { viewOfFunnel } from '../rentals-funnel';
+import { MyIncentiveComponent } from './my-incentive/my-incentive.component';
+import { WhereStandsComponent } from './where-stands/where-stands.component';
 
 interface Tile { label: string; value: string; detail: string; tone: 'pos' | 'neg' | ''; zone?: boolean }
 
-/** Rentals Home, team view, laid out like the old app's Home (RNT-TGT-001 to RNT-TGT-007):
- *  the till-date card, the tiles, the coordinator cards, the two charts, the month table and the deal mix. */
+/** Rentals Home, laid out like the old app's Home: My incentive and Where X stands for those in a
+ *  pay seat (specs 16, 17), then the team view (RNT-TGT-001 to RNT-TGT-007): the till-date card, the tiles, the coordinator cards, the two charts, the month table and the deal mix. */
 @Component({
-  imports: [TillDateCardComponent, StatTileComponent, TeamChartsComponent, MonthTableComponent, DealMixComponent, CoordinatorCardsComponent, RupeesPipe],
+  imports: [TillDateCardComponent, StatTileComponent, TeamChartsComponent, MonthTableComponent, DealMixComponent, CoordinatorCardsComponent, MyIncentiveComponent, WhereStandsComponent, RupeesPipe],
   selector: 'ks-rentals-home',
   templateUrl: './home.page.html',
   styleUrl: './home.page.css',
@@ -29,6 +34,8 @@ export class HomePage {
   private readonly funnelRepo = inject(FunnelRepository);
   private readonly session = inject(Session);
   private readonly tasks = inject(PendingTasks);
+  private readonly incentiveRepo = inject(IncentiveRepository);
+  private readonly dialog = inject(MatDialog);
 
   /** The twelve months of the chosen month's financial year. */
   protected readonly year = signal<MonthSummary[]>([]);
@@ -37,6 +44,8 @@ export class HomePage {
   /** The chosen month's funnel; null for those who may not see it (executives). */
   protected readonly funnel = signal<FunnelMonth | null>(null);
   protected readonly roster = signal<RosterRow[]>([]);
+  /** The month's incentive inputs and closers' figures for the people the viewer may see. */
+  protected readonly incentive = signal<IncentiveMonth | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly loading = signal(true);
 
@@ -79,6 +88,14 @@ export class HomePage {
   protected readonly cardIds = computed(() =>
     (this.funnelView()?.coordinators ?? []).filter((c) => (c.active || c.hasCounts) && (!this.onlyCoordinator() || c.mine)).map((c) => c.id));
   protected readonly rosterDates = computed(() => new Map(this.roster().map((r) => [r.id, { joinedOn: r.joinedOn, leftOn: r.leftOn }])));
+
+  /** The closers (managers and Sales Executives) for "Where X stands". */
+  protected readonly closers = computed(() => (this.incentive()?.people ?? []).filter((p) => p.seat !== 'coordinator'));
+
+  /** Coordinators' prorated target x, for the Points chip on their cards. */
+  protected readonly coordinatorTargets = computed(() => new Map((this.incentive()?.people ?? [])
+    .filter((p) => p.seat === 'coordinator' && p.x && p.countPlan)
+    .map((p) => [p.rosterId, countLevels(p.x!, p.share, p.countPlan!).x])));
 
   protected readonly tiles = computed<Tile[]>(() => {
     const s = this.summary();
@@ -127,6 +144,54 @@ export class HomePage {
     });
   }
 
+  /** A closer's own day-end counts (RNT-FUN-010; old app ccForm). */
+  protected async enterCounts(p: IncentivePerson): Promise<void> {
+    const team = this.ctx.teamId();
+    const month = this.ctx.month();
+    if (!team) return;
+    const c = p.counts;
+    const saved = await openCounts(this.dialog, {
+      title: `Counts — ${p.name} — ${monthLabel(month)}`,
+      note: 'Visits, offers and show & tells are the totals for the month so far; active offers and hot prospects are where things stand today. Numbers only: no property or client names.',
+      fields: [
+        { key: 'visited', label: 'Visits done (renters who visited, month so far)', value: c?.visited ?? null },
+        { key: 'offers', label: 'Offers sent (month so far)', value: c?.offers ?? null },
+        { key: 'snt', label: 'Show & tells done (month so far)', value: c?.snt ?? null },
+        { key: 'active_offers', label: 'Active offers right now', value: c?.active_offers ?? null },
+        { key: 'hot_prospects', label: 'Hot prospects right now', value: c?.hot_prospects ?? null },
+      ],
+      save: async (v) => {
+        if (v['snt'] && !v['visited']) return 'Show & tells need at least one visit.';
+        return this.incentiveRepo.saveCloserCounts(team, p.rosterId, month, {
+          visited: v['visited'], snt: v['snt'], offers: v['offers'], active_offers: v['active_offers'], hot_prospects: v['hot_prospects'],
+        });
+      },
+    });
+    if (saved) await this.reloadIncentive(team, month);
+  }
+
+  /** A coordinator's monthly target x from the chosen month on (admins; CFG-005, D-017). */
+  protected async setX(p: IncentivePerson): Promise<void> {
+    const team = this.ctx.teamId();
+    const month = this.ctx.month();
+    if (!team) return;
+    const saved = await openCounts(this.dialog, {
+      title: `Target x — ${p.name} — from ${monthLabel(month)}`,
+      note: 'Points for the month. It carries forward to later months until changed, and is prorated for a part month on the roster.',
+      fields: [{ key: 'x', label: 'Monthly target x (points)', value: p.x }],
+      save: async (v) => (v['x'] === null ? 'Type the target, for example 12.' : this.incentiveRepo.saveCoordinatorTarget(team, p.rosterId, month, v['x'])),
+    });
+    if (saved) await this.reloadIncentive(team, month);
+  }
+
+  private async reloadIncentive(team: string, month: string): Promise<void> {
+    try {
+      this.incentive.set(await this.incentiveRepo.month(team, month));
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   protected zoneClass(t: Tile): string {
     return t.zone ? `zone-${this.summary()?.zone ?? ''}` : '';
   }
@@ -137,18 +202,20 @@ export class HomePage {
     try {
       const fy = this.session.me()?.company?.fyStartMonth ?? 4;
       const keys = financialYearMonths(month, fy, '9999-12-01');
-      const [year, budgets, deals, funnel, roster] = await Promise.all([
+      const [year, budgets, deals, funnel, roster, incentive] = await Promise.all([
         Promise.all(keys.map((k) => this.rentals.monthSummary(team, k))),
         admin ? this.rentals.budgets(team) : Promise.resolve(null),
         this.ctx.canSeeDeals() ? this.rentals.deals(team, month).then((d) => d.month) : Promise.resolve([]),
         this.ctx.canSeeDeals() ? this.funnelRepo.month(team, month) : Promise.resolve(null),
         this.ctx.canSeeDeals() ? this.rentals.roster(team) : Promise.resolve([]),
+        this.incentiveRepo.month(team, month),
       ]);
       this.year.set(year.filter((s): s is MonthSummary => !!s));
       this.budgets.set(budgets);
       this.deals.set(deals);
       this.funnel.set(funnel);
       this.roster.set(roster);
+      this.incentive.set(incentive);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : String(e));
     } finally {

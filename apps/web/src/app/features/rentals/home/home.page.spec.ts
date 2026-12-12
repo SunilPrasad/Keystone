@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
 import { FunnelRepository } from '../../../data/funnel.repository';
@@ -6,6 +7,8 @@ import { RentalsRepository } from '../../../data/rentals.repository';
 import { fakeSession, lhsAdmin } from '../../../testing/fake-session';
 import { deal, fakeRentals, summary } from '../../../testing/fake-rentals';
 import { coordinatorMonth, fakeFunnel, funnelMonth } from '../../../testing/fake-funnel';
+import { IncentiveRepository } from '../../../data/incentive.repository';
+import { fakeIncentive, incentiveMonth, incentivePerson } from '../../../testing/fake-incentive';
 import { HomePage } from './home.page';
 
 /** Brokerage by month for the fake: Apr–Nov ₹4,00,000 each, Dec ₹2,10,000. */
@@ -17,13 +20,13 @@ function yearRentals(over: Parameters<typeof summary>[0] = {}) {
 }
 
 describe('Rentals Home, team view (old app layout)', () => {
-  async function render(rentals = yearRentals(), month = '2026-12-01', admin = true, funnel = fakeFunnel()) {
+  async function render(rentals = yearRentals(), month = '2026-12-01', admin = true, funnel = fakeFunnel(), incentive = fakeIncentive()) {
     const me = admin ? lhsAdmin({ twoStepDone: true })
       : lhsAdmin({ memberships: [{ teamId: 'team1', teamName: 'Rentals', name: 'R', role: 'executive', canWrite: false, seesFrom: null }] });
     TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [{ provide: Session, useValue: fakeSession('ready', me) }, { provide: RentalsRepository, useValue: rentals },
-        { provide: FunnelRepository, useValue: funnel }],
+        { provide: FunnelRepository, useValue: funnel }, { provide: IncentiveRepository, useValue: incentive }],
     });
     const ctx = TestBed.inject(TeamContext);
     ctx.setToday('2026-12-10');
@@ -135,7 +138,8 @@ describe('Rentals Home, team view (old app layout)', () => {
     TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [{ provide: Session, useValue: fakeSession('ready', lhsAdmin({ memberships: [me] })) },
-        { provide: RentalsRepository, useValue: yearRentals() }, { provide: FunnelRepository, useValue: funnel }],
+        { provide: RentalsRepository, useValue: yearRentals() }, { provide: FunnelRepository, useValue: funnel },
+        { provide: IncentiveRepository, useValue: fakeIncentive() }],
     });
     TestBed.inject(TeamContext).setToday('2026-12-10');
     TestBed.inject(TeamContext).month.set('2026-12-01');
@@ -164,5 +168,121 @@ describe('Rentals Home, team view (old app layout)', () => {
     const el = await render(yearRentals({ podPay: null, levels: null }), '2026-12-01', false, funnel);
     expect(funnel.month).not.toHaveBeenCalled();
     expect(el.querySelector('ks-coordinator-cards')).toBeNull();
+  });
+  // ---- My incentive (spec 16) and Where X stands (spec 17) ----
+  const txt = (n: Element | null | undefined) => n?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const tileText = (n: Element | null) => [...(n?.querySelectorAll('h4, .big, .ln') ?? [])].map(txt).join(' ');
+  const withPeople = (...people: ReturnType<typeof incentivePerson>[]) => fakeIncentive((m) => incentiveMonth({ month: m, people }));
+  const priya = (over: Parameters<typeof incentivePerson>[0] = {}) =>
+    incentivePerson({ rosterId: 'm1', name: 'Priya', seat: 'manager', kind: 'pod', mine: true, base: 75000, fixed: 75000, value: 0, podDeals: 0, ...over });
+
+  it('My incentive: a manager with nothing closed yet, as in the old app', async () => {
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
+    const card = el.querySelector('ks-my-incentive');
+    expect(txt(card?.querySelector('.eyebrow'))).toBe('My incentive · Dec-26 · Priya');
+    expect(txt(card?.querySelector('.headline'))).toBe('Pod is ₹3.75L from your incentive starting and ₹5.25L from Target (₹12,500)');
+    expect(txt(card?.querySelector('.foot'))).toBe('Based on ₹75,000 pod fixed pay: 5% of brokerage from 5× to 7× · +₹5,000 at 7× · 10% from 7× to 10× · 15% above 10× · no cap');
+    expect(card?.querySelector('ks-chart')).not.toBeNull();
+    expect(txt(card?.querySelector('.chip.zone'))).toBe('Poor');
+    // My incentive comes first on Home, then Where X stands, then the team view
+    const order = [...el.querySelectorAll('ks-my-incentive, ks-where-stands, ks-till-date-card')].map((n) => n.tagName.toLowerCase());
+    expect(order).toEqual(['ks-my-incentive', 'ks-where-stands', 'ks-till-date-card']);
+  });
+
+  it('My incentive: an executive past Target; Pod Pay hidden leaves no fixed figure', async () => {
+    const ravi = incentivePerson({ mine: true, value: 200000 });
+    let el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(), withPeople(ravi));
+    expect(txt(el.querySelector('ks-my-incentive .headline'))).toBe('₹50k more to Excellent (₹15,000)');
+    expect(txt(el.querySelector('ks-my-incentive .sub'))).toContain('₹10,000 earned so far');
+    TestBed.resetTestingModule();
+    el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({ fixed: null, mine: false })));
+    expect(txt(el.querySelector('ks-my-incentive .foot'))).not.toContain('75,000');
+  });
+
+  it('My incentive: depth below the gate is a warning chip, incentive still paid', async () => {
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({ depthVisited: 10, depthSnt: 42 })));
+    expect(txt(el.querySelector('ks-my-incentive .chip.warn'))).toBe('Depth 4.2× · depth below 5 — warning only, incentive paid');
+  });
+
+  it('My incentive: a coordinator with no target x; only an admin may set it', async () => {
+    const meera = incentivePerson({ rosterId: 'c1', name: 'Meera', seat: 'coordinator', value: 3 });
+    let el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(meera));
+    expect(txt(el.querySelector('ks-my-incentive .flag'))).toContain('No target x is set for Meera for Dec-26 yet');
+    expect([...el.querySelectorAll('ks-my-incentive button')].some((b) => txt(b) === 'Set target x')).toBe(true);
+    TestBed.resetTestingModule();
+    el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(), withPeople({ ...meera, mine: true }));
+    expect([...el.querySelectorAll('ks-my-incentive button')].some((b) => txt(b) === 'Set target x')).toBe(false);
+  });
+
+  it('My incentive: a coordinator on x = 12 with 9 points', async () => {
+    const el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(),
+      withPeople(incentivePerson({ rosterId: 'c1', name: 'Meera', seat: 'coordinator', mine: true, value: 9, x: 12 })));
+    expect(txt(el.querySelector('ks-my-incentive .headline'))).toBe('You are 3 points from Target — that takes you from ₹500 to ₹7,000');
+  });
+
+  it('My incentive: an admin picks whose incentive to see', async () => {
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({ mine: false }), incentivePerson()));
+    expect(el.querySelector('ks-my-incentive mat-select')).not.toBeNull();
+  });
+
+  it('a closer not in Pod Pay has no incentive plan (D-022)', async () => {
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(incentivePerson({ kind: 'none' })));
+    expect(txt(el.querySelector('ks-my-incentive .flag'))).toContain('No incentive plan');
+    expect(el.querySelector('ks-my-incentive ks-chart')).toBeNull();
+  });
+
+  it('Where X stands: nothing typed yet, plan from the own Target level (old screenshot)', async () => {
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
+    const ws = el.querySelector('ks-where-stands')!;
+    expect(txt(ws.querySelector('h2'))).toBe('Where Priya stands');
+    expect(txt(ws.querySelector('.lead'))).toBe('Dec-26 · target ₹5.25L · working day 8 of 26 (Tuesday off)');
+    const t = (k: string) => tileText(ws.querySelector(`[data-tile="${k}"]`));
+    expect(t('visited')).toContain('Enter your day-end counts to see where you stand month target 36');
+    expect(t('depth')).toContain('Enter visits and show & tells to see this');
+    expect(t('deals')).toBe('Deals closed VS PACE −8 0 closed vs 8 expected by today month target 27 the pod closed 0');
+    expect(ws.querySelector('[data-tile="deals"]')?.classList).toContain('bad');
+    expect(txt(ws.querySelector('button'))).toBe('Enter my day-end counts');
+  });
+
+  it('Where X stands: counts against expected by today', async () => {
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya({
+      counts: { visited: 12, snt: 64, offers: 9, active_offers: 3, hot_prospects: 8, updatedAt: '2026-12-09T10:00:00Z' } })));
+    const t = (k: string) => el.querySelector(`ks-where-stands [data-tile="${k}"]`);
+    expect(tileText(t('visited'))).toContain('+1 12 done vs 11 expected by today');
+    expect(t('visited')?.classList).toContain('ok');
+    expect(txt(t('depth'))).toContain('5.3×');
+    expect(t('hot')?.classList).toContain('warn');
+  });
+
+  it('Where X stands: an admin enters counts for someone; show & tells need a visit', async () => {
+    const inc = withPeople(incentivePerson({ mine: false }));
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), inc);
+    const btn = el.querySelector('ks-where-stands button') as HTMLButtonElement;
+    expect(txt(btn)).toBe('Enter counts for Ravi Deshmukh');
+    btn.click();
+    await new Promise((r) => setTimeout(r));
+    const dialog = document.querySelector('ks-counts-dialog')!;
+    const set = (name: string, v: string) => {
+      const i = dialog.querySelector(`input[name="${name}"]`) as HTMLInputElement;
+      i.value = v;
+      i.dispatchEvent(new Event('input'));
+    };
+    set('snt', '20');
+    (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r));
+    expect(txt(dialog.querySelector('[role="alert"]'))).toBe('Show & tells need at least one visit.');
+    expect(inc.saveCloserCounts).not.toHaveBeenCalled();
+    set('visited', '5');
+    (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(inc.saveCloserCounts).toHaveBeenCalledWith('team1', 'se1', '2026-12-01',
+      { visited: 5, snt: 20, offers: null, active_offers: null, hot_prospects: null });
+    await vi.waitFor(() => expect(inc.month).toHaveBeenCalledTimes(2)); // reloaded after saving
+  });
+
+  it('a coordinator gets no Where X stands', async () => {
+    const el = await render(yearRentals(), '2026-12-01', false, fakeFunnel(),
+      withPeople(incentivePerson({ rosterId: 'c1', name: 'Meera', seat: 'coordinator', mine: true, value: 3, x: 12 })));
+    expect(el.querySelector('ks-where-stands')).toBeNull();
   });
 });

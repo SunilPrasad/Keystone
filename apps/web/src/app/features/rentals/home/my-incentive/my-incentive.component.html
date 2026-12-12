@@ -1,0 +1,38 @@
+@if (view(); as v) {
+  <section class="card" aria-label="My incentive">
+    <div class="hd">
+      <div class="eyebrow">My incentive · {{ monthText() }} · {{ v.person.name }}</div>
+      <div class="tools">
+        @if (people().length > 1) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="who">
+            <mat-select [value]="chosenId()" (valueChange)="chosenId.set($event)" aria-label="Whose incentive">
+              @for (p of people(); track p.rosterId) {
+                <mat-option [value]="p.rosterId">{{ p.name }}{{ p.mine ? ' (you)' : '' }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        @if (canSetX() && v.person.kind === 'count') {
+          <button mat-stroked-button type="button" (click)="setX.emit(v.person)">Set target x</button>
+        }
+      </div>
+    </div>
+    @if (v.message) {
+      <p class="headline">{{ v.person.name }}</p>
+      <p class="flag">{{ v.message }}</p>
+    } @else if (v.curve) {
+      <div class="line1">
+        <p class="headline">{{ v.curve.headline }}</p>
+        <div class="chips">
+          @if (v.zone) { <span class="chip zone" [attr.data-zone]="v.zone">{{ zoneText(v.zone) }}</span> }
+          @if (v.depth) { <span class="chip" [class]="v.depth.cls">{{ v.depth.text }}</span> }
+        </div>
+      </div>
+      <p class="ks-mini sub">{{ v.sub }}</p>
+      @if (chart(); as c) {
+        <ks-chart class="graph" [config]="c" [label]="v.curve.headline" />
+      }
+      <p class="ks-mini foot">{{ v.curve.footer }}</p>
+    }
+  </section>
+}

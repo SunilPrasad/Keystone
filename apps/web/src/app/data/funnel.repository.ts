@@ -54,7 +54,7 @@ export interface CoordinatorCountsInput {
 
 type Raw = Record<string, any>;
 
-function toBenchmarks(b: Raw | null): Benchmarks {
+export function toBenchmarks(b: Raw | null): Benchmarks {
   const d = DEFAULT_BENCHMARKS;
   const n = (v: unknown, x: number) => (v == null ? x : Number(v));
   return {
@@ -135,7 +135,7 @@ export class FunnelRepository {
   }
 }
 
-function friendly(message: string): string {
+export function friendly(message: string): string {
   if (/row-level security|permission denied/.test(message)) return 'You may not save this.';
   if (/invalid input syntax for type integer/.test(message)) return 'Whole numbers only (0, 1, 2 …).';
   if (/_check"/.test(message)) return 'Counts must be whole numbers, 0 or more.';

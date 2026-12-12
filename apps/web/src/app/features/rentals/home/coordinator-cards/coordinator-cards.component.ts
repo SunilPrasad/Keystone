@@ -11,6 +11,8 @@ interface Card {
   you: boolean;
   planPct: number | null;
   points: number | null;
+  /** The coordinator's target x for the month (prorated), when the viewer may see it. */
+  x: number | null;
   depth: { cls: 'ok' | 'warn' | 'none'; text: string };
   own: Tile[];
   agr: { label: string; value: number | null }[];
@@ -44,6 +46,8 @@ export class CoordinatorCardsComponent {
   readonly today = input.required<string>();
   readonly weeklyOff = input.required<readonly number[]>();
   /** Joining and leaving dates by roster id, for part months. */
+  /** Each coordinator's prorated target x by roster id, where known (spec 16). */
+  readonly targets = input<ReadonlyMap<string, number>>(new Map());
   readonly dates = input<ReadonlyMap<string, { joinedOn: string; leftOn: string | null }>>(new Map());
 
   protected readonly monthText = computed(() => monthLabel(this.month()));
@@ -89,7 +93,7 @@ export class CoordinatorCardsComponent {
     });
     const w = p.weakest;
     return {
-      key, name, you, planPct, points,
+      key, name, you, planPct, points, x: this.targets().get(key) ?? null,
       depth: p.depth == null ? { cls: 'none', text: '— no visits yet' }
         : p.gate.open ? { cls: 'ok', text: `${p.depth.toFixed(1)}× on target` } : { cls: 'warn', text: `${p.depth.toFixed(1)}× warning` },
       own,
