@@ -411,8 +411,8 @@ describe('Rentals Home, team view (old app layout)', () => {
             visited: 12,
             snt: 64,
             offers: 9,
-            active_offers: 3,
-            hot_prospects: 8,
+            activeOffers: 3,
+            hotProspects: 8,
             updatedAt: '2026-12-09T10:00:00Z',
           },
         }),
@@ -452,8 +452,8 @@ describe('Rentals Home, team view (old app layout)', () => {
       visited: 5,
       snt: 20,
       offers: null,
-      active_offers: null,
-      hot_prospects: null,
+      activeOffers: null,
+      hotProspects: null,
     });
     await vi.waitFor(() => expect(inc.month).toHaveBeenCalledTimes(2)); // reloaded after saving
   });

@@ -67,3 +67,56 @@ export function financialYearMonths(
   }
   return out;
 }
+
+/** The dates a person is on the roster: joined, and left (null while still on it). */
+export interface RosterDates {
+  joinedOn: IsoDate;
+  leftOn: IsoDate | null;
+}
+
+/** The first and last day of the month containing `day`. */
+export function monthBounds(day: IsoDate): { first: IsoDate; last: IsoDate } {
+  const [y, m] = day.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const mm = String(m).padStart(2, '0');
+  return { first: `${y}-${mm}-01`, last: `${y}-${mm}-${String(lastDay).padStart(2, '0')}` };
+}
+
+/** On the roster on that day (RNT-OV-004). */
+export function isOnRosterOn(person: RosterDates, day: IsoDate): boolean {
+  return person.joinedOn <= day && (!person.leftOn || person.leftOn >= day);
+}
+
+/** On the roster for at least one day of the month containing `day` (RNT-OV-005). */
+export function isOnRosterInMonth(person: RosterDates, day: IsoDate): boolean {
+  const { first, last } = monthBounds(day);
+  return person.joinedOn <= last && (!person.leftOn || person.leftOn >= first);
+}
+
+/** The month's deal totals on the Deals tab (RNT-DEAL-008). */
+export interface DealTotals {
+  count: number;
+  net: number;
+  collected: number;
+  /** Net still to collect. */
+  open: number;
+  delayed: number;
+}
+
+export function dealTotals(
+  deals: readonly (DealDates & { net: number })[],
+  today: IsoDate,
+  readyDays: number,
+): DealTotals {
+  const net = deals.reduce((total, d) => total + d.net, 0);
+  const collected = deals
+    .filter((d) => d.status === 'collected')
+    .reduce((total, d) => total + d.net, 0);
+  return {
+    count: deals.length,
+    net,
+    collected,
+    open: net - collected,
+    delayed: deals.filter((d) => isDelayed(d, today, readyDays)).length,
+  };
+}

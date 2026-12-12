@@ -9,7 +9,7 @@
         [month]="ctx.month()"
         [running]="ctx.month() === ctx.runningMonth()"
         [canSetX]="ctx.isAdmin()"
-        (setX)="setX($event)"
+        (setX)="setTargetX($event)"
       />
     }
     @if (closers().length) {
@@ -30,7 +30,7 @@
   <div class="head">
     <h2 class="ks-h2">Where the rentals team stands</h2>
     <p class="ks-lead lead">
-      {{ s.month.slice(0, 10) === ctx.runningMonth() ? 'This month' : 'The month' }}
+      {{ isRunningMonth() ? 'This month' : 'The month' }}
       @if (s.podPay !== null) {
         · Pod Pay {{ s.podPay | rupees }}
       }
@@ -56,12 +56,12 @@
   </div>
 
   @if (funnelView(); as fv) {
-    @if (cardIds().length) {
+    @if (coordinatorCardIds().length) {
       <ks-coordinator-cards
         [view]="fv"
-        [show]="cardIds()"
-        [showTeam]="!onlyCoordinator()"
-        [showUnassigned]="!onlyCoordinator()"
+        [show]="coordinatorCardIds()"
+        [showTeam]="!isOnlyCoordinator()"
+        [showUnassigned]="!isOnlyCoordinator()"
         [month]="ctx.month()"
         [today]="ctx.today()"
         [weeklyOff]="s.weeklyOff"
@@ -77,7 +77,7 @@
       [cumActual]="v.cumulative.actual"
       [cumTarget]="v.cumulative.target"
       [upTo]="upTo()"
-      [note]="cumNote()"
+      [note]="cumulativeNote()"
     />
   }
 
@@ -88,6 +88,6 @@
       <ks-deal-mix [deals]="deals()" />
     </div>
   }
-} @else if (!loading()) {
+} @else if (!isLoading()) {
   <p class="ks-lead">Nothing to show for this month.</p>
 }

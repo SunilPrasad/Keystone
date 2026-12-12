@@ -130,3 +130,30 @@ function lastDay(month: IsoDate): IsoDate {
   const d = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return `${month.slice(0, 8)}${String(d).padStart(2, '0')}`;
 }
+
+/** The team against the finance budget (RNT-TGT-007), for admins who may see the budget. */
+export interface BudgetComparison {
+  /** The chosen month's budget. */
+  monthBudget: number;
+  /** Closed months (before the running month): brokerage and budget. */
+  closedBrokerage: number;
+  closedBudget: number;
+  /** The whole financial year's budget. */
+  fyBudget: number;
+}
+
+export function budgetComparison(
+  months: readonly { month: IsoDate; brokerage: number }[],
+  budgetByMonth: ReadonlyMap<IsoDate, number>,
+  chosen: IsoDate,
+  runningMonth: IsoDate,
+): BudgetComparison {
+  const budgetOf = (month: IsoDate) => budgetByMonth.get(month) ?? 0;
+  const closed = months.filter((m) => m.month < runningMonth);
+  return {
+    monthBudget: budgetOf(chosen),
+    closedBrokerage: closed.reduce((total, m) => total + m.brokerage, 0),
+    closedBudget: closed.reduce((total, m) => total + budgetOf(m.month), 0),
+    fyBudget: months.reduce((total, m) => total + budgetOf(m.month), 0),
+  };
+}

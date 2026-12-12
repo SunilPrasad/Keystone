@@ -21,7 +21,7 @@ export class MonthTableComponent {
   protected readonly showPod = computed(() => this.months().some((m) => m.podPay !== null));
   protected readonly rows = computed(() =>
     this.months().map((m) => {
-      const key = m.month.slice(0, 10);
+      const key = m.month;
       const started = key <= this.upTo();
       const budget = this.budgets()?.get(key) ?? null;
       return {

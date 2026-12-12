@@ -48,7 +48,7 @@ export class RentalsShellPage implements OnInit {
     if (!team) return;
     // "Today" comes from the database, in the company's time zone (RNT-TGT-006).
     const s = await this.rentals.monthSummary(team, this.ctx.month()).catch(() => null);
-    if (s) this.ctx.setToday(s.today.slice(0, 10));
+    if (s) this.ctx.setToday(s.today);
   }
 
   protected async signOut(): Promise<void> {

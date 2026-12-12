@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, PendingTasks, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
@@ -6,8 +6,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { isDelayed } from '@keystone/rules';
+import { dealTotals, isDelayed } from '@keystone/rules';
 import { firstValueFrom } from 'rxjs';
+import { pageData } from '../../../core/page-data';
 import { TeamContext } from '../../../core/team-context';
 import { Deal, DealType, RentalsRepository, RosterRow } from '../../../data/rentals.repository';
 import { confirmAction } from '../../../shared/confirm/confirm.dialog';
@@ -36,19 +37,25 @@ type Filter = 'all' | 'open' | 'collected' | 'delayed';
 })
 export class DealsPage {
   protected readonly ctx = inject(TeamContext);
-  private readonly tasks = inject(PendingTasks);
   private readonly rentals = inject(RentalsRepository);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
 
-  protected readonly monthDeals = signal<Deal[]>([]);
-  protected readonly carried = signal<Deal[]>([]);
-  protected readonly roster = signal<RosterRow[]>([]);
-  protected readonly types = signal<DealType[]>([]);
-  protected readonly readyDays = signal(3);
+  private readonly data = pageData(
+    () => {
+      const teamId = this.ctx.teamId();
+      return teamId ? { teamId, month: this.ctx.month() } : undefined;
+    },
+    ({ teamId, month }) => this.load(teamId, month),
+  );
+  protected readonly error = this.data.error;
+  protected readonly isLoading = this.data.isLoading;
+  protected readonly monthDeals = computed(() => this.data.value()?.monthDeals ?? []);
+  protected readonly carried = computed(() => this.data.value()?.carried ?? []);
+  protected readonly roster = computed(() => this.data.value()?.roster ?? []);
+  private readonly types = computed(() => this.data.value()?.types ?? []);
+  private readonly readyDays = computed(() => this.data.value()?.readyDays ?? 3);
   protected readonly filter = signal<Filter>('all');
-  protected readonly error = signal<string | null>(null);
-  protected readonly loading = signal(true);
 
   protected readonly columns = computed(() => [
     'dealDate',
@@ -63,32 +70,15 @@ export class DealsPage {
   ]);
   private readonly names = computed(() => new Map(this.roster().map((r) => [r.id, r.name])));
 
-  protected readonly totals = computed(() => {
-    const d = this.monthDeals();
-    const net = d.reduce((t, x) => t + x.net, 0);
-    const collected = d.filter((x) => x.status === 'collected').reduce((t, x) => t + x.net, 0);
-    return {
-      count: d.length,
-      net,
-      collected,
-      open: net - collected,
-      delayed: d.filter((x) => this.delayed(x)).length,
-    };
-  });
+  protected readonly totals = computed(() =>
+    dealTotals(this.monthDeals(), this.ctx.today(), this.readyDays()),
+  );
   protected readonly shown = computed(() => {
     const f = this.filter();
     return this.monthDeals().filter(
       (d) => f === 'all' || (f === 'delayed' ? this.delayed(d) : d.status === f),
     );
   });
-
-  constructor() {
-    effect(() => {
-      const team = this.ctx.teamId();
-      const month = this.ctx.month();
-      if (team) void this.tasks.run(() => this.load(team, month));
-    });
-  }
 
   protected nameOf(id: string | null): string {
     return id ? (this.names().get(id) ?? '—') : '—';
@@ -113,7 +103,7 @@ export class DealsPage {
     );
     if (saved) {
       this.snack.open(deal ? 'Deal changed.' : 'Deal added.', undefined, { duration: 2500 });
-      await this.load(team, this.ctx.month());
+      this.data.reload();
     }
   }
 
@@ -126,28 +116,16 @@ export class DealsPage {
     if (!sure) return;
     const error = await this.rentals.deleteDeal(deal.id);
     this.snack.open(error ?? 'Deal deleted.', undefined, { duration: 3000 });
-    if (!error) await this.load(this.ctx.teamId()!, this.ctx.month());
+    if (!error) this.data.reload();
   }
 
-  private async load(team: string, month: string): Promise<void> {
-    this.loading.set(true);
-    this.error.set(null);
-    try {
-      const [deals, roster, types, ready] = await Promise.all([
-        this.rentals.deals(team, month),
-        this.rentals.roster(team),
-        this.rentals.dealTypes(team, month),
-        this.rentals.readyDays(team, month),
-      ]);
-      this.monthDeals.set(deals.month);
-      this.carried.set(deals.carried);
-      this.roster.set(roster);
-      this.types.set(types);
-      this.readyDays.set(ready);
-    } catch (e) {
-      this.error.set(e instanceof Error ? e.message : String(e));
-    } finally {
-      this.loading.set(false);
-    }
+  private async load(teamId: string, month: string) {
+    const [deals, roster, types, readyDays] = await Promise.all([
+      this.rentals.deals(teamId, month),
+      this.rentals.roster(teamId),
+      this.rentals.dealTypes(teamId, month),
+      this.rentals.readyDays(teamId, month),
+    ]);
+    return { monthDeals: deals.month, carried: deals.carried, roster, types, readyDays };
   }
 }

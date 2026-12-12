@@ -4,7 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { netOf, parseRupees } from '@keystone/rules';
+import { isOnRosterInMonth, isOnRosterOn, netOf, parseRupees } from '@keystone/rules';
 import {
   Deal,
   DealInput,
@@ -69,8 +69,7 @@ export class DealDialog {
 
   /** On the roster on the deal date. */
   private onRoster(r: RosterRow): boolean {
-    const day = this.dealDate();
-    return r.joinedOn <= day && (!r.leftOn || r.leftOn >= day);
+    return isOnRosterOn(r, this.dealDate());
   }
   protected readonly closers = computed(() =>
     this.data.roster.filter((r) => this.onRoster(r) && (r.seat !== 'none' || r.canClose)),
@@ -80,16 +79,12 @@ export class DealDialog {
   );
   /** The coordinator box appears only when two or more coordinators are active in the deal's
    *  month; with one, every deal counts to them (RNT-DEAL-003, RNT-FUN-002). */
-  protected readonly showCoordinator = computed(() => {
-    const first = `${this.dealDate().slice(0, 7)}-01`;
-    const [y, m] = first.split('-').map(Number);
-    const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-    return (
+  protected readonly showCoordinator = computed(
+    () =>
       this.data.roster.filter(
-        (r) => r.seat === 'coordinator' && r.joinedOn <= last && (!r.leftOn || r.leftOn >= first),
-      ).length > 1
-    );
-  });
+        (r) => r.seat === 'coordinator' && isOnRosterInMonth(r, this.dealDate()),
+      ).length > 1,
+  );
 
   protected async save(event: Event): Promise<void> {
     event.preventDefault();

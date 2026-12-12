@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Benchmarks, DEFAULT_BENCHMARKS, PostingsMonthInput } from '@keystone/rules';
 import { Supabase } from '../core/supabase';
+import { friendlyError, Raw, toRequiredDay } from './convert';
 
 /** The team's own counts for a month (RNT-FUN-001). Null = not entered. */
 export interface TeamCounts {
@@ -62,8 +63,6 @@ export interface PostingsMonths {
   months: PostingsMonthInput[];
 }
 
-type Raw = Record<string, any>;
-
 export function toBenchmarks(b: Raw | null): Benchmarks {
   const d = DEFAULT_BENCHMARKS;
   const n = (v: unknown, x: number) => (v == null ? x : Number(v));
@@ -81,7 +80,7 @@ export function toBenchmarks(b: Raw | null): Benchmarks {
 function toMonth(d: Raw): FunnelMonth {
   const t = d['team'] ?? {};
   return {
-    month: String(d['month']).slice(0, 10),
+    month: toRequiredDay(d['month']),
     loggingStarted: !!d['logging_started'],
     team: {
       postings: t.postings,
@@ -147,7 +146,7 @@ export class FunnelRepository {
       p_scheduled: c.scheduled,
       p_verified: c.verified,
     });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
 
   async saveCoordinatorCounts(
@@ -167,7 +166,7 @@ export class FunnelRepository {
       p_agr_snt: c.agrSnt,
       p_agr_offers: c.agrOffers,
     });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
 
   /** The postings balance up to a month, or null for those who may not see it. */
@@ -179,9 +178,9 @@ export class FunnelRepository {
     if (error) throw error;
     if (!data) return null;
     return {
-      start: data.start ? String(data.start).slice(0, 10) : null,
+      start: data.start ? toRequiredDay(data.start) : null,
       months: ((data.months ?? []) as Raw[]).map((m) => ({
-        month: String(m['month']).slice(0, 10),
+        month: toRequiredDay(m['month']),
         opening: m['opening'] ?? null,
         added: Number(m['added'] ?? 0),
         used: m['used'] ?? null,
@@ -202,7 +201,7 @@ export class FunnelRepository {
       p_opening: opening,
       p_added: added,
     });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
 
   /** Shares from a month on, percent by roster id; an empty object returns to an equal split. */
@@ -216,7 +215,7 @@ export class FunnelRepository {
       p_from_month: fromMonth,
       p_shares: shares,
     });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
 
   /** Benchmarks from a month on (RNT-FUN-008, PLT-012). Admins only. */
@@ -244,14 +243,6 @@ export class FunnelRepository {
       p_value: value,
       p_expected_version: existing?.version ?? null,
     });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
-}
-
-export function friendly(message: string): string {
-  if (/row-level security|permission denied/.test(message)) return 'You may not save this.';
-  if (/invalid input syntax for type integer/.test(message))
-    return 'Whole numbers only (0, 1, 2 …).';
-  if (/_check"/.test(message)) return 'Counts must be whole numbers, 0 or more.';
-  return message;
 }

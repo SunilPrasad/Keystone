@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MonthFigures, yearView } from './year-view';
+import { budgetComparison, MonthFigures, yearView } from './year-view';
 
 const fy = (brokerage: number[], target = 525000): MonthFigures[] =>
   [
@@ -66,5 +66,36 @@ describe('yearView (Rentals Home, old renderHome)', () => {
     expect(p.month.label).toBe('Month');
     expect(p.month.target).toBe(525000);
     expect(p.tillDate.target).toBe(8 * 525000);
+  });
+});
+
+describe('budget comparison (RNT-TGT-007)', () => {
+  it('RNT-TGT-007 month, closed months and financial-year budget', () => {
+    const months = [
+      { month: '2026-10-01', brokerage: 300000 },
+      { month: '2026-11-01', brokerage: 350000 },
+      { month: '2026-12-01', brokerage: 120000 },
+    ];
+    const budgets = new Map([
+      ['2026-10-01', 280000],
+      ['2026-11-01', 330000],
+      ['2026-12-01', 400000],
+    ]);
+    expect(budgetComparison(months, budgets, '2026-12-01', '2026-12-01')).toEqual({
+      monthBudget: 400000,
+      closedBrokerage: 650000,
+      closedBudget: 610000,
+      fyBudget: 1010000,
+    });
+  });
+
+  it('RNT-TGT-007 a month with no budget counts as 0', () => {
+    const r = budgetComparison(
+      [{ month: '2026-11-01', brokerage: 1 }],
+      new Map(),
+      '2026-11-01',
+      '2026-12-01',
+    );
+    expect(r).toEqual({ monthBudget: 0, closedBrokerage: 1, closedBudget: 0, fyBudget: 0 });
   });
 });

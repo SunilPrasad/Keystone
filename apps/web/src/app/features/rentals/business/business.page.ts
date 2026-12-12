@@ -1,9 +1,10 @@
-import { Component, computed, effect, inject, PendingTasks, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { financialYearMonths } from '@keystone/rules';
 import { firstValueFrom } from 'rxjs';
+import { pageData } from '../../../core/page-data';
 import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
 import { FunnelMonth, FunnelRepository, PostingsMonths } from '../../../data/funnel.repository';
@@ -45,18 +46,24 @@ export class BusinessPage {
   private readonly funnel = inject(FunnelRepository);
   private readonly rentals = inject(RentalsRepository);
   private readonly session = inject(Session);
-  private readonly tasks = inject(PendingTasks);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
 
+  private readonly data = pageData(
+    () => {
+      const teamId = this.ctx.teamId();
+      if (!teamId) return undefined;
+      return { teamId, month: this.ctx.month(), runningMonth: this.ctx.runningMonth() };
+    },
+    ({ teamId, month, runningMonth }) => this.load(teamId, month, runningMonth),
+  );
+  protected readonly error = this.data.error;
+  protected readonly isLoading = this.data.isLoading;
   /** The financial year's months, up to the running month. */
-  protected readonly year = signal<FunnelMonth[]>([]);
-  protected readonly summary = signal<MonthSummary | null>(null);
+  protected readonly year = computed(() => this.data.value()?.year ?? []);
+  protected readonly summary = computed(() => this.data.value()?.summary ?? null);
   /** The team's postings balance up to the chosen month (RNT-FUN-009). */
-  protected readonly postings = signal<PostingsMonths | null>(null);
-  protected readonly error = signal<string | null>(null);
-  protected readonly loading = signal(true);
-  private readonly reload = signal(0);
+  protected readonly postings = computed(() => this.data.value()?.postings ?? null);
 
   protected readonly current = computed(
     () => this.year().find((m) => m.month === this.ctx.month()) ?? null,
@@ -89,40 +96,20 @@ export class BusinessPage {
   );
   protected readonly label = monthLabel;
 
-  constructor() {
-    effect(() => {
-      const team = this.ctx.teamId();
-      const month = this.ctx.month();
-      const run = this.ctx.runningMonth();
-      this.reload();
-      if (team) void this.tasks.run(() => this.load(team, month, run));
-    });
-  }
-
-  private async load(team: string, month: string, run: string): Promise<void> {
-    this.loading.set(true);
-    this.error.set(null);
-    try {
-      const fy = this.session.me()?.company?.fyStartMonth ?? 4;
-      const keys = financialYearMonths(month, fy, run);
-      const [months, summary, postings] = await Promise.all([
-        Promise.all(keys.map((k) => this.funnel.month(team, k))),
-        this.rentals.monthSummary(team, month),
-        this.funnel.postings(team, month),
-      ]);
-      this.year.set(months.filter((m): m is FunnelMonth => !!m));
-      this.summary.set(summary);
-      this.postings.set(postings);
-    } catch (e) {
-      this.error.set(e instanceof Error ? e.message : String(e));
-    } finally {
-      this.loading.set(false);
-    }
+  private async load(teamId: string, month: string, runningMonth: string) {
+    const fyStartMonth = this.session.me()?.company?.fyStartMonth ?? 4;
+    const yearMonths = financialYearMonths(month, fyStartMonth, runningMonth);
+    const [months, summary, postings] = await Promise.all([
+      Promise.all(yearMonths.map((m) => this.funnel.month(teamId, m))),
+      this.rentals.monthSummary(teamId, month),
+      this.funnel.postings(teamId, month),
+    ]);
+    return { year: months.filter((m): m is FunnelMonth => !!m), summary, postings };
   }
 
   private done(message: string): void {
     this.snack.open(message, undefined, { duration: 2500 });
-    this.reload.update((n) => n + 1);
+    this.data.reload();
   }
 
   protected async teamCounts(): Promise<void> {

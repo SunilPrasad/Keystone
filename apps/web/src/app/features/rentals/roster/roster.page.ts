@@ -1,3 +1,4 @@
+import { isOnRosterInMonth } from '@keystone/rules';
 import { Component, computed, effect, inject, PendingTasks, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
@@ -55,9 +56,7 @@ export class RosterPage {
   }
 
   protected onTeam(r: RosterRow): boolean {
-    const m = this.ctx.month();
-    const last = `${m.slice(0, 8)}31`;
-    return r.joinedOn <= last && (!r.leftOn || r.leftOn >= m);
+    return isOnRosterInMonth(r, this.ctx.month());
   }
 
   private async load(team: string): Promise<void> {

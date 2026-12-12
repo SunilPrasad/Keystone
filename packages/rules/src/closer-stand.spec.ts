@@ -17,7 +17,7 @@ describe('Where X stands (SRS §3.4)', () => {
       ...base,
       fraction: 14 / 15,
       plan: { visited: 15, offers: 15, deals: 11 },
-      counts: { visited: 20, snt: 100, offers: 7, active_offers: 2, hot_prospects: 10 },
+      counts: { visited: 20, snt: 100, offers: 7, activeOffers: 2, hotProspects: 10 },
     });
     expect(tile(t, 'visited')).toMatchObject({ big: '+6', state: 'ok' });
     expect(tile(t, 'offers')).toMatchObject({ big: '−7', state: 'bad' });
@@ -43,7 +43,7 @@ describe('Where X stands (SRS §3.4)', () => {
   it('depth below the gate is amber, never red', () => {
     const t = closerTiles({
       ...base,
-      counts: { visited: 10, snt: 42, offers: 5, active_offers: 1, hot_prospects: 12 },
+      counts: { visited: 10, snt: 42, offers: 5, activeOffers: 1, hotProspects: 12 },
     });
     expect(tile(t, 'depth')).toMatchObject({
       big: '4.2×',
@@ -59,7 +59,7 @@ describe('Where X stands (SRS §3.4)', () => {
       running: false,
       fraction: 1,
       deals: 12,
-      counts: { visited: 15, snt: 80, offers: 14, active_offers: 2, hot_prospects: 10 },
+      counts: { visited: 15, snt: 80, offers: 14, activeOffers: 2, hotProspects: 10 },
     });
     expect(tile(t, 'deals')).toMatchObject({
       big: '+1',

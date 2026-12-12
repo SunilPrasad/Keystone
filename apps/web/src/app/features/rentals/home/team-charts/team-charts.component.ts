@@ -37,7 +37,7 @@ export class TeamChartsComponent {
       {
         type: 'bar',
         label: 'Deal-done brokerage',
-        data: ms.map((m) => (m.month.slice(0, 10) <= this.upTo() ? m.brokerage : null)),
+        data: ms.map((m) => (m.month <= this.upTo() ? m.brokerage : null)),
         backgroundColor: BLUE,
         borderRadius: 4,
         barPercentage: 0.5,

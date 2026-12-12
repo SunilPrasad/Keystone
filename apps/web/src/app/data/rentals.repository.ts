@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Zone } from '@keystone/rules';
 import { Supabase } from '../core/supabase';
+import { friendlyError, toDay, toNumber, toNumberOr, toRequiredDay } from './convert';
 
 /** One month of the team, as the database works it out (RNT-TGT-001 to RNT-TGT-005). */
 export interface MonthSummary {
@@ -143,19 +144,19 @@ export class RentalsRepository {
     if (error) throw error;
     if (!data) return null;
     return {
-      month: data.month,
-      today: data.today,
+      month: toRequiredDay(data.month),
+      today: toRequiredDay(data.today),
       loggingStarted: data.logging_started,
-      brokerage: data.brokerage,
-      rented: data.rented,
-      target: data.target,
+      brokerage: Number(data.brokerage),
+      rented: Number(data.rented),
+      target: Number(data.target),
       targetSource: data.target_source,
       targetMultiple: Number(data.target_multiple),
       zone: data.zone,
       targetReached: data.target_reached,
       weeklyOff: data.weekly_off ?? [2],
-      planningNetPerDeal: data.planning_net_per_deal,
-      podPay: data.pod_pay ?? null,
+      planningNetPerDeal: toNumberOr(data.planning_net_per_deal, 20000),
+      podPay: toNumber(data.pod_pay),
       levels: data.levels ?? null,
     };
   }
@@ -167,7 +168,7 @@ export class RentalsRepository {
       .select('month, amount')
       .eq('team_id', teamId);
     if (error) throw error;
-    return new Map((data ?? []).map((b) => [String(b.month).slice(0, 10), b.amount]));
+    return new Map((data ?? []).map((b) => [toRequiredDay(b.month), Number(b.amount)]));
   }
 
   async roster(teamId: string): Promise<RosterRow[]> {
@@ -190,13 +191,13 @@ export class RentalsRepository {
       name: r.name,
       designation: r.designation,
       seat: r.seat,
-      joinedOn: r.joined_on,
-      leftOn: r.left_on,
+      joinedOn: toRequiredDay(r.joined_on),
+      leftOn: toDay(r.left_on),
       inPodPay: r.in_pod_pay,
       canClose: r.can_close,
       pay: (pay.data ?? [])
         .filter((p) => p.roster_id === r.id)
-        .map((p) => ({ fromMonth: p.from_month, fixed: p.fixed })),
+        .map((p) => ({ fromMonth: toRequiredDay(p.from_month), fixed: Number(p.fixed) })),
     }));
   }
 
@@ -255,20 +256,11 @@ export class RentalsRepository {
     const { error } = id
       ? await this.db.from('rentals_deals').update(row).eq('id', id)
       : await this.db.from('rentals_deals').insert({ team_id: teamId, ...row });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
 
   async deleteDeal(id: string): Promise<string | null> {
     const { error } = await this.db.rpc('soft_delete', { p_table: 'rentals_deals', p_id: id });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
-}
-
-/** Database messages that are already written for people pass through; others get a plain line. */
-function friendly(message: string): string {
-  if (/row-level security|permission denied/.test(message)) return 'You may not save this.';
-  if (/move_in_not_before_deal/.test(message))
-    return 'The move-in date cannot be before the deal date.';
-  if (/status_matches_collected/.test(message)) return 'Status and collected date do not agree.';
-  return message;
 }

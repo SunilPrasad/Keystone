@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Benchmarks, CloserCounts, CountPlan, RevenuePlan } from '@keystone/rules';
 import { Supabase } from '../core/supabase';
-import { friendly, toBenchmarks } from './funnel.repository';
+import { friendlyError, Raw, toDay, toNumber, toRequiredDay } from './convert';
+import { toBenchmarks } from './funnel.repository';
 
 /** How a person is paid: Manager on the pod (pod), Sales Executive on own closings (revenue),
  *  Coordinator on points (count), or no incentive (none: a closer not in Pod Pay, D-022). */
@@ -49,9 +50,6 @@ export interface IncentiveMonth {
   people: IncentivePerson[];
 }
 
-type Raw = Record<string, any>;
-const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
-
 function toPerson(p: Raw): IncentivePerson {
   const plan = (p['plan'] ?? {}) as Raw;
   const seat = p['seat'] as IncentivePerson['seat'];
@@ -62,8 +60,8 @@ function toPerson(p: Raw): IncentivePerson {
     designation: p['designation'] ?? '',
     seat,
     mine: !!p['mine'],
-    joinedOn: String(p['joined_on']).slice(0, 10),
-    leftOn: p['left_on'] ? String(p['left_on']).slice(0, 10) : null,
+    joinedOn: toRequiredDay(p['joined_on']),
+    leftOn: toDay(p['left_on']),
     share: Number(p['share'] ?? 1),
     kind: p['kind'],
     revenuePlan:
@@ -93,32 +91,32 @@ function toPerson(p: Raw): IncentivePerson {
             points: plan['points'] ?? undefined,
           },
     depthGate: Number(p['depth_gate'] ?? 5),
-    base: num(p['base']),
-    fixed: num(p['fixed']),
+    base: toNumber(p['base']),
+    fixed: toNumber(p['fixed']),
     managers: Number(p['managers'] ?? 1),
-    value: num(p['value']),
-    x: num(p['x']),
-    depthVisited: num(p['depth_visited']),
-    depthSnt: num(p['depth_snt']),
+    value: toNumber(p['value']),
+    x: toNumber(p['x']),
+    depthVisited: toNumber(p['depth_visited']),
+    depthSnt: toNumber(p['depth_snt']),
     counts: c
       ? {
-          visited: num(c['visited']),
-          snt: num(c['snt']),
-          offers: num(c['offers']),
-          active_offers: num(c['active_offers']),
-          hot_prospects: num(c['hot_prospects']),
+          visited: toNumber(c['visited']),
+          snt: toNumber(c['snt']),
+          offers: toNumber(c['offers']),
+          activeOffers: toNumber(c['active_offers']),
+          hotProspects: toNumber(c['hot_prospects']),
           updatedAt: String(c['updated_at'] ?? ''),
         }
       : null,
-    deals: num(p['deals']),
-    podDeals: num(p['pod_deals']),
+    deals: toNumber(p['deals']),
+    podDeals: toNumber(p['pod_deals']),
   };
 }
 
 export function toIncentiveMonth(d: Raw): IncentiveMonth {
   const m = (d['minimums'] ?? {}) as Raw;
   return {
-    month: String(d['month']).slice(0, 10),
+    month: toRequiredDay(d['month']),
     loggingStarted: !!d['logging_started'],
     benchmarks: toBenchmarks(d['benchmarks']),
     planningNetPerDeal: Number(d['planning_net_per_deal'] ?? 20000),
@@ -158,10 +156,10 @@ export class IncentiveRepository {
       p_visited: c.visited,
       p_snt: c.snt,
       p_offers: c.offers,
-      p_active_offers: c.active_offers,
-      p_hot_prospects: c.hot_prospects,
+      p_active_offers: c.activeOffers,
+      p_hot_prospects: c.hotProspects,
     });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
 
   /** A coordinator's monthly target x from a month on. Admins only. */
@@ -177,6 +175,6 @@ export class IncentiveRepository {
       p_from_month: fromMonth,
       p_x: x,
     });
-    return error ? friendly(error.message) : null;
+    return error ? friendlyError(error.message) : null;
   }
 }

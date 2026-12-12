@@ -87,7 +87,7 @@
       <tr mat-row *matRowDef="let row; columns: columns()"></tr>
       <tr class="mat-row" *matNoDataRow>
         <td class="mat-cell empty" [attr.colspan]="columns().length">
-          {{ loading() ? 'Loading…' : 'No deals to show.' }}
+          {{ isLoading() ? 'Loading…' : 'No deals to show.' }}
         </td>
       </tr>
     </table>

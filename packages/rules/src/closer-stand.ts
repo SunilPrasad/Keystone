@@ -9,8 +9,8 @@ export interface CloserCounts {
   visited: number | null;
   snt: number | null;
   offers: number | null;
-  active_offers: number | null;
-  hot_prospects: number | null;
+  activeOffers: number | null;
+  hotProspects: number | null;
 }
 
 export interface CloserStandInput {
@@ -174,14 +174,14 @@ export function closerTiles(o: CloserStandInput): StandTile[] {
     stock(
       'active',
       'Active offers',
-      c?.active_offers ?? null,
+      c?.activeOffers ?? null,
       o.minimums.activeOffers,
       'offers live today',
     ),
     stock(
       'hot',
       'Hot prospects',
-      c?.hot_prospects ?? null,
+      c?.hotProspects ?? null,
       o.minimums.hotProspects,
       'prospects you are working',
     ),
