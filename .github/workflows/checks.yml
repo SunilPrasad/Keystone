@@ -40,6 +40,8 @@ jobs:
     needs: checks
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # The Cloudflare secrets live in the GitHub environment "test" (the test site, ARC-012).
+    environment: test
     # One deploy at a time; a newer push waits for the one before it.
     concurrency:
       group: deploy-cloudflare
