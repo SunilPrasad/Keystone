@@ -1,6 +1,6 @@
 # 16 Rentals incentives
 
-Status of this file: **draft** (12-Dec-2026). RNT-INC-001 to RNT-INC-006 are built (the owner asked to build them before the spec was agreed); the rest of this spec is still to be written.
+Status of this file: **draft** (12-Dec-2026). RNT-INC-001 to RNT-INC-006 are built (the owner asked to build them before the spec was agreed). RNT-INC-007 and RNT-INC-008 were written and built on 12-Dec-2026 while the owner was away, to be agreed. RNT-INC-009 (the register) is drafted and **not built**: it waits for the owner's choice in Q-16-1.
 
 How each pay seat's incentive is worked out and shown. This first part covers the plans, the two slabs, the levels and zones, and the "My incentive" card on Home. Still to come: the register (Booked → Payable → Paid, Lapsed, Recovery), Payroll, a manager's override of one person's levels, the new-seller ramp, averaging over months, and the other manager rules and splits of D-036.
 
@@ -91,3 +91,51 @@ At the top of Home for anyone who sees at least one person (RNT-INC-005); a pick
 - Given a manager on Pod Pay ₹75,000 with nothing closed, then the headline reads "Pod is ₹3.75L from your incentive starting and ₹5.25L from Target (₹12,500)" and the zone chip reads Poor.
 - Given depth 4.2 against a gate of 5, then the chip reads "depth below 5 — warning only, incentive paid" and the earned amount is unchanged.
 - Given a Sales Executive, then the picker lists only themselves.
+
+### RNT-INC-007 The Incentives tab
+Status: draft · built · Source: SRS §3.9 · Decisions: D-019, D-022 · see RNT-INC-005
+
+For the month chosen at the top of the app, one row per person the viewer may see (RNT-INC-005):
+
+- Name, plan (Pod slab, shown "÷ 2" when two managers share it; Revenue slab; Count slab; No incentive), levels (Threshold / Target / Excellent in ₹, or lo / x / hi points), the measure so far, the zone, the incentive and the depth line (RNT-INC-004).
+- When there is no figure, the row says why: not in Pod Pay (D-022), deals not logged that month, no target x, no fixed pay.
+- A total line when more than one person is shown.
+- The amount is worked out once (`personIncentive` in @keystone/rules) and read by Home, this tab and Payroll (SRS B-08).
+- Still to come with the register (RNT-INC-009): the status column, the targets panel (x for coordinators is set from Home today) and a manager's override of one person's levels.
+
+**Acceptance**
+- Given a Sales Executive on ₹25,000 fixed with ₹1,75,000 closed, then the row shows Revenue slab, ₹1.25L / ₹1.75L / ₹2.5L, Good and ₹7,500.
+- Given a coordinator with no x set, then the row says "No target x set" and no amount.
+
+### RNT-INC-008 The Payroll tab
+Status: draft · built · Source: SRS §3.10, R-4.1.12 · Decisions: D-013, D-019 · Old bug: B-08
+
+The team's monthly salary sheet, for admins and managers (RNT-OV-006):
+
+- One row per roster seat on the roster that month: name, seat, fixed for the days on the roster (RNT-TGT-002), incentive (RNT-INC-007's figure), total.
+- **Team Salary** = the fixed total + every incentive, with its share of the month's brokerage. It shows only when the viewer may see the team's salary totals and every person's incentive; otherwise the parts they may see, and a line saying why.
+- Who sees each person's fixed: admins; a manager the Sales Executives' (D-019), and everyone's while "Show individual salary details" is on. The fixed total: admins, and managers while "Show team total salary" is on. Enforced in the database (`rentals_payroll_month`).
+- **Copy for Accounts** copies the sheet as tab-separated text (name, seat, fixed, incentive, total, and the Team Salary line).
+- **Lock month** (admins) locks the month (PLT-015). The words "Signed by the 5th, paid on the 15th" are shown.
+- Not built: the snapshot kept at locking, the 3-month true-up (SRS §3.10), both waiting for Q-16-1 and Q-16-2.
+
+**Acceptance**
+- Given fixed ₹35,000 + ₹25,000 + ₹27,000 and incentives ₹10,000 + ₹7,500 + ₹7,500 on ₹3.5L brokerage, then Team Salary = ₹1,12,000, 32% of brokerage.
+- Given a manager with "Show individual salary details" off, then they see the Sales Executives' fixed only, and no Team Salary while a coordinator's incentive is hidden from them.
+
+### RNT-INC-009 The incentive register (Booked → Payable → Paid)
+Status: draft · **not built** · Source: SRS R-4.9.1 to R-4.9.6, §3.9 Payable tab, §5.7, AC-11
+
+- **Book.** A month is live while it runs; on the 1st of the next month each person's incentive is frozen as **Booked** (AC-11.1).
+- **Payable** when every deal counted in the figure is collected; the row keeps how many are still waiting (AC-11.2).
+- **Recompute after booking.** Not yet paid: the amount changes. Paid and now lower: a **Recovery** row holds the difference (AC-11.3). Paid and now higher: a catch-up row. A Paid row never changes.
+- **Lapse.** When a leaving date is set, that person's Booked and Payable rows become **Lapsed** (AC-11.6).
+- **Mark Paid** (admins, Payable tab): the rows of one person (AC-11.4), date and mode (Bank transfer, UPI, Cheque, With salary); a reference or UTR unless With salary (AC-11.5), never a bank account number; the amount equals Payable − Recovery. Only through one database function; a guard refuses any other change to Paid. An admin may undo Paid with a reason.
+- **Totals** per status for the financial year; Recovery shown as a deduction. CSV export with ticket numbers, no renter or landlord names (RNT-OV-008).
+
+## Open points (for the owner)
+
+- **Q-16-1 Where the booked figure is worked out.** The incentive is computed in the app today (@keystone/rules), from figures the database gives. The register holds money, so the booked figure must be trustworthy. Options: (a) the database works it out too: the slabs are written a second time in SQL and both copies are tested against the same SRS examples; (b) booking is done by an admin's app, which writes the figures, and the database accepts them only from admins; (c) a server function runs the same TypeScript rules (needs the Supabase access token to deploy, like the login function). Recommended: (c), else (a).
+- **Q-16-2 True-up and averaging.** SRS §3.10 mentions a 3-month average re-run where a positive difference is added and nothing is clawed back. The spec does not yet say when averaging applies to Rentals. Needed before the true-up is built.
+- **Q-16-3 Senior Manager.** LHS's new SM rules (3/5/7%, X = the pods' sum without the SM's own fixed) wait for LHS's answers; they change RNT-INC-001 and the Payroll seats.
+

@@ -1,0 +1,9 @@
+.scroll {
+  overflow-x: auto;
+}
+.warn {
+  color: var(--ks-warn);
+}
+.error {
+  color: var(--ks-crit);
+}

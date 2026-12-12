@@ -1,12 +1,11 @@
 import { inject, Injectable } from '@angular/core';
-import { Benchmarks, CloserCounts, CountPlan, RevenuePlan } from '@keystone/rules';
+import { Benchmarks, CloserCounts, CountPlan, PayKind, RevenuePlan } from '@keystone/rules';
 import { Supabase } from '../core/supabase';
 import { friendlyError, Raw, toDay, toNumber, toRequiredDay } from './convert';
 import { toBenchmarks } from './funnel.repository';
 
-/** How a person is paid: Manager on the pod (pod), Sales Executive on own closings (revenue),
- *  Coordinator on points (count), or no incentive (none: a closer not in Pod Pay, D-022). */
-export type PayKind = 'pod' | 'revenue' | 'count' | 'none';
+/** How a person is paid (see @keystone/rules personIncentive). */
+export type { PayKind } from '@keystone/rules';
 
 /** One person's month for "My incentive" and "Where X stands" (specs 16 and 17). */
 export interface IncentivePerson {

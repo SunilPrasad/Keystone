@@ -1,0 +1,73 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load payroll: {{ error() }}</p>
+}
+<div class="top">
+  <h2 class="ks-h2">Payroll · {{ ctx.month() | monthName }}</h2>
+  @if (isLocked()) {
+    <span class="locked">Locked</span>
+  }
+  <span class="gap"></span>
+  @if (sheet()) {
+    <button mat-stroked-button type="button" (click)="copyForAccounts()">Copy for Accounts</button>
+  }
+  @if (ctx.isAdmin() && !isLocked()) {
+    <button mat-flat-button type="button" class="lock" (click)="lockMonth()">Lock month</button>
+  }
+</div>
+<p class="ks-lead">Signed by the 5th, paid on the 15th.</p>
+
+@if (sheet(); as sheet) {
+  <section class="ks-card">
+    <div class="scroll">
+      <table class="ks-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Seat</th>
+            <th class="r">Fixed (days on roster)</th>
+            <th class="r">Incentive</th>
+            <th class="r">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of sheet.lines; track line.rosterId) {
+            <tr [attr.data-person]="line.rosterId">
+              <td>
+                {{ line.name }} <span class="ks-mini">{{ line.designation }}</span>
+              </td>
+              <td>{{ line.seat }}</td>
+              <td class="r">{{ line.fixed === null ? '—' : (line.fixed | rupees) }}</td>
+              <td class="r">{{ line.incentive === null ? '—' : (line.incentive | rupees) }}</td>
+              <td class="r">{{ line.total === null ? '—' : (line.total | rupees) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="team-salary">
+            <td colspan="2"><b>Team Salary</b></td>
+            <td class="r">{{ sheet.fixedTotal === null ? '—' : (sheet.fixedTotal | rupees) }}</td>
+            <td class="r">{{ sheet.incentiveTotal | rupees }}</td>
+            <td class="r">
+              @if (sheet.teamSalary !== null) {
+                <b>{{ sheet.teamSalary | rupees }}</b>
+                @if (sheet.teamSalaryPercent !== null) {
+                  <span class="ks-mini">{{ sheet.teamSalaryPercent }}% of brokerage</span>
+                }
+              } @else {
+                —
+              }
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    @if (sheet.teamSalary === null) {
+      <p class="ks-note">
+        Team Salary needs the team's salary totals and every person's incentive; your access shows
+        only part of them.
+      </p>
+    }
+  </section>
+} @else if (isLoading()) {
+  <p class="ks-lead">Loading…</p>
+}

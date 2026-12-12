@@ -1,0 +1,66 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load the incentives: {{ error() }}</p>
+}
+<h2 class="ks-h2">Incentives · {{ ctx.month() | monthName }}</h2>
+<p class="ks-lead">
+  What each person earns this month, and by which plan. Levels are Threshold / Target / Excellent.
+</p>
+
+<section class="ks-card">
+  @if (rows().length) {
+    <div class="scroll">
+      <table class="ks-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Plan</th>
+            <th class="r">Levels</th>
+            <th class="r">So far</th>
+            <th>Zone</th>
+            <th class="r">Incentive</th>
+            <th>Depth</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.person.rosterId) {
+            <tr [attr.data-person]="row.person.rosterId">
+              <td>
+                {{ row.person.name }}
+                <span class="ks-mini">{{ row.person.designation }}</span>
+              </td>
+              <td>{{ row.plan }}</td>
+              <td class="r">{{ row.levels }}</td>
+              <td class="r">{{ row.measure }}</td>
+              <td><ks-zone-label [zone]="row.zone" [pill]="true" /></td>
+              <td class="r">
+                @if (row.note) {
+                  <span class="ks-mini">{{ row.note }}</span>
+                } @else {
+                  <b>{{ row.incentive | rupees }}</b>
+                }
+              </td>
+              <td>
+                @if (row.depth; as depth) {
+                  <span [class.warn]="!depth.isOpen">{{ depth.text }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+        @if (rows().length > 1) {
+          <tfoot>
+            <tr>
+              <td colspan="5"><b>Total</b></td>
+              <td class="r">
+                <b>{{ total() | rupees }}</b>
+              </td>
+              <td></td>
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+  } @else {
+    <p class="ks-note">{{ isLoading() ? 'Loading…' : 'Nobody in a pay seat this month.' }}</p>
+  }
+</section>

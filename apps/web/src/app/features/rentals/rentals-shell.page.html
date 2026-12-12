@@ -30,6 +30,10 @@
       <a routerLink="deals" routerLinkActive="on">Deals</a>
     }
     <a routerLink="inventory" routerLinkActive="on">Inventory</a>
+    <a routerLink="incentives" routerLinkActive="on">Incentives</a>
+    @if (ctx.canSeePayroll()) {
+      <a routerLink="payroll" routerLinkActive="on">Payroll</a>
+    }
     @if (ctx.canSeePlan()) {
       <a routerLink="plan" routerLinkActive="on">Plan</a>
     }

@@ -39,6 +39,8 @@ export class TeamContext {
     );
   });
   readonly canSeePlan = computed(() => this.isAdmin() || this.roles().has('manager'));
+  /** Payroll: admins and managers (RNT-OV-006). */
+  readonly canSeePayroll = computed(() => this.isAdmin() || this.roles().has('manager'));
   readonly canSeeDeals = computed(
     () => this.isAdmin() || this.roles().has('manager') || this.roles().has('coordinator'),
   );
