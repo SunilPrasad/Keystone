@@ -1,22 +1,22 @@
 import { Component, computed, input } from '@angular/core';
 import { rupeesShort } from '@keystone/rules';
 
-export interface PaceFigures {
+export interface TillDateFigures {
   month: { label: 'MTD' | 'Month'; target: number; done: number; workingDone: number; workingTotal: number };
   tillDate: { target: number; done: number; fromLabel: string; toLabel: string; prevLabel: string; runningToDate: boolean };
 }
 
 interface Cell { title: string; big: string; sub: string; tone: '' | 'pos' | 'neg'; small: boolean }
 
-/** The big pace block (old app "tillCard"): month to date on top, year to date below.
+/** The till-date card (SRS §3.2 "Till-date card"; old app "tillCard"): month to date on top, year to date below.
  *  A red cell when behind, green when ahead. Amounts in rupees (short). */
 @Component({
-  selector: 'ks-pace-block',
-  templateUrl: './pace-block.component.html',
-  styleUrl: './pace-block.component.css',
+  selector: 'ks-till-date-card',
+  templateUrl: './till-date-card.component.html',
+  styleUrl: './till-date-card.component.css',
 })
-export class PaceBlockComponent {
-  readonly figures = input.required<PaceFigures>();
+export class TillDateCardComponent {
+  readonly figures = input.required<TillDateFigures>();
   /** What is counted, e.g. "deal-done brokerage". */
   readonly unit = input('deal-done brokerage');
 

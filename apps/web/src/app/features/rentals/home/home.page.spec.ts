@@ -32,7 +32,7 @@ describe('Rentals Home, team view (old app layout)', () => {
   const tile = (el: HTMLElement, label: string) =>
     [...el.querySelectorAll('ks-stat-tile')].map((t) => t.textContent?.replace(/\s+/g, ' ').trim() ?? '').find((t) => t.startsWith(label)) ?? '';
   const cell = (el: HTMLElement, title: string) =>
-    [...el.querySelectorAll('ks-pace-block .cell')].find((c) => c.querySelector('h4')?.textContent?.trim() === title);
+    [...el.querySelectorAll('ks-till-date-card .cell')].find((c) => c.querySelector('h4')?.textContent?.trim() === title);
 
   it('loads the whole financial year, Apr to Mar', async () => {
     const rentals = yearRentals();
@@ -41,13 +41,13 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(rentals.monthSummary.mock.calls.map((c) => c[1])).toContain('2027-03-01');
   });
 
-  it('pace block: target by pace, done and pending, red when behind', async () => {
+  it('till-date card: target by pace, done and pending, red when behind', async () => {
     const el = await render(yearRentals({ brokerage: 50000 }));
     expect(cell(el, 'MTD target (pace)')?.textContent).toContain('₹1.29L'); // 4,20,000 × 8 ÷ 26
     expect(cell(el, 'MTD pending')?.classList).toContain('neg');
   });
 
-  it('pace block: green when ahead', async () => {
+  it('till-date card: green when ahead', async () => {
     const el = await render();
     expect(cell(el, 'MTD pending')?.classList).toContain('pos');
     expect(cell(el, 'MTD pending')?.textContent).toContain('+₹80.8k');

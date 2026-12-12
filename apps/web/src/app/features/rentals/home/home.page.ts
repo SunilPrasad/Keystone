@@ -4,7 +4,7 @@ import { Session } from '../../../core/session';
 import { TeamContext } from '../../../core/team-context';
 import { Deal, MonthSummary, RentalsRepository } from '../../../data/rentals.repository';
 import { monthLabel, RupeesPipe } from '../../../shared/format';
-import { PaceBlockComponent, PaceFigures } from '../../../shared/ui/pace-block/pace-block.component';
+import { TillDateCardComponent, TillDateFigures } from '../../../shared/ui/till-date-card/till-date-card.component';
 import { StatTileComponent } from '../../../shared/ui/stat-tile/stat-tile.component';
 import { DealMixComponent } from './deal-mix/deal-mix.component';
 import { MonthTableComponent } from './month-table/month-table.component';
@@ -13,9 +13,9 @@ import { TeamChartsComponent } from './team-charts/team-charts.component';
 interface Tile { label: string; value: string; detail: string; tone: 'pos' | 'neg' | ''; zone?: boolean }
 
 /** Rentals Home, team view, laid out like the old app's Home (RNT-TGT-001 to RNT-TGT-007):
- *  the pace block, the tiles, the two charts, the month table and the deal mix. */
+ *  the till-date card, the tiles, the two charts, the month table and the deal mix. */
 @Component({
-  imports: [PaceBlockComponent, StatTileComponent, TeamChartsComponent, MonthTableComponent, DealMixComponent, RupeesPipe],
+  imports: [TillDateCardComponent, StatTileComponent, TeamChartsComponent, MonthTableComponent, DealMixComponent, RupeesPipe],
   selector: 'ks-rentals-home',
   templateUrl: './home.page.html',
   styleUrl: './home.page.css',
@@ -46,7 +46,7 @@ export class HomePage {
       this.ctx.month(), this.ctx.today(), s.weeklyOff as Weekday[]);
   });
 
-  protected readonly pace = computed<PaceFigures | null>(() => {
+  protected readonly tillDate = computed<TillDateFigures | null>(() => {
     const v = this.view();
     if (!v) return null;
     const ms = this.year();
