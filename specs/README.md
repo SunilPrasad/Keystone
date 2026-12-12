@@ -14,7 +14,7 @@
 | `12-rentals-funnel.md` | Business tab, back-solve, depth, benchmarks, postings balance | agreed |
 | `13-rentals-deals.md` | Deals, status, move-in | agreed |
 | `14-rentals-inventory.md` | Vacancies, clock, landlord contact, activity log | draft |
-| `15-rentals-sourcing.md` | Sourcing counts | planned |
+| `15-rentals-sourcing.md` | Sourcing counts | draft |
 | `16-rentals-incentives.md` | Slabs, coordinator ladder, register, Payable, Payroll | draft (first part built) |
 | `17-rentals-home.md` | Home screens for each role | draft (first part built) |
 | `90-do-not-repeat.md` | Bugs from the old app that must not come back | planned |

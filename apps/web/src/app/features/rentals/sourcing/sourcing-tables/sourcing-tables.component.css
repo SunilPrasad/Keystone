@@ -1,0 +1,9 @@
+.scroll {
+  overflow-x: auto;
+}
+h3 {
+  margin: 16px 0 6px;
+}
+.team td {
+  font-weight: 600;
+}

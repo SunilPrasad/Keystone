@@ -1,0 +1,96 @@
+@for (table of propertyTables(); track table.kind) {
+  <h3>{{ table.label }}</h3>
+  <div class="scroll">
+    <table class="ks-table" [attr.data-kind]="table.kind">
+      <thead>
+        <tr>
+          <th>Person</th>
+          <th class="r">Meetings</th>
+          <th class="r">Sourced</th>
+          <th class="r">Visited</th>
+          <th class="r">Visit rate</th>
+          <th class="r">Client visits</th>
+          <th class="r">Avg visits</th>
+          <th class="r">Deals</th>
+          <th class="r">Hours</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table.rows; track row.rosterId) {
+          <tr>
+            <td>{{ row.name }}</td>
+            <td class="r">{{ row.counts.meetings }}</td>
+            <td class="r">{{ row.counts.propSourced }}</td>
+            <td class="r">{{ row.counts.visitedProps }}</td>
+            <td class="r">{{ percent(row.visitRate) }}</td>
+            <td class="r">{{ row.counts.clientVisits }}</td>
+            <td class="r">{{ oneDecimal(row.averageVisits) }}</td>
+            <td class="r">{{ row.counts.deals }}</td>
+            <td class="r">{{ oneDecimal(row.counts.hours) }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr class="team">
+          <td>Team</td>
+          <td class="r">{{ table.team.counts.meetings }}</td>
+          <td class="r">{{ table.team.counts.propSourced }}</td>
+          <td class="r">{{ table.team.counts.visitedProps }}</td>
+          <td class="r">{{ percent(table.team.visitRate) }}</td>
+          <td class="r">{{ table.team.counts.clientVisits }}</td>
+          <td class="r">{{ oneDecimal(table.team.averageVisits) }}</td>
+          <td class="r">{{ table.team.counts.deals }}</td>
+          <td class="r">{{ oneDecimal(table.team.counts.hours) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+}
+
+@let clients = clientTable();
+<h3>Clients</h3>
+<div class="scroll">
+  <table class="ks-table" data-kind="client">
+    <thead>
+      <tr>
+        <th>Person</th>
+        <th class="r">Sourced</th>
+        <th class="r">Visited</th>
+        <th class="r">Visit rate</th>
+        <th class="r">On portfolio</th>
+        <th class="r">Direct</th>
+        <th class="r">Deals closed</th>
+        <th class="r">Closed rate</th>
+        <th class="r">Hours</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of clients.rows; track row.rosterId) {
+        <tr>
+          <td>{{ row.name }}</td>
+          <td class="r">{{ row.counts.clientsSourced }}</td>
+          <td class="r">{{ row.counts.clientsVisited }}</td>
+          <td class="r">{{ percent(row.visitRate) }}</td>
+          <td class="r">{{ row.counts.visitsPortfolio }}</td>
+          <td class="r">{{ row.counts.visitsDirect }}</td>
+          <td class="r">{{ row.counts.dealClosed }}</td>
+          <td class="r">{{ percent(row.closedRate) }}</td>
+          <td class="r">{{ oneDecimal(row.counts.hours) }}</td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr class="team">
+        <td>Team</td>
+        <td class="r">{{ clients.team.counts.clientsSourced }}</td>
+        <td class="r">{{ clients.team.counts.clientsVisited }}</td>
+        <td class="r">{{ percent(clients.team.visitRate) }}</td>
+        <td class="r">{{ clients.team.counts.visitsPortfolio }}</td>
+        <td class="r">{{ clients.team.counts.visitsDirect }}</td>
+        <td class="r">{{ clients.team.counts.dealClosed }}</td>
+        <td class="r">{{ percent(clients.team.closedRate) }}</td>
+        <td class="r">{{ oneDecimal(clients.team.counts.hours) }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

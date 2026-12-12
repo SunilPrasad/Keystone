@@ -1,0 +1,120 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load sourcing: {{ error() }}</p>
+}
+<div class="top">
+  <h2 class="ks-h2">Sourcing · {{ ctx.month() | monthName }}</h2>
+  <label class="ks-label"
+    >Span
+    <select #spanSelect aria-label="Span" (change)="setSpan(spanSelect.value)">
+      <option value="1" [selected]="span() === 1">This month</option>
+      <option value="3" [selected]="span() === 3">3 months</option>
+    </select>
+  </label>
+  <label class="ks-label"
+    >Person
+    <select #personSelect aria-label="Person" (change)="setPerson(personSelect.value)">
+      @if (people().length > 1) {
+        <option value="">Everyone</option>
+      }
+      @for (person of people(); track person.rosterId) {
+        <option [value]="person.rosterId" [selected]="person.rosterId === chosenId()">
+          {{ person.name }}
+        </option>
+      }
+    </select>
+  </label>
+  <span class="gap"></span>
+  @if (enterFor(); as person) {
+    <button mat-flat-button type="button" class="enter" (click)="enter()">
+      Enter {{ person.name }}'s {{ ctx.month() | monthName }}
+    </button>
+  }
+</div>
+
+@let sums = cards();
+<div class="ks-tiles">
+  <ks-stat-tile
+    label="Properties sourced"
+    [value]="'' + sums.sourced"
+    [detail]="
+      'Agent ' +
+      sums.sourcedBy.agent +
+      ' · Direct ' +
+      sums.sourcedBy.direct +
+      ' · Others ' +
+      sums.sourcedBy.others
+    "
+  />
+  <ks-stat-tile
+    label="Visit rate"
+    [value]="percent(sums.visitRate)"
+    [detail]="sums.visited + ' visited of ' + sums.sourced"
+  />
+  <ks-stat-tile label="Deals" [value]="'' + sums.deals" detail="on sourced properties" />
+  <ks-stat-tile
+    label="Hours"
+    [value]="oneDecimal(sums.hours)"
+    [detail]="
+      'properties ' + oneDecimal(sums.propertyHours) + ' · clients ' + oneDecimal(sums.clientHours)
+    "
+  />
+  <ks-stat-tile
+    label="Clients"
+    [value]="'' + sums.clientsSourced"
+    [detail]="sums.dealClosed + ' deals closed'"
+  />
+  <ks-stat-tile
+    label="Productivity"
+    [value]="oneDecimal(sums.hoursPerDeal) + ' h a deal'"
+    [detail]="
+      oneDecimal(sums.hoursPerSourced) +
+      ' h a property · ' +
+      oneDecimal(sums.dealsPerTenSourced) +
+      ' deals per 10 sourced · ' +
+      oneDecimal(sums.hoursPerClient) +
+      ' h a client'
+    "
+  />
+</div>
+
+<section class="ks-card">
+  <ks-sourcing-tables [totals]="totals()" [names]="names()" />
+</section>
+
+@if (span() > 1) {
+  <section class="ks-card">
+    <h3>Trend</h3>
+    <table class="ks-table trend">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th class="r">Agent</th>
+          <th class="r">Direct</th>
+          <th class="r">Others</th>
+          <th class="r">Visit rate</th>
+          <th class="r">Hours a deal</th>
+          <th class="r">Clients sourced → visited → closed</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (point of trend(); track point.month) {
+          <tr>
+            <td>{{ point.month | monthName }}</td>
+            <td class="r">{{ point.cards.sourcedBy.agent }}</td>
+            <td class="r">{{ point.cards.sourcedBy.direct }}</td>
+            <td class="r">{{ point.cards.sourcedBy.others }}</td>
+            <td class="r">{{ percent(point.cards.visitRate) }}</td>
+            <td class="r">{{ oneDecimal(point.cards.hoursPerDeal) }}</td>
+            <td class="r">
+              {{ point.cards.clientsSourced }} → {{ point.cards.clientsVisited }} →
+              {{ point.cards.dealClosed }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+@if (isLoading()) {
+  <p class="ks-lead">Loading…</p>
+}

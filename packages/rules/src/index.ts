@@ -11,3 +11,4 @@ export * from './postings';
 export * from './team-settings';
 export * from './inventory';
 export * from './person-incentive';
+export * from './sourcing';

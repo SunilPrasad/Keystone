@@ -35,6 +35,8 @@ export interface FormField {
   hint?: string;
   /** Shown but not editable. */
   readOnly?: boolean;
+  /** A heading shown before this field, to group the fields after it. */
+  group?: string;
 }
 
 export interface FormDialogData {

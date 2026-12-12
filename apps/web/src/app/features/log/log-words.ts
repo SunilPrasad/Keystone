@@ -17,6 +17,7 @@ export const AREA_LABEL: Record<string, string> = {
   rentals_postings_balance: 'Postings balance',
   rentals_vacancies: 'Inventory',
   rentals_vacancy_activity: 'Inventory log',
+  rentals_sourcing: 'Sourcing',
   rentals_roster: 'Roster',
   rentals_roster_pay: 'Fixed pay',
   rentals_months: 'Targets and history',
@@ -86,6 +87,17 @@ const FIELD_LABEL: Record<string, string> = {
   portals: 'Portals',
   renter_name: "Renter's name",
   offer_rent: 'Offered rent',
+  meetings: 'Meetings',
+  prop_sourced: 'Properties sourced',
+  visited_props: 'Properties visited',
+  client_visits: 'Client visits',
+  deals: 'Deals',
+  clients_sourced: 'Clients sourced',
+  clients_visited: 'Clients visited',
+  visits_portfolio: 'Visits on portfolio',
+  visits_direct: 'Visits direct',
+  deal_closed: 'Deals closed',
+  hours: 'Hours',
 };
 
 /** Fields holding rupees. */

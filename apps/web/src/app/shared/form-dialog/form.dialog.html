@@ -6,6 +6,9 @@
     }
     <div class="grid">
       @for (field of data.fields; track field.key) {
+        @if (field.group) {
+          <h3 class="group">{{ field.group }}</h3>
+        }
         @switch (field.kind) {
           @case ('toggle') {
             <mat-slide-toggle
