@@ -53,6 +53,7 @@ export class PayrollPage {
       loaded.payroll,
       loaded.incentive?.people ?? [],
       loaded.summary?.brokerage ?? 0,
+      this.ctx.isAdmin(),
     );
   });
 

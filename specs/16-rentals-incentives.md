@@ -133,9 +133,26 @@ Status: draft · **not built** · Source: SRS R-4.9.1 to R-4.9.6, §3.9 Payable 
 - **Mark Paid** (admins, Payable tab): the rows of one person (AC-11.4), date and mode (Bank transfer, UPI, Cheque, With salary); a reference or UTR unless With salary (AC-11.5), never a bank account number; the amount equals Payable − Recovery. Only through one database function; a guard refuses any other change to Paid. An admin may undo Paid with a reason.
 - **Totals** per status for the financial year; Recovery shown as a deduction. CSV export with ticket numbers, no renter or landlord names (RNT-OV-008).
 
+### RNT-INC-010 Senior Manager
+Status: draft · **not built** · Source: LHS rules Dec-107 + Dec-120 (12-Dec-2026) · Decisions: D-042, D-043, D-044 · Waits on Q-16-4
+
+- A new pay seat, **Senior Manager**, over one or more pods. Not in any pod's Pod Pay.
+- **A** = the combined brokerage of every pod under the SM, plus the SM's own closings (which count to no single pod).
+- **X** = Σ of each pod's X (its Managers' and Sales Executives' fixed); the SM's own fixed is not included.
+- Levels and slab as RNT-INC-002 with the SM plan: 3% from 5X to 7X, +₹5,000 once A ≥ 7X, 5% from 7X to 10X, 7% above 10X; no cap. New setting `rentals.plan.senior_manager`; the multiples are shared with the pod plan.
+- A pod deal counts for its Sales Executive, its Manager(s) and the SM at the same time.
+- The SM sees every pod's Home, deals and funnel under them, and may enter data there (as a manager with "can enter data").
+- Team cost (RNT-TGT-008) includes the SM's fixed and incentive; team-cost % is for admins only (D-044).
+
+**Acceptance** (LHS test cases; fixed: Manager ₹30,000, Sales Executive ₹25,000, coordinator ₹25,000, SM ₹45,000)
+- One pod (pod X = SM X = ₹55,000): pod brokerage ₹2,75,000 → Manager ₹0, Sales Executive (₹1,25,000) ₹0, SM ₹0; ₹3,85,000 → ₹10,500, (₹1,75,000) ₹7,500, SM ₹8,300; ₹5,50,000 → ₹27,000, (₹2,50,000) ₹15,000, SM ₹16,550.
+- Two identical pods (SM X = ₹1,10,000): combined ₹5,50,000 → each Manager ₹0, SM ₹0; ₹7,70,000 → each Manager ₹10,500, SM ₹11,600; ₹11,00,000 → each Manager ₹27,000, SM ₹28,100; ₹13,00,000 → SM ₹42,100.
+- Team-cost %: one pod at Target = 41.1%, two pods at Target = 34.6% (these include the coordinators' incentive at Target, to be checked when built).
+
 ## Open points (for the owner)
 
 - **Q-16-1 Where the booked figure is worked out.** The incentive is computed in the app today (@keystone/rules), from figures the database gives. The register holds money, so the booked figure must be trustworthy. Options: (a) the database works it out too: the slabs are written a second time in SQL and both copies are tested against the same SRS examples; (b) booking is done by an admin's app, which writes the figures, and the database accepts them only from admins; (c) a server function runs the same TypeScript rules (needs the Supabase access token to deploy, like the login function). Recommended: (c), else (a).
 - **Q-16-2 True-up and averaging.** SRS §3.10 mentions a 3-month average re-run where a positive difference is added and nothing is clawed back. The spec does not yet say when averaging applies to Rentals. Needed before the true-up is built.
-- **Q-16-3 Senior Manager.** LHS's new SM rules (3/5/7%, X = the pods' sum without the SM's own fixed) wait for LHS's answers; they change RNT-INC-001 and the Payroll seats.
+- ~~Q-16-3 Senior Manager.~~ Answered by LHS, 12-Dec-2026 (D-042 to D-044); written as RNT-INC-010, not built.
+- **Q-16-4 How pods are grouped under a Senior Manager.** In Keystone one Rentals team is one pod (one target line, Pod Pay, funnel and pace). An SM over several pods needs the pods grouped. Waiting on the owner's choice.
 

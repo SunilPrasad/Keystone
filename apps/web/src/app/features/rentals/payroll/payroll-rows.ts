@@ -41,6 +41,8 @@ export function payrollSheet(
   payroll: PayrollMonth,
   people: readonly IncentivePerson[],
   brokerage: number,
+  /** Team-cost % is for admins only (D-044). */
+  isAdmin: boolean,
 ): PayrollSheet {
   const incentiveBy = new Map(people.map((p) => [p.rosterId, incentiveRow(p).incentive]));
   const lines = payroll.people.map((seat) => {
@@ -66,7 +68,7 @@ export function payrollSheet(
     incentiveTotal,
     teamSalary,
     teamSalaryPercent:
-      teamSalary !== null && brokerage > 0
+      isAdmin && teamSalary !== null && brokerage > 0
         ? Math.round((teamSalary / brokerage) * 1000) / 10
         : null,
   };

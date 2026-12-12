@@ -112,17 +112,18 @@ For the chosen month and the financial year (company setting; LHS April–March)
 - Given 8 closed months with Σ A ₹30L and Σ target ₹32L, then year to date shows −₹2L.
 
 ### RNT-TGT-008 Team Salary and the envelope
-Status: agreed · Source: SRS R-4.1.11, R-4.1.12, AC-2.4 · Decisions: D-019 · Settings: CFG-004 · Old bug: B-28
+Status: agreed · Source: SRS R-4.1.11, R-4.1.12, AC-2.4 · Decisions: D-019, D-044 · Settings: CFG-004 · Old bug: B-28
 
 - **Team Salary** for a month = Σ (month's fixed + incentive) over **every** roster row, including coordinators and "None" seats. The incentive is the month's incentive from spec 16.
 - **Team Salary %** = Team Salary ÷ A. It is red above the envelope (LHS 40%). When A is 0, the percentage shows "—".
-- Who sees it: admins; a manager only while "Show team total salary" is on, and then only the totals, never one person's figure (RNT-OV-007).
+- Who sees it: admins; a manager only while "Show team total salary" is on, and then only the totals, never one person's figure (RNT-OV-007). **Team Salary % (team cost) is for admins only** (D-044): a manager never sees it.
 - The totals come from the database for every role. Hiding a person's figure from someone never changes a total they see.
 
 **Acceptance**
 - Given A = ₹2,50,000 and Team Salary = ₹1,10,000, then Team Salary % shows 44%, in red.
 - Given a manager with "Show team total salary" on and "Show individual salary details" off, then they see the same Team Salary total as an admin, and no person's fixed or incentive.
 - Given both switches off, then the manager sees no Pod Pay, Team Salary or envelope figure, and the database refuses to return them.
+- Given a manager with "Show team total salary" on, then they see the Team Salary total but no Team Salary % (D-044).
 
 ---
 

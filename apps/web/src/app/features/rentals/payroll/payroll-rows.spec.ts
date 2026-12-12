@@ -42,7 +42,7 @@ const everyone = [
 
 describe('Payroll sheet (SRS §3.10, R-4.1.12, B-08)', () => {
   it('R-4.1.12 Team Salary = fixed total + every incentive, with its share of brokerage', () => {
-    const sheet = payrollSheet(payroll(), everyone, 350000);
+    const sheet = payrollSheet(payroll(), everyone, 350000, true);
     expect(sheet.lines.map((l) => l.incentive)).toEqual([10000, 7500, 7500]);
     expect(sheet.lines[1].total).toBe(32500);
     expect(sheet.teamSalary).toBe(87000 + 25000);
@@ -50,14 +50,22 @@ describe('Payroll sheet (SRS §3.10, R-4.1.12, B-08)', () => {
   });
 
   it('R-4.1.12 without every incentive or the totals, no Team Salary', () => {
-    const managerView = payrollSheet(payroll(), everyone.slice(0, 2), 350000);
+    const managerView = payrollSheet(payroll(), everyone.slice(0, 2), 350000, true);
     expect(managerView.lines[2].incentive).toBeNull();
     expect(managerView.teamSalary).toBeNull();
-    expect(payrollSheet(payroll({ fixedTotal: null }), everyone, 350000).teamSalary).toBeNull();
+    expect(
+      payrollSheet(payroll({ fixedTotal: null }), everyone, 350000, true).teamSalary,
+    ).toBeNull();
+  });
+
+  it('D-044 a manager never sees team-cost %, even with every figure', () => {
+    const sheet = payrollSheet(payroll(), everyone, 350000, false);
+    expect(sheet.teamSalary).toBe(112000);
+    expect(sheet.teamSalaryPercent).toBeNull();
   });
 
   it('Copy for Accounts gives one tab-separated line per person and the total', () => {
-    const text = payrollForAccounts(payrollSheet(payroll(), everyone, 350000), 'Dec-26');
+    const text = payrollForAccounts(payrollSheet(payroll(), everyone, 350000, true), 'Dec-26');
     expect(text.split('\n')).toContain('Ravi\tSales Executive\t25000\t7500\t32500');
     expect(text.split('\n').at(-1)).toBe('Team Salary\t\t87000\t25000\t112000');
   });
