@@ -1,6 +1,6 @@
 # 17 Rentals Home
 
-Status of this file: **draft** (12-Dec-2026). RNT-HOME-001 and RNT-HOME-002 are built (the owner asked to build them before the spec was agreed); the rest of this spec is still to be written.
+Status of this file: **draft** (12-Dec-2026). RNT-HOME-001 and RNT-HOME-002 are built (the owner asked to build them before the spec was agreed). RNT-HOME-003 to RNT-HOME-005 were written and built on 12-Dec-2026 while the owner was away, to be agreed. Still open: the executive's own Business table and own-brokerage graph, "needed per month", and whether an executive keeps the team view below their own figures.
 
 The Home screen for each role. The team view (till-date card, tiles, charts, month table, deal mix) is spec 11, and the coordinator cards are spec 12. This first part covers "Where X stands" for Sales Executives and managers. Still to come: the Sales Executive's "Do next" line, the Money block and graphs (SRS §3.4 parts 1 and 3), the Sales Executive's Business tab, and whether an executive keeps the team view below their own figures.
 
@@ -39,3 +39,36 @@ Status: draft · built · Source: SRS §3.4 "Enter my counts", RNT-FUN-010
 - Fields: visits done, offers sent and show & tells (month so far); active offers and hot prospects (right now). Whole numbers, 0 or more; blank = not entered.
 - Show & tells with no visits are refused: "Show & tells need at least one visit."
 - A locked month's counts cannot change (PLT-015).
+
+### RNT-HOME-003 "Do next"
+Status: draft · built · Source: SRS §3.4 part 1; old app se_home/doNext.js
+
+At the top of "Where X stands", in the running month only:
+
+- One instruction, chosen by the largest shortfall: visits, offers and deals behind pace ((expected − done) ÷ expected), hot prospects and active offers below the minimum ((minimum − now) ÷ minimum), depth below the gate, and a brokerage step when the next level is within 25% of it. A tie goes in the order offers, visits, hot prospects, active offers, deals, depth, brokerage.
+- Up to two more follow as "Also: …". With nothing behind: "On pace."
+- Wording as in the old app, for example "Send 2 offers to get back on pace: you have 8 hot prospects to offer to"; "Deals are 8 behind pace: push your 3 active offers to token"; "₹25k more brokerage this month takes you to Target (₹7,500)".
+
+**Acceptance**
+- Given a manager on ₹5.25L target on 10-Dec-2026 with 9 offers (11 expected), 8 hot prospects and no deals, then the line reads "Deals are 8 behind pace: push your 3 active offers to token", then "Also: add 2 hot prospects · send 2 more offers".
+- Given a past month, then there is no Do next line.
+
+### RNT-HOME-004 Money
+Status: draft · built · Source: SRS §3.4 part 3; old app se_home/pace.js
+
+Under the tiles of "Where X stands":
+
+- **Target to date** = the person's Target level × the share of working days gone (the whole target in a past month).
+- **Booked** = own net brokerage (a manager: the pod's), with its % of pace.
+- **Vs pace** = booked − target to date; when behind, "≈ N deals" at the person's average deal, or the planning net per deal when they have none.
+- **Collected** and still to collect on the deals counted, shown only when the viewer can read every one of them.
+
+**Acceptance**
+- Given ₹2.02L target to date and ₹1.8L booked, then 89% of pace (SRS worked example).
+- Given a manager on ₹5.25L target on working day 8 of 26 with nothing booked, then Target to date ₹1,61,538, Vs pace −₹1,61,538, ≈ 9 deals at ₹20,000.
+
+### RNT-HOME-005 Help
+Status: draft · built · Source: SRS §3.14 · Decisions: D-018, D-020, D-022, D-032
+
+The Help tab, for admins (RNT-OV-006; it stays removed for managers and coordinators, D-018): pay terms for each seat in words from the plans in force (never a rate written into the page), the target line and pace with the team's weekly off, planning net per deal and envelope, the four zones and the Target bonus (D-032), depth as a warning only (D-020), the coordinator view and own counts, and "What to enter, and when".
+

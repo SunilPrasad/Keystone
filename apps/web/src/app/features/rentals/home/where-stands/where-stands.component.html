@@ -39,6 +39,14 @@
         yet.
       </p>
     }
+    @if (doNext(); as next) {
+      <div class="do-next" data-do-next>
+        <b>Do next:</b> {{ next.line }}
+        @if (next.also) {
+          <div class="ks-mini">{{ next.also }}</div>
+        }
+      </div>
+    }
     <div class="wrap">
       <div class="lab">Activity &amp; pipeline counts</div>
       <div class="ks-mini pace">pace = month target ÷ working days × days done</div>
@@ -59,5 +67,42 @@
         }
       </div>
     </div>
+    @if (money(); as m) {
+      <div class="wrap" data-money>
+        <div class="lab">Money</div>
+        <div class="grid">
+          <div class="t">
+            <h4>{{ running() ? 'Target to date' : 'Target' }}</h4>
+            <div class="big">{{ m.toDate | rupees }}</div>
+            <div class="ln">month target {{ m.target | rupees }}</div>
+          </div>
+          <div class="t">
+            <h4>Booked</h4>
+            <div class="big">{{ m.booked | rupees }}</div>
+            @if (m.percentOfPace !== null) {
+              <div class="ln">{{ m.percentOfPace }}% of {{ running() ? 'pace' : 'target' }}</div>
+            }
+          </div>
+          <div class="t" [class.bad]="m.vsPace < 0" [class.ok]="m.vsPace >= 0">
+            <h4>{{ running() ? 'Vs pace' : 'Vs target' }}</h4>
+            <div class="big">
+              {{ m.vsPace < 0 ? '−' : '+' }}{{ (m.vsPace < 0 ? -m.vsPace : m.vsPace) | rupees }}
+            </div>
+            @if (m.dealsBehind) {
+              <div class="ln">
+                ≈ {{ m.dealsBehind }} {{ m.dealsBehind === 1 ? 'deal' : 'deals' }}
+              </div>
+            }
+          </div>
+          @if (m.collected; as c) {
+            <div class="t" [class.warn]="c.waiting > 0" [class.ok]="c.waiting === 0">
+              <h4>Collected</h4>
+              <div class="big">{{ c.collected | rupees }}</div>
+              <div class="ln">{{ c.waiting | rupees }} still to collect</div>
+            </div>
+          }
+        </div>
+      </div>
+    }
   </section>
 }

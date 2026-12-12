@@ -425,6 +425,45 @@ describe('Rentals Home, team view (old app layout)', () => {
     expect(t('hot')?.classList).toContain('warn');
   });
 
+  it('Do next (SRS §3.4 part 1): the largest shortfall first, two more after it', async () => {
+    const el = await render(
+      yearRentals(),
+      '2026-12-01',
+      true,
+      fakeFunnel(),
+      withPeople(
+        priya({
+          counts: {
+            visited: 12,
+            snt: 64,
+            offers: 9,
+            activeOffers: 3,
+            hotProspects: 8,
+            updatedAt: '2026-12-09T10:00:00Z',
+          },
+        }),
+      ),
+    );
+    const next = el.querySelector('ks-where-stands [data-do-next]');
+    expect(txt(next)).toContain(
+      'Do next: Deals are 8 behind pace: push your 3 active offers to token',
+    );
+    expect(txt(next)).toContain('Also: add 2 hot prospects · send 2 more offers');
+  });
+
+  it('Money (SRS §3.4 part 3): target to date, booked and the gap in deals', async () => {
+    const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), withPeople(priya()));
+    const money = tileText(el.querySelector('ks-where-stands [data-money]'));
+    expect(money).toContain('Target to date ₹1,61,538 month target ₹5,25,000');
+    expect(money).toContain('Booked ₹0 0% of pace');
+    expect(money).toContain('Vs pace −₹1,61,538 ≈ 9 deals');
+  });
+
+  it('Do next is hidden for a past month', async () => {
+    const el = await render(yearRentals(), '2026-11-01', true, fakeFunnel(), withPeople(priya()));
+    expect(el.querySelector('ks-where-stands [data-do-next]')).toBeNull();
+  });
+
   it('Where X stands: an admin enters counts for someone; show & tells need a visit', async () => {
     const inc = withPeople(incentivePerson({ mine: false }));
     const el = await render(yearRentals(), '2026-12-01', true, fakeFunnel(), inc);

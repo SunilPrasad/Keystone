@@ -1,0 +1,10 @@
+.error {
+  color: var(--ks-crit);
+}
+ul {
+  margin: 0;
+  padding-left: 20px;
+}
+li {
+  margin: 4px 0;
+}

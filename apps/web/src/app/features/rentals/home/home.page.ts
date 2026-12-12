@@ -228,7 +228,8 @@ export class HomePage {
     const [year, budgetByMonth, deals, funnel, roster, incentive] = await Promise.all([
       Promise.all(yearMonths.map((m) => this.rentals.monthSummary(teamId, m))),
       isAdmin ? this.rentals.budgets(teamId) : null,
-      canSeeDeals ? this.rentals.deals(teamId, month).then((d) => d.month) : [],
+      // Everyone loads the deals they may read: an executive gets their own (for Money).
+      this.rentals.deals(teamId, month).then((d) => d.month),
       canSeeDeals ? this.funnels.month(teamId, month) : null,
       canSeeDeals ? this.rentals.roster(teamId) : [],
       this.incentives.month(teamId, month),

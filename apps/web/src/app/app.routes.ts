@@ -48,6 +48,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/rentals/plan/plan.page').then((m) => m.PlanPage),
       },
       {
+        path: 'help',
+        loadComponent: () => import('./features/rentals/help/help.page').then((m) => m.HelpPage),
+      },
+      {
         path: 'log',
         loadComponent: () => import('./features/log/log.page').then((m) => m.LogPage),
       },

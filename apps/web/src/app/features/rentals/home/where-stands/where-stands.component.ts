@@ -13,7 +13,10 @@ import {
   workingDaysInMonth,
 } from '@keystone/rules';
 import { IncentivePerson } from '../../../../data/incentive.repository';
-import { DayPipe, monthLabel } from '../../../../shared/format';
+import { Deal } from '../../../../data/rentals.repository';
+import { DayPipe, monthLabel, RupeesPipe } from '../../../../shared/format';
+import { closerDoNext, closerMoney, CloserMonthInput } from './closer-home';
+import { doNextWords } from './do-next-words';
 
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -21,7 +24,7 @@ const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '
  *  Sales Executive's or Manager's own activity and pipeline against the month plan worked back
  *  from their own Target level. */
 @Component({
-  imports: [MatFormFieldModule, MatSelectModule, MatButtonModule, DayPipe],
+  imports: [MatFormFieldModule, MatSelectModule, MatButtonModule, DayPipe, RupeesPipe],
   selector: 'ks-where-stands',
   templateUrl: './where-stands.component.html',
   styleUrl: './where-stands.component.css',
@@ -37,6 +40,8 @@ export class WhereStandsComponent {
   readonly minimums = input.required<{ activeOffers: number; hotProspects: number }>();
   /** Admins enter counts for anyone; everyone else only their own. */
   readonly isAdmin = input(false);
+  /** The month's deals the viewer can read (for Collected). */
+  readonly deals = input<readonly Deal[]>([]);
   readonly enter = output<IncentivePerson>();
 
   protected readonly chosenId = linkedSignal<readonly IncentivePerson[], string | null>({
@@ -76,14 +81,52 @@ export class WhereStandsComponent {
     return parts.join(' · ');
   });
 
+  /** Share of the month's working days gone, from the person's joining date in a part month. */
+  private readonly fraction = computed(() => {
+    const p = this.person();
+    if (!p || !this.running()) return 1;
+    return paceFraction(this.month(), this.today(), this.weeklyOff(), p.joinedOn, p.leftOn);
+  });
+
+  private readonly monthInput = computed((): CloserMonthInput | null => {
+    const person = this.person();
+    if (!person) return null;
+    return {
+      person,
+      target: this.target(),
+      fraction: this.fraction(),
+      isRunningMonth: this.running(),
+      netPerDeal: this.netPerDeal(),
+      benchmarks: this.benchmarks(),
+      minimums: this.minimums(),
+      deals: this.deals(),
+    };
+  });
+
+  /** SRS §3.4 part 1: the one thing to do next (running month only). */
+  protected readonly doNext = computed(() => {
+    const input = this.monthInput();
+    if (!input || !input.target) return null;
+    const counts = input.person.counts;
+    return doNextWords(
+      closerDoNext(input),
+      counts?.hotProspects ?? null,
+      counts?.activeOffers ?? null,
+    );
+  });
+
+  /** SRS §3.4 part 3: target to date, booked, vs pace, collected. */
+  protected readonly money = computed(() => {
+    const input = this.monthInput();
+    return input ? closerMoney(input) : null;
+  });
+
   protected readonly tiles = computed(() => {
     const p = this.person();
     if (!p) return [];
     const gate = p.depthGate;
     const plan = closerPlan(this.target(), this.netPerDeal(), this.benchmarks(), gate);
-    const fraction = this.running()
-      ? paceFraction(this.month(), this.today(), this.weeklyOff(), p.joinedOn, p.leftOn)
-      : 1;
+    const fraction = this.fraction();
     return closerTiles({
       counts: p.counts,
       plan,

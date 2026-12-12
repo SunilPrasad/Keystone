@@ -1,0 +1,70 @@
+@if (error()) {
+  <p class="error" role="alert">Could not load help: {{ error() }}</p>
+}
+<h2 class="ks-h2">Help</h2>
+<p class="ks-lead">How the team is measured and paid, with this month's plans and settings.</p>
+
+<section class="ks-card">
+  <h3>Pay terms</h3>
+  <p>Everyone is paid fixed pay plus an incentive. Fixed pay is prorated for part of a month.</p>
+  @for (term of payTerms(); track term.seat) {
+    <p data-plan>
+      <b>{{ term.seat }}.</b> {{ term.words }}
+    </p>
+  } @empty {
+    <p class="ks-note">Nobody is in a pay seat this month.</p>
+  }
+  <p class="ks-mini">
+    A closer who is not in Pod Pay earns no incentive from their closings; their deals count to the
+    pod. Two managers share the pod incentive equally.
+  </p>
+</section>
+
+<section class="ks-card">
+  <h3>The target line</h3>
+  <p>
+    The team's target is the Target multiple × Pod Pay, unless an admin sets an override for the
+    month in Plan. Pace is the target spread over the month's working days: by today, the team
+    should have the target × working days gone ÷ working days in the month.
+  </p>
+  <p>{{ settingsLine() }}</p>
+</section>
+
+<section class="ks-card">
+  <h3>Zones</h3>
+  <p>
+    <b>Poor</b> below Threshold · <b>Needs improvement</b> from Threshold to Target ·
+    <b>Good</b> from Target to Excellent · <b>Excellent</b> above. Reaching Target adds the Target
+    bonus. Display depth below the gate is a warning only: the incentive is still paid.
+  </p>
+</section>
+
+<section class="ks-card">
+  <h3>Coordinators and own counts</h3>
+  <p>
+    A coordinator sees their own card first, then the team's. Each coordinator earns points on the
+    deals they are named on; with two or more coordinators, a deal with none named is "unassigned"
+    and counts to the team only. Sales Executives and managers enter their own day-end counts on
+    Home: visits, offers and show &amp; tells for the month so far, and active offers and hot
+    prospects right now.
+  </p>
+</section>
+
+<section class="ks-card">
+  <h3>What to enter, and when</h3>
+  <ul>
+    <li>
+      <b>Every day:</b> deals as they are done (Deals), day-end counts (Home), inventory work
+      (Inventory), sourcing counts (Sourcing).
+    </li>
+    <li>
+      <b>When it happens:</b> collection dates and move-in steps on each deal; new vacancies and
+      rented dates in Inventory.
+    </li>
+    <li><b>Each month:</b> coordinators' target x (Home), postings added (Business).</li>
+    <li>
+      <b>When pay is final:</b> an admin locks the month (Payroll or Plan); a locked month cannot
+      change until it is unlocked with a reason.
+    </li>
+  </ul>
+</section>
