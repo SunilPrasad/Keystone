@@ -142,8 +142,8 @@ Decisions: D-004
 | Environment | Supabase project | App hosting |
 |---|---|---|
 | Local | the `keystone` test project (no local database) | `ng serve` |
-| Test | `keystone` (free plan, Tokyo region, D-027) | Cloudflare Pages, from branch `main` |
-| Production | a second project in Mumbai, created before the pilot (Pro plan) | Cloudflare Pages, from release tags |
+| Test | `keystone` (free plan, Tokyo region, D-027) | Cloudflare (Workers static assets, `apps/web/wrangler.jsonc`), deployed by the GitHub checks after every push to `main` that passes them |
+| Production | a second project in Mumbai, created before the pilot (Pro plan) | Cloudflare, from release tags |
 
 - A pull request gets a preview site on the test database.
 - Database migrations are applied by GitHub Actions, test first, production on release, using a Supabase access token stored in GitHub secrets.

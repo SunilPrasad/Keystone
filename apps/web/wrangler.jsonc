@@ -1,0 +1,12 @@
+// Cloudflare hosting for the web app (ARC-011): a static site, no server code. The GitHub
+// checks deploy it after every push to main that passes (.github/workflows/checks.yml).
+// The app's Supabase settings come from src/environments/environment.ts (the test project).
+{
+  "name": "keystone",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/keystone-web/browser",
+    // Every address that is not a file opens the app, so links like /rentals/home work.
+    "not_found_handling": "single-page-application"
+  }
+}

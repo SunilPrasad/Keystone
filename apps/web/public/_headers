@@ -1,0 +1,6 @@
+# Security headers for every page (Cloudflare reads this file at deploy).
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
