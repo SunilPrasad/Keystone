@@ -34,3 +34,36 @@ These rules apply to every change in this repo, whether a person or an AI agent 
 ## Workflow
 
 - Report what changed, then wait for the owner's approval before each commit or push.
+
+## Code readability (agreed with the owner, 12-Dec-2026)
+
+The aim: someone new can open any file and follow it without help. Every change follows these; the existing code is brought in line once.
+
+**Shape**
+- One job per file. A file over ~200 lines, or a function over ~40, is split.
+- Formatting is Prettier's (`.prettierrc`, 100 characters). `npm run format:check` runs on every push and fails the checks.
+- TypeScript `strict` and Angular `strictTemplates` are on everywhere.
+
+**Names**
+- Say what a thing is: `summary`, `budgetByMonth`, `yearView`, not `s`, `b`, `v`, `RL`. One-letter names only for a short lambda's parameter or a loop index.
+- The words of the specs: the same name in the spec, the database, the rules and the screen (Pod Pay, Team Salary, postings balance). snake_case in the database, camelCase in TypeScript; the repository is where one becomes the other.
+- Booleans read as yes/no questions: `isRunning`, `canEdit`, `hasCounts`.
+
+**Where code goes** (ARC-002, ARC-003)
+- A formula or a business decision lives in `packages/rules`, with its spec's worked example as a test. A screen only arranges figures and words that come from there.
+- Only `data/` talks to Supabase. A repository returns finished TypeScript types: dates as `YYYY-MM-DD` strings, numbers as numbers, camelCase fields. Screens never trim dates or convert values.
+- A page loads its data with Angular `resource()` keyed on team and month, not with its own effect, try/catch and loading flags.
+- A page holds its signals, its view model and its event handlers. Anything else it shows is a child component with inputs and outputs.
+- Text a person reads (headings, notes, error messages) sits in the template or next to the component, never built inside rules.
+
+**Comments**
+- Each file, class and exported function starts with one line saying what it is for and the spec IDs it covers.
+- A comment explains why, not what. No commented-out code.
+
+**Tests**
+- A test's name starts with the requirement ID it proves, then says the case in plain words: `RNT-FUN-009 opening 60, used 15 leaves 45`.
+- Test data comes from the `testing/` builders, changed only where the case needs it.
+
+**Database**
+- One migration per feature, never edited once applied anywhere; changes go in a new migration.
+- Each migration starts with what it adds and its spec IDs, and groups tables, rules and functions under headed sections.
